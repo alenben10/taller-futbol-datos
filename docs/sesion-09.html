@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sesión 9. Tu primera app</title>
+<meta name="claude:search" content="Página de la sesión 9 de un taller de programación con fútbol para un estudiante de secundaria. Enseña a convertir un modelo que pronostica partidos de la Liga 1 en una app web con Streamlit, probarla en un editor del navegador y publicarla con un enlace. Tiene un simulador que muestra cómo la app corre otra vez de arriba abajo con cada toque. Diseño de camiseta blanca con banda roja y tablero de estadio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap">
+<style>
+/* Taller de fútbol y datos. Sistema de diseño común a las 13 páginas.
+   Dirección: la camiseta blanquirroja. Fondo blanco, banda roja en
+   diagonal, amarilla de tarjeta para predecir, roja de tarjeta para
+   errores, tablero de estadio para el código. De noche, partido nocturno. */
+
+:root{
+  --bg:#ffffff; --ink:#16110f; --ink-2:#5b524c;
+  --panel:#f3f0ec; --panel-2:#e7e1da; --line:#d8d1ca;
+  --rojo:#c8102e; --rojo-t:#b20d28; --sobre-rojo:#ffffff;
+  --amarilla:#ffd100; --amarilla-f:#fff6c9; --sobre-amarilla:#16110f;
+  --error:#cf0a1f; --error-f:#fde9eb;
+  --ok:#0f6b37; --ok-f:#e3f3e8;
+  --code-bg:#1b1416; --code-ink:#f4eee8; --code-2:#b3a69f; --code-line:#3a2c31;
+  --foco:#16110f;
+  --f-disp:"Big Shoulders Display","Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;
+  --f-txt:"Atkinson Hyperlegible Next","Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-mono:"Atkinson Hyperlegible Mono",ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --r:6px; --arriba:0px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#130b0e; --ink:#f4ede6; --ink-2:#bcafa7;
+    --panel:#1f1418; --panel-2:#2b1c22; --line:#3f2d34;
+    --rojo:#d01d38; --rojo-t:#ff7a87; --sobre-rojo:#ffffff;
+    --amarilla:#ffd84a; --amarilla-f:#2d2511; --sobre-amarilla:#16110f;
+    --error:#ff6474; --error-f:#3b131a;
+    --ok:#62d08d; --ok-f:#12291b;
+    --code-bg:#0b0608; --code-ink:#f4eee8; --code-2:#a99b94; --code-line:#2e2025;
+    --foco:#ffd84a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#130b0e; --ink:#f4ede6; --ink-2:#bcafa7;
+  --panel:#1f1418; --panel-2:#2b1c22; --line:#3f2d34;
+  --rojo:#d01d38; --rojo-t:#ff7a87; --sobre-rojo:#ffffff;
+  --amarilla:#ffd84a; --amarilla-f:#2d2511; --sobre-amarilla:#16110f;
+  --error:#ff6474; --error-f:#3b131a;
+  --ok:#62d08d; --ok-f:#12291b;
+  --code-bg:#0b0608; --code-ink:#f4eee8; --code-2:#a99b94; --code-line:#2e2025;
+  --foco:#ffd84a;
+  color-scheme:dark;
+}
+
+/* Base */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--arriba) + 16px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--f-txt);overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,pre,table,blockquote,fieldset{margin:0}
+h1,h2,h3{font-family:var(--f-disp);font-weight:800;line-height:1.05;letter-spacing:0}
+h1{font-size:clamp(36px,7vw,56px)}
+h2{font-size:clamp(32px,5vw,46px)}
+h3{font-size:clamp(25px,3.4vw,30px)}
+h4{font:700 18px/1.3 var(--f-txt)}
+ul,ol{padding-left:1.3em}
+li+li{margin-top:6px}
+a{color:var(--rojo-t);text-underline-offset:3px;text-decoration-thickness:2px}
+code,kbd{font-family:var(--f-mono);font-size:.92em}
+:not(pre)>code{background:var(--panel-2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:4px;padding:0 6px;background:var(--bg)}
+b,strong{font-weight:700}
+img,svg{max-width:100%}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.saltar{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 14px;z-index:20;border-radius:var(--r)}
+.saltar:focus{top:12px}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Espaciado vertical dentro de cada contenedor */
+:is(.parte,.bloque,.nota,.nivel,.ejercicio,.prediccion,.pregunta,.respuesta,.parsons,.atasco,.reglas,.marcador,.pred-real,.ejemplo)>*+*{margin-top:14px}
+:is(.parte)>h2+*{margin-top:18px}
+.parte>p,.bloque>p,.ejercicio>p,.nota>p{max-width:66ch}
+
+/* Botones */
+button,.btn{font:700 16px/1.2 var(--f-txt);min-height:44px;padding:10px 18px;border-radius:4px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button.sec,.btn.sec{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:not(:disabled):active{transform:translateY(1px)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text],input[type=number],textarea,select{font:16px/1.4 var(--f-mono);min-height:44px;width:100%;padding:9px 11px;border:2px solid var(--ink-2);border-radius:4px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}
+input[type=text]:focus,textarea:focus{border-color:var(--ink)}
+
+/* Cabecera: la banda roja en diagonal */
+.cab-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(5vw,16px) 0;font:700 15px/1.3 var(--f-txt);color:var(--ink-2)}
+.cab{--s:clamp(26px,6vw,80px);background:var(--rojo);color:var(--sobre-rojo);clip-path:polygon(0 0,100% var(--s),100% 100%,0 calc(100% - var(--s)));margin-top:10px;padding:calc(var(--s) + 18px) max(5vw,16px) calc(var(--s) + 22px)}
+.cab-in{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 28px;align-items:end}
+.cab-kick{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:700 16px/1.2 var(--f-txt)}
+.cab-ses{background:var(--sobre-rojo);color:#9e0b24;padding:5px 10px;border-radius:3px}
+.cab h1{grid-column:1;margin-top:14px;max-width:18ch;color:var(--sobre-rojo)}
+.cab-fin{grid-column:1;margin-top:16px;max-width:60ch;font-size:18px}
+.cab-fin b{display:block;font:800 20px/1.1 var(--f-disp)}
+.cab-num{grid-column:2;grid-row:1/span 3;font:900 clamp(110px,20vw,230px)/.78 var(--f-disp);color:transparent;-webkit-text-stroke:3px var(--sobre-rojo);align-self:center;user-select:none}
+@media (max-width:600px){
+  .cab-in{grid-template-columns:minmax(0,1fr) auto}
+  .cab-num{grid-row:1;font-size:72px;-webkit-text-stroke-width:2px}
+  .cab h1{grid-column:1/-1}
+  .cab-fin{grid-column:1/-1}
+}
+
+/* Franja bajo la cabecera: mapa, índice y Colab */
+.franja{padding:6px max(5vw,16px) 0}
+.franja-in{max-width:1160px;margin:0 auto;display:grid;gap:18px}
+
+/* Mapa del proyecto */
+.mapa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr) minmax(0,4fr) minmax(0,4fr);gap:10px}
+.fase-t{font:700 14px/1.2 var(--f-txt);color:var(--ink-2);margin-bottom:6px}
+.fase-t .largo{display:none}
+.fase ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:4px}
+.fase li{margin:0;aspect-ratio:1;max-height:52px;display:grid;place-items:center;border:2px solid var(--line);border-radius:3px;font:800 clamp(16px,3vw,24px)/1 var(--f-disp);color:var(--ink-2)}
+.fase li.hecha{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fase li.hoy{background:var(--amarilla);border-color:var(--ink);color:var(--sobre-amarilla);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.mapa-pie{grid-column:1/-1;font-size:15px;color:var(--ink-2)}
+@media (min-width:760px){.fase-t .largo{display:inline}.fase-t .corto{display:none}}
+
+/* Mapa detallado */
+.mapa-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.mapa-det section{border-top:6px solid var(--ink);padding-top:10px}
+.mapa-det section.f0{border-color:var(--amarilla)}
+.mapa-det section.f3{border-color:var(--rojo)}
+.mapa-det h3{font-size:24px}
+.mapa-det ol{list-style:none;padding:0;margin-top:10px}
+.mapa-det li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);margin:0;font-size:16px;line-height:1.35}
+.mapa-det li .n{font:800 26px/1 var(--f-disp)}
+.mapa-det li .f{display:block;font-size:14px;color:var(--ink-2)}
+.mapa-det li.hoy{background:var(--amarilla-f);box-shadow:inset 4px 0 var(--amarilla);padding-left:6px}
+
+/* Índice */
+.indice{background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.indice ol{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.indice li{margin:0;flex:none}
+.indice a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.indice a:hover,.indice a:focus-visible{border-bottom-color:var(--rojo)}
+@media (min-width:900px){:root{--arriba:48px}.indice{position:sticky;top:0}}
+
+/* Partes de la página */
+.parte{display:grid;grid-template-columns:minmax(16px,1fr) minmax(0,760px) minmax(16px,1fr);padding-block:clamp(36px,6vw,72px);align-content:start}
+.parte>*{grid-column:2}
+.parte>.ancho{grid-column:1/-1;width:min(1160px,100% - 32px);justify-self:center}
+.parte+.parte{border-top:1px solid var(--line)}
+.parte.campo{background:var(--panel);border-top-color:transparent}
+.parte.noche{--bg:#1b1416;--ink:#f4eee8;--ink-2:#c0b3ab;--panel:#271c20;--panel-2:#33262b;--line:#46353b;--foco:#ffd84a;--rojo-t:#ff8a95;background:var(--bg);color:var(--ink);border-top-color:transparent}
+.entrada{font-size:19px;max-width:60ch}
+.parte>h3{margin-top:40px}
+.parte>h2+h3{margin-top:18px}
+
+/* Bloque de lección */
+.bloque{border-top:3px solid var(--ink);padding-top:16px}
+.bloque+.bloque{margin-top:44px}
+.bloque-n{display:flex;align-items:center;gap:12px;font:700 15px/1.2 var(--f-txt);color:var(--ink-2)}
+.bloque-barra{flex:1;max-width:160px;height:6px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.bloque-barra::before{content:"";display:block;height:100%;width:var(--p);background:var(--rojo)}
+.bloque-sig{display:inline-flex;min-height:44px;align-items:center;font-weight:700}
+
+/* Notas: idea clave, cuidado, dato de fútbol */
+.nota{border-left:6px solid var(--ink);background:var(--panel);padding:14px 16px;border-radius:0 var(--r) var(--r) 0}
+.nota-t{font:800 20px/1.1 var(--f-disp)}
+.nota.cuidado{border-left-color:var(--error);background:var(--error-f)}
+.nota.dato{border-left-color:var(--rojo);background:var(--panel)}
+.nota.dato .nota-t{color:var(--rojo-t)}
+.fuente{font-size:14px;color:var(--ink-2);line-height:1.4}
+.parte>.fuente,.bloque>.fuente{margin-top:6px}
+
+/* Código */
+.codigo{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);overflow:hidden;--foco:#ffd84a}
+.codigo-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 14px;border-bottom:1px solid var(--code-line);font:700 14px/1.2 var(--f-txt);color:var(--code-2)}
+.codigo-bar button,.copiar{min-height:40px;padding:6px 14px;font-size:14px;background:transparent;color:var(--code-ink);border:1px solid var(--code-line)}
+.codigo-cuerpo{position:relative}
+.codigo pre{margin:0;padding:12px 0;overflow-x:auto;font:15px/1.6 var(--f-mono);tab-size:4}
+.codigo code{display:block;width:max-content;min-width:100%;counter-reset:ln;font-size:inherit}
+.ln{display:block;padding-right:18px;counter-increment:ln;white-space:pre;min-height:1.6em}
+.ln::before{content:counter(ln);display:inline-block;width:2.2em;margin-right:1em;text-align:right;color:var(--code-2);opacity:.75;user-select:none;-webkit-user-select:none}
+.ln.m{background:rgba(255,209,0,.15);box-shadow:inset 4px 0 #ffd100}
+.ln.tn::before{opacity:1;color:#16110f;background:#ffd100;border-radius:0 3px 3px 0;padding-right:4px;font-weight:700}
+.t-k{color:#ff8e9a;font-weight:700}
+.t-s{color:#ffd84a}
+.t-c{color:#ad9f98;font-style:italic}
+.t-n{color:#93d2ff}
+.t-b{color:#ffb878}
+.t-f{color:#ffffff;font-weight:700}
+.t-sg{color:#16110f;background:#ffd100;font-weight:700;font-style:normal;padding:1px 6px;border-radius:3px}
+.codigo-notas{list-style:none;margin:0;padding:12px 14px 14px;display:grid;gap:10px;border-top:1px solid var(--code-line);font:15px/1.45 var(--f-txt)}
+.codigo-notas li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;margin:0}
+.codigo-notas .nl{background:#ffd100;color:#16110f;font:700 13px/1 var(--f-txt);padding:4px 6px;border-radius:3px;white-space:nowrap}
+@media (min-width:1000px){
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas{width:min(1060px,100vw - 48px);margin-left:calc(50% - min(530px,50vw - 24px))}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 17rem}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-notas{position:relative;display:block;border-top:0;border-left:1px solid var(--code-line);padding:0}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-notas li{position:absolute;left:12px;right:12px;top:calc(12px + (var(--l) - 1) * 24px)}
+}
+input.hueco{font:inherit;color:#16110f;background:#fff6c9;border:0;border-bottom:3px solid #ffd100;border-radius:3px;padding:0 4px;min-height:0;height:1.5em;width:calc(var(--w,6) * 1ch + 14px);line-height:1.4;vertical-align:baseline}
+input.hueco.ok{background:#d9f2e1;border-bottom-color:#0f6b37}
+input.hueco.no{background:#ffd9dd;border-bottom-color:#cf0a1f}
+.huecos-acc{padding:0 14px 14px}
+.huecos-acc .fb{color:var(--code-ink)}
+.codigo .fb{padding:0 14px 14px;margin:0}
+.copiado-aviso{font:14px/1.3 var(--f-txt);color:var(--code-2);padding:0 14px 10px}
+.ejemplo-t{font:700 15px/1.2 var(--f-txt);color:var(--ink-2)}
+
+/* Salida de una celda */
+.salida{font:15px/1.5 var(--f-mono);background:var(--panel);border:2px solid var(--panel-2);border-left:6px solid var(--ink);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;overflow-x:auto;white-space:pre}
+.texto{font:15px/1.5 var(--f-mono);background:var(--panel);padding:12px 14px;border-radius:var(--r);overflow-x:auto;white-space:pre-wrap}
+
+/* Caja de predicción: tarjeta amarilla */
+.prediccion{background:var(--amarilla-f);border:2px solid var(--amarilla);border-radius:var(--r);padding:16px}
+.tarjeta{display:flex;align-items:center;gap:10px;font:800 21px/1.1 var(--f-disp)}
+.tarjeta::before{content:"";flex:none;width:15px;height:21px;border-radius:2px;background:var(--amarilla);border:1px solid rgba(0,0,0,.25);transform:rotate(-8deg)}
+.tarjeta.roja::before{background:var(--error)}
+.prediccion .enunciado{font-weight:700}
+.pred-real[hidden]{display:none}
+.js .prediccion:not(.vista) .pred-real{display:none}
+.pred-tu{font-size:15px;color:var(--ink-2)}
+.fb{font-size:16px;line-height:1.45}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok)}
+.fb.no{color:var(--error)}
+.fb b{font-weight:700}
+
+/* Opciones en píldora: radio oculto y etiqueta visible */
+.elige{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.elige legend{font:700 15px/1.3 var(--f-txt);color:var(--ink-2);padding:0;margin-bottom:8px;width:100%}
+.elige input{position:absolute;opacity:0;width:1px;height:1px}
+.elige label{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid var(--ink-2);border-radius:4px;font-weight:700;cursor:pointer;background:var(--bg);color:var(--ink);text-align:center;line-height:1.2}
+.elige input:checked+label{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.elige input:focus-visible+label{outline:3px solid var(--foco);outline-offset:2px}
+.elige input:disabled+label{cursor:default;opacity:.8}
+
+/* Preguntas de opción múltiple y respuesta corta */
+.pregunta,.respuesta{border:2px solid var(--line);border-radius:var(--r);padding:16px;background:var(--bg)}
+.pregunta .de,.respuesta .de{font:700 14px/1.2 var(--f-txt);color:var(--ink-2)}
+.pregunta .enunciado,.respuesta .enunciado{display:block;font-weight:700}
+.ops{list-style:none;padding:0;display:grid;gap:8px}
+.ops li{margin:0}
+.op{width:100%;justify-content:flex-start;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:400;padding:10px 14px}
+.op:hover{border-color:var(--ink-2)}
+.op[data-r=ok]{border-color:var(--ok);background:var(--ok-f);font-weight:700}
+.op[data-r=no]{border-color:var(--error);background:var(--error-f)}
+.porque[hidden]{display:none}
+.repaso-lista{display:grid;gap:14px}
+.resp-fila{display:flex;gap:10px;flex-wrap:wrap}
+.resp-fila input{flex:1 1 12em;width:auto}
+
+/* Problema de Parsons */
+.parsons{border:2px solid var(--ink);border-radius:var(--r);padding:16px;background:var(--bg)}
+.pz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.pz-t{font:700 15px/1.2 var(--f-txt);color:var(--ink-2);margin-bottom:8px}
+.pz ol{list-style:none;margin:0;padding:8px;min-height:64px;border-radius:var(--r);display:grid;gap:6px;align-content:start}
+.pz-banco{background:var(--panel)}
+.pz-prog{background:var(--code-bg);counter-reset:pz}
+.pz li{margin:0;display:flex;gap:6px;align-items:stretch}
+.pz-prog li{counter-increment:pz}
+.pz-prog li::before{content:counter(pz);flex:none;width:1.6em;display:grid;place-items:center;color:var(--code-2);font:700 14px var(--f-mono)}
+.pz-l{flex:1;justify-content:flex-start;text-align:left;font:15px/1.35 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:4px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.pz-prog .pz-l{background:#2a1f23;color:#f4eee8;border-color:#46353b}
+.pz-prog .pz-l[aria-pressed=true]{border-color:#ffd100;box-shadow:0 0 0 2px #ffd100}
+.pz-prog li.mal .pz-l{border-color:#ff6474;box-shadow:inset 5px 0 #ff6474}
+.pz-vacio{color:var(--code-2);font-size:15px;padding:10px}
+.pz-banco .pz-vacio{color:var(--ink-2)}
+.pz-mover{display:flex;flex-wrap:wrap;gap:8px}
+.pz-mover button{min-width:44px}
+
+/* Ejemplo resuelto y versiones con huecos */
+.ejemplo{border-left:6px solid var(--amarilla);padding-left:14px}
+
+/* Misión de la semana */
+.niveles{display:grid;gap:20px}
+.nivel{background:var(--bg);border-radius:var(--r);padding:0 16px 18px;border:2px solid var(--ink);overflow:hidden}
+.nivel-cab{margin:0 -16px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;background:var(--amarilla);color:var(--sobre-amarilla)}
+.nivel[data-nivel=partido] .nivel-cab{background:var(--rojo);color:var(--sobre-rojo)}
+.nivel[data-nivel=extra] .nivel-cab{background:var(--ink);color:var(--bg)}
+.nivel-cab h3{font-size:30px}
+.nivel-cab p{font-weight:700}
+.nivel>.nivel-cab+*{margin-top:16px}
+.ejercicio{border-top:1px solid var(--line);padding-top:14px}
+.nivel-cab+.ejercicio,.nivel-cab+p+.ejercicio{border-top:0;padding-top:0}
+.opcion-t{font:800 18px/1 var(--f-disp);color:var(--ink-2)}
+.etiquetas{display:flex;flex-wrap:wrap;gap:6px}
+.et{font:700 14px/1 var(--f-txt);padding:6px 9px;border-radius:3px;border:2px solid var(--ink-2);color:var(--ink)}
+.et.ia-sin{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.et.ia-pistas{background:var(--amarilla);border-color:var(--amarilla);color:var(--sobre-amarilla)}
+.et.ia-libre{border-color:var(--rojo);color:var(--rojo-t)}
+
+/* Reglas de IA, si te atascas, marcador, colab */
+.reglas,.atasco,.marcador{border:2px solid var(--ink);border-radius:var(--r);padding:18px}
+.reglas ol,.atasco>ol{padding-left:0;list-style:none;counter-reset:r;display:grid;gap:10px}
+.reglas ol>li,.atasco>ol>li{counter-increment:r;display:grid;grid-template-columns:2em minmax(0,1fr);gap:4px;margin:0}
+.reglas ol>li::before,.atasco>ol>li::before{content:counter(r);font:800 24px/1.1 var(--f-disp);color:var(--rojo-t)}
+.prompt-t{font-weight:700}
+.prompt{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);overflow:hidden;--foco:#ffd84a}
+.prompt pre{font:15px/1.5 var(--f-mono);padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.prompt pre.texto,.prompt .texto{background:transparent;color:inherit;border-radius:0;border:0}
+.errores{display:grid;gap:10px;margin-top:8px}
+.errores dt{font:700 15px/1.3 var(--f-mono);color:var(--error);overflow-wrap:anywhere}
+.errores dd{margin:2px 0 0}
+.marcador{border-color:var(--amarilla);border-width:3px}
+.marcador-cols{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
+.marcador-cols li{margin:0;font:700 14px/1 var(--f-txt);padding:7px 9px;background:var(--panel);border-radius:3px}
+.colab{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.colab .btn{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-rojo);font-size:18px;min-height:52px;padding:12px 22px}
+.colab-pend{border:2px dashed var(--ink-2);border-radius:var(--r);padding:12px 14px;font-weight:700}
+.colab-nota{font-size:15px;color:var(--ink-2)}
+.colab.mini .btn{font-size:16px;min-height:44px;padding:8px 16px}
+.colab.mini .colab-pend{border:0;padding:0;font-weight:400;font-size:15px;color:var(--ink-2)}
+
+/* Entregables */
+.entregables{list-style:none;padding:0;display:grid;gap:4px}
+.entregables li{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.entregables input,.casilla{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--ink);border-radius:4px;background:var(--bg);display:grid;place-items:center;cursor:pointer}
+.entregables input:checked{background:var(--ink)}
+.entregables input:checked::after{content:"";width:8px;height:15px;border:solid var(--bg);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.entregables label{cursor:pointer;padding-top:1px}
+.entregables input:checked+label{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:1px}
+.entregables-cuenta{font:800 24px/1 var(--f-disp)}
+
+/* Glosario y comandos */
+.glosario{display:grid;grid-template-columns:minmax(4.5em,max-content) minmax(0,1fr);gap:10px 16px;align-items:baseline}
+.glosario dt{font:700 16px/1.3 var(--f-mono)}
+.glosario dt code{background:none;padding:0}
+
+/* Tablas */
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:left;font-weight:700;border-bottom:3px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+.n,td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.marca td{background:var(--amarilla-f)}
+@media (max-width:600px){
+  table{font-size:15px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--ink-2);font-weight:700}
+  .stack td:empty{display:none}
+}
+caption{caption-side:bottom;text-align:left;font-size:14px;color:var(--ink-2);padding-top:6px}
+
+/* Barras y gráficos */
+.barras{display:grid;gap:8px}
+.barras .fila{display:grid;grid-template-columns:minmax(5em,9em) minmax(0,1fr) auto;gap:10px;align-items:center}
+.barras .b{height:26px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.barras .b::before{content:"";display:block;height:100%;width:calc(var(--v) * 1%);background:var(--ink)}
+.barras .acento .b::before{background:var(--rojo)}
+.barras .pred .b::before{background:var(--amarilla)}
+.barras .fila b{font-variant-numeric:tabular-nums;font-weight:700}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico .eje{stroke:var(--line);stroke-width:1}
+.grafico .serie{fill:var(--ink)}
+.grafico .serie-2{fill:var(--rojo)}
+.grafico .linea{fill:none;stroke:var(--rojo);stroke-width:3}
+.grafico text{font:13px var(--f-txt);fill:var(--ink-2)}
+.grafico .etq{fill:var(--ink);font-weight:700}
+
+/* Tablero de estadio */
+.tablero{background:var(--code-bg);color:#f4eee8;border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;align-items:end}
+.tablero .eq{display:grid;justify-items:center;text-align:center}
+.tablero .nom{font:700 14px/1.2 var(--f-txt);color:#c9bdb5}
+.tablero .eq b{font:900 clamp(44px,9vw,72px)/.95 var(--f-disp);color:#ffd84a;font-variant-numeric:tabular-nums}
+.tablero .eq.tu b{color:#ffffff}
+.tablero .estado{grid-column:1/-1;text-align:center;font:700 15px/1.3 var(--f-txt);color:#c9bdb5;margin:0}
+
+/* Lado a lado y bloques de colores tipo Scratch, dibujo propio */
+.lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:start}
+.lado>*{margin:0}
+.bloques{display:flex;flex-direction:column;align-items:flex-start;padding:16px;background:#f3f0ec;border-radius:var(--r);font:700 16px/1.25 var(--f-txt);gap:0}
+.bk{--c:#2b2326;position:relative;background:var(--c);color:#fff;padding:9px 14px;border-radius:5px;margin-bottom:3px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bk::after{content:"";position:absolute;left:16px;bottom:-6px;width:20px;height:6px;background:var(--c);border-radius:0 0 4px 4px;z-index:1}
+.bk.ev{--c:#c8102e;border-radius:20px 20px 5px 5px;padding-top:14px}
+.bk.var{--c:#6b4f3a}
+.bk.ctl{--c:#ffd100;color:#16110f}
+.bk.c{padding:0;background:transparent;display:block}
+.bk.c::after{display:none}
+.bk.c>.bk-cab,.bk.c>.bk-medio{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--c);padding:9px 14px;border-radius:5px 5px 0 0}
+.bk.c>.bk-medio{border-radius:0}
+.bk-boca{border-left:16px solid var(--c);padding:3px 0 3px 0;display:flex;flex-direction:column;align-items:flex-start}
+.bk-pie{display:block;height:14px;width:90px;background:var(--c);border-radius:0 0 5px 5px}
+.slot{font-style:normal;background:#fff;color:#16110f;border-radius:12px;padding:1px 9px;font-weight:700}
+.bk.ctl .slot{background:#fff}
+
+/* Pasos numerados */
+.pasos{list-style:none;padding:0;counter-reset:p;display:grid;gap:12px}
+.pasos>li{counter-increment:p;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;margin:0;align-items:start}
+.pasos>li::before{content:counter(p);display:grid;place-items:center;height:44px;background:var(--ink);color:var(--bg);font:800 26px/1 var(--f-disp);border-radius:4px}
+
+/* Pie de página */
+.pie{padding:28px max(5vw,16px) 40px;border-top:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.pie-in{max-width:1160px;margin:0 auto;display:grid;gap:6px}
+
+/* Prompt de IA por ejercicio */
+.prompt-ej{border-top:1px solid var(--line);padding-top:4px}
+.prompt-ej>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--rojo-t)}
+.prompt-ej>summary::before{content:"+";font:800 22px/1 var(--f-disp)}
+.prompt-ej[open]>summary::before{content:"-"}
+.prompt-ej>summary::-webkit-details-marker{display:none}
+.prompt-ej>*+*{margin-top:10px}
+.prompt-ej>p{font-size:15px}
+.prompt-ej .prompt pre{max-height:340px;overflow:auto}
+
+</style>
+<style>
+.dos-lugares{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.lugar{border:2px solid var(--ink);border-radius:var(--r);padding:14px;display:grid;gap:10px;align-content:start}
+.lugar-t{font:800 22px/1.1 var(--f-disp)}
+.aparato{border:2px solid var(--ink-2);border-radius:var(--r);padding:10px;display:grid;gap:8px}
+.aparato-t{font:700 14px/1.2 var(--f-txt);color:var(--ink-2)}
+.chip-py{background:var(--rojo);color:var(--sobre-rojo);border-radius:4px;padding:8px 10px;font:700 15px/1.3 var(--f-txt)}
+.chip-pag{background:var(--panel-2);border-radius:4px;padding:8px 10px;font:700 15px/1.3 var(--f-txt)}
+.flecha{font:700 14px/1.3 var(--f-txt);color:var(--ink-2);text-align:center}
+.lugar p.dice{font-size:16px}
+
+.reto{border:3px solid var(--ink);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.reto h3{font-size:26px}
+
+.cadena{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;counter-reset:c}
+.cadena li{margin:0;border:2px solid var(--ink);border-radius:var(--r);padding:10px 12px;display:grid;gap:4px;counter-increment:c;align-content:start}
+.cadena li b{font:800 20px/1.1 var(--f-disp)}
+.cadena li b::before{content:counter(c) ". "}
+.cadena li span{font-size:15px;color:var(--ink-2)}
+.cadena li.fin{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-rojo)}
+.cadena li.fin span{color:var(--sobre-rojo)}
+
+.guardar{border:4px solid var(--rojo);border-radius:var(--r);padding:16px;display:grid;gap:12px;background:var(--bg)}
+.guardar-t{font:900 clamp(26px,5vw,34px)/1.05 var(--f-disp);color:var(--rojo-t)}
+.guardar ol{margin:0;padding-left:1.4em;display:grid;gap:6px;font-weight:700}
+.guardar-mini{border-left:6px solid var(--rojo);padding:8px 12px;font-weight:700;background:var(--panel)}
+
+.corre{display:grid;gap:14px;border:2px solid var(--ink);border-radius:var(--r);padding:14px;background:var(--bg)}
+.corre-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}
+.corre-t{font:800 26px/1.1 var(--f-disp)}
+.corre-n{font:800 22px/1 var(--f-disp)}
+.corre-n b{display:inline-block;min-width:1.6em;text-align:center;background:var(--code-bg);color:#ffd84a;border-radius:4px;padding:4px 6px;font:900 30px/1 var(--f-disp)}
+.corre-lados{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+@media (max-width:820px){.corre-lados{grid-template-columns:minmax(0,1fr)}.cel{margin:0 auto}}
+.corre .codigo pre{font-size:14px}
+@media (max-width:600px){.corre .codigo pre{font-size:12.5px}.corre{padding:10px}}
+.corre .ln{transition:background-color .15s}
+.corre .ln.cr-on{background:#ffd100;box-shadow:inset 4px 0 #16110f}
+.corre .ln.cr-on,.corre .ln.cr-on *{color:#16110f}
+.corre .ln.cr-on::before{color:#16110f;opacity:1}
+.corre .ln.cr-salta{opacity:.38}
+.cr-val{display:inline-block;margin-left:10px;padding:0 7px;border-radius:3px;font:700 13px/1.5 var(--f-txt);vertical-align:1px}
+.cr-val.si{background:#1f8a4c;color:#fff}
+.cr-val.no{background:#6b625c;color:#fff}
+.corre-pie{font-size:14px;color:var(--ink-2)}
+.cel{width:100%;max-width:290px;border:9px solid var(--ink);border-radius:26px;padding:16px 12px 20px;background:var(--bg);min-height:430px}
+.cel-pant{display:grid;gap:10px}
+.cel-vacia{color:var(--ink-2);font-size:16px;text-align:center;padding:120px 6px}
+.cel-el{transition:opacity .2s}
+.cel-el.viejo{opacity:.3}
+.cel-el label{display:block;font-size:14px;color:var(--ink-2);margin-bottom:2px}
+.cel-titulo{font:900 30px/1.05 var(--f-disp)}
+.cel-texto{font-size:15px}
+.cel-aviso{background:var(--amarilla-f);border-left:5px solid var(--amarilla);padding:8px 10px;font-size:15px}
+.cel-sub{font:800 21px/1.15 var(--f-disp)}
+.cel-met span{display:block;font-size:13px;color:var(--ink-2)}
+.cel-met b{font:800 30px/1 var(--f-disp)}
+.cel-graf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;height:110px;border-bottom:2px solid var(--ink-2)}
+.cel-graf i{display:block;background:#1c83e1;border-radius:2px 2px 0 0;min-height:2px}
+.cel-graf-et{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px;text-align:center;color:var(--ink-2);margin-top:3px}
+.corre-log{min-height:3.2em;border-left:6px solid var(--ink);background:var(--panel);padding:10px 12px;font-size:16px}
+@media (max-width:600px){.cel{min-height:0;padding:12px 10px 14px;border-width:7px}.cel-vacia{padding:36px 6px}.cel-titulo{font-size:26px}.cel-met b{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.corre .ln,.cel-el{transition:none}}
+</style>
+
+</head>
+<body data-sesion="09">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="cab-top"><span>Taller de fútbol y datos</span><span>Fase 3. La web</span></div><header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 9</span><span>sábado 6 de marzo de 2027</span></p><h1>¿Cómo llega tu modelo a la pantalla de otra persona?</h1><p class="cab-fin"><b>Al final tendrás</b>una app con tu modelo y un enlace que puedes mandar por WhatsApp.</p><p class="cab-num" aria-hidden="true">9</p></div></header><div class="franja"><div class="franja-in"><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hecha">3</li><li class="hecha">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="hecha">5</li><li class="hecha">6</li><li class="hecha">7</li><li class="hecha">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="hoy" aria-current="step">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 9 de 12. Fase 3. La web.</p></nav><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-09.ipynb">Abrir el cuaderno en Colab</a></div></div></div>
+<nav class="indice" aria-label="En esta página"><ol><li><a href="#repaso">Repaso</a></li><li><a href="#idea">La idea</a></li><li><a href="#ejemplo">Tu app</a></li><li><a href="#taller">Taller</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
+<main id="contenido">
+<section class="parte" id="repaso" data-toc="Repaso">
+  <h2>Repaso sin mirar</h2>
+  <p>No cuenta para nada. Responde sin mirar tus apuntes. Si fallas, lee el porqué.</p>
+  <div class="repaso-lista">
+    <div class="respuesta" id="rq-cuota" data-acepta="50|0.5" data-tipo="numero" data-pista="La probabilidad que esconde una cuota es 1 entre la cuota.">
+      <p class="de">De la sesión 8</p>
+      <label class="enunciado" for="rq-cuota-in">Una casa de apuestas paga 2.00 por el empate. ¿Qué probabilidad de empate le da, en porcentaje?</label><div class="resp-fila"><input type="text" id="rq-cuota-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>1 / 2.00 = 0.5, o sea 50 %. Si sumas las tres probabilidades de un partido así, pasan de 100 %. Ese exceso es la ganancia de la casa.</p>
+    </div>
+    <div class="pregunta" id="rq-arbol">
+      <p class="de">De la sesión 7</p>
+      <p class="enunciado">Un árbol acierta 98 % de los partidos de entreno y 40 % de los de prueba. ¿Qué le pasó?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Memorizó los partidos de entreno.</button><span class="porque" hidden>Aprendió esos partidos de memoria y no una regla que sirva para partidos nuevos.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Los partidos de prueba estaban mal.</button><span class="porque" hidden>Los partidos de prueba son partidos reales, igual que los de entreno. El problema está en el árbol.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Le faltó profundidad.</button><span class="porque" hidden>Es al revés. Un árbol muy profundo es el que memoriza. Con 98 % en entreno ya tiene demasiadas ramas.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="respuesta" id="rq-sim" data-acepta="27" data-tipo="numero" data-pista="Divide 2 700 entre 10 000.">
+      <p class="de">De la sesión 6</p>
+      <label class="enunciado" for="rq-sim-in">En 10 000 partidos simulados el local gana 4 500, empatan 2 700 y gana la visita 2 800. ¿Qué probabilidad tiene el empate, en porcentaje?</label><div class="resp-fila"><input type="text" id="rq-sim-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>2 700 / 10 000 = 0.27, o sea 27 %. Con 45 % y 28 % suman 100 %. Tu app de hoy muestra justo esos tres números.</p>
+    </div>
+    <div class="respuesta" id="rq-elo" data-acepta="7.5" data-tipo="numero" data-pista="El rating sube K por (resultado menos lo esperado). Ganar vale 1.">
+      <p class="de">De la sesión 5</p>
+      <label class="enunciado" for="rq-elo-in">Con K = 30, un equipo con E = 0.75 gana su partido. ¿Cuánto sube su rating?</label><div class="resp-fila"><input type="text" id="rq-elo-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>30 por (1 menos 0.75) da 7.5. Ganó siendo favorito, por eso sube poco.</p>
+    </div>
+    <div class="pregunta" id="rq-local">
+      <p class="de">De la sesión 4</p>
+      <p class="enunciado">"Siempre gana el local" acierta 51.6 % de los partidos de la Liga 1 2026. ¿Para qué sirve ese número?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Es la línea base. Un modelo que no la supera no sirve.</button><span class="porque" hidden>Es la regla más simple que existe. Si tu modelo no le gana, no aporta nada.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Es la probabilidad de que gane cualquier equipo.</button><span class="porque" hidden>Es la frecuencia con que gana el local, 158 de 306 partidos. No dice nada de un equipo en particular.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Es lo máximo que puede acertar un modelo.</button><span class="porque" hidden>Un modelo bueno puede pasar ese número. Es el piso, no el techo.</span></li>
+      </ul>
+      <p class="fuente">Fuente: datos/liga1_2026.csv, 158 victorias locales en 306 partidos, contadas con pandas.</p>
+    <p class="fb" aria-live="polite"></p></div>
+  </div>
+</section>
+
+<section class="parte" id="idea" data-toc="La idea">
+  <h2>Tu modelo en el celular de otra persona</h2>
+  <p class="entrada">Tu modelo ya pronostica partidos, pero solo tú puedes usarlo, dentro de tu cuaderno. Hoy lo conviertes en una app. Tu tía la abre en su celular, elige dos equipos y aprieta un botón.</p>
+
+  <article class="bloque" id="bloque-1"><p class="bloque-n"><span>Bloque 1 de 5</span><span class="bloque-barra" style="--p:20.0%" aria-hidden="true"></span></p>
+    <h3>Una app web es un programa con una página</h3>
+    <p>En Colab tu código corre en una computadora de Google y tú ves el resultado en tu navegador. Una app web funciona igual, pero cualquiera con el enlace la puede abrir.</p>
+    <p>La persona que abre tu app no ve tu código. Solo ve lo que el código dibuja: un título, listas para elegir, un botón, números.</p>
+    <p>Tu código puede correr en dos lugares:</p>
+    <div class="dos-lugares" role="img" aria-label="Dos lugares donde corre el código. En tu laptop, con el editor stlite, Python corre dentro de tu navegador. En el celular de tu tía, la app publicada corre en un servidor de Streamlit y el celular solo muestra la página.">
+      <div class="lugar">
+        <p class="lugar-t">Tu laptop, editor stlite</p>
+        <div class="aparato">
+          <p class="aparato-t">Tu navegador</p>
+          <p class="chip-py">Python corre aquí, dentro del navegador</p>
+          <p class="chip-pag">La página de tu app, al lado de tu código</p>
+        </div>
+        <p class="dice">Sirve para probar rápido. No necesita cuenta.</p>
+      </div>
+      <div class="lugar">
+        <p class="lugar-t">El celular de tu tía, app publicada</p>
+        <div class="aparato">
+          <p class="aparato-t">Su celular</p>
+          <p class="chip-pag">Solo la página: selectores, botón y números</p>
+        </div>
+        <p class="flecha">el clic viaja al servidor, la página nueva vuelve</p>
+        <div class="aparato">
+          <p class="aparato-t">Servidor de Streamlit</p>
+          <p class="chip-py">Python corre aquí, con tu app.py y tu modelo</p>
+        </div>
+        <p class="dice">Funciona en cualquier celular, aunque tu laptop esté apagada.</p>
+      </div>
+    </div>
+    <p>Una app de Streamlit es un archivo de Python. Estas tres líneas ya son una app:</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>streamlit_app.py</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: streamlit_app.py"><code><span class="ln tn"><span class="t-k">import</span> streamlit <span class="t-k">as</span> st</span><span class="ln"></span><span class="ln m tn">st.title(<span class="t-s">&quot;¿Quién gana?&quot;</span>)</span><span class="ln tn">st.write(<span class="t-s">&quot;El modelo de Lean pronostica la Liga 1.&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:1"><span class="nl">Línea 1</span><span>Streamlit es la librería que dibuja la página.</span></li><li style="--l:3"><span class="nl">Línea 3</span><span>Dibuja un título grande.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>Dibuja una línea de texto normal.</span></li></ol></div></figure>
+    <div class="pregunta" id="q-save">
+      <p class="enunciado">Escribes estas líneas en el editor y aprietas "Save". ¿Qué aparece en la página de la derecha?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Un título grande "¿Quién gana?" y debajo la frase en letra normal.</button><span class="porque" hidden>Cada línea con st dibuja una cosa, en el orden del archivo. La persona ve el resultado, no el código.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Las cuatro líneas de código, con colores.</button><span class="porque" hidden>El código se queda en el editor. La página muestra lo que el código dibuja.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Nada, porque falta un print.</button><span class="porque" hidden>En Streamlit no hace falta print. st.title y st.write ya dibujan en la página.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="pregunta" id="q-donde">
+      <p class="enunciado">Tu primo abre el enlace de la app publicada en su celular y aprieta "Pronosticar". ¿Dónde corre la función pronosticar?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">En el servidor de Streamlit.</button><span class="porque" hidden>El celular manda el clic, el servidor corre Python y le devuelve la página nueva.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">En el celular de tu primo.</button><span class="porque" hidden>El celular de tu primo no tiene tu código ni tu modelo. Solo muestra la página.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">En tu laptop.</button><span class="porque" hidden>La app publicada no necesita tu laptop. Por eso funciona aunque la tengas apagada.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>La app publicada no se apaga cuando cierras tu laptop. Corre en el servidor. Tu laptop solo hace falta para cambiar el código.</p></aside>
+  <p><a class="bloque-sig" href="#bloque-2">Siguiente: bloque 2 de 5</a></p></article>
+
+  <article class="bloque" id="bloque-2"><p class="bloque-n"><span>Bloque 2 de 5</span><span class="bloque-barra" style="--p:40.0%" aria-hidden="true"></span></p>
+    <h3>Un selector devuelve lo que la persona eligió</h3>
+    <p><code>st.selectbox</code> dibuja una lista desplegable. Lo que la persona elige queda guardado en una variable.</p>
+    <p>El primer texto es la etiqueta que se ve encima de la lista. Lo segundo es la lista de opciones. Aquí la lista sale del CSV: los 18 equipos de la Liga 1 2026, en orden alfabético.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Dos selectores</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Dos selectores"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos</span></span><span class="ln">partidos = pd.read_csv(<span class="t-s">&quot;liga1_2026.csv&quot;</span>)</span><span class="ln tn">equipos = <span class="t-b">sorted</span>(partidos[<span class="t-s">&quot;local&quot;</span>].unique())</span><span class="ln"></span><span class="ln m tn">local = st.selectbox(<span class="t-s">&quot;Equipo local&quot;</span>, equipos)</span><span class="ln">visita = st.selectbox(<span class="t-s">&quot;Equipo visitante&quot;</span>, equipos,</span><span class="ln tn">                      index=<span class="t-n">1</span>)</span><span class="ln">st.write(<span class="t-s">f&quot;{local} contra {visita}&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>unique da cada equipo una vez y sorted los ordena.</span></li><li style="--l:5"><span class="nl">Línea 5</span><span>local guarda el equipo elegido.</span></li><li style="--l:7"><span class="nl">Línea 7</span><span>El segundo selector empieza en la posición 1.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-sel"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-sel-tu">Abres la app y no tocas nada. ¿Qué escribe la última línea en la página?</label><textarea id="p-sel-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">ADT contra Alianza Atlético</pre><p class="porque">ADT es el primero en orden alfabético, en la posición 0. index=1 hace que el selector visitante empiece en la posición 1, Alianza Atlético.</p></div></div>
+    <p class="fuente">Fuente: datos/liga1_2026.csv, los 18 equipos ordenados con sorted. Salida de la app corrida con Streamlit 1.68.0.</p>
+    <div class="pregunta" id="q-index">
+      <p class="enunciado">¿Qué pasa si borras <code>index=1</code>?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Los dos selectores empiezan en ADT.</button><span class="porque" hidden>Sin index, cada selector empieza en la posición 0. Si alguien aprieta el botón sin cambiar nada, pide ADT contra ADT. Por eso la app avisa "Elige dos equipos distintos."</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">La app da un error.</button><span class="porque" hidden>index es opcional. Sin él, Python usa la posición 0 y no hay error.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">El visitante queda vacío.</button><span class="porque" hidden>Un selector siempre tiene una opción elegida. Sin index, es la primera de la lista.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>La variable local no guarda la etiqueta "Equipo local". Guarda el equipo que la persona eligió, por ejemplo "Melgar".</p></aside>
+  <p><a class="bloque-sig" href="#bloque-3">Siguiente: bloque 3 de 5</a></p></article>
+
+  <div class="reto" id="reto">
+    <p class="tarjeta">Piensa antes del bloque 3</p>
+    <h3>¿Cómo sabe tu código que alguien apretó el botón?</h3>
+    <p>Streamlit no tiene una orden "cuando hagan clic, haz esto". Solo corre tu archivo de arriba abajo, como una celda de Colab.</p>
+    <p>Entonces, ¿cómo puede tu código enterarse de que alguien apretó "Pronosticar"? Escribe tu idea en dos líneas. No hay respuesta mala. Después lee el bloque 3 y compara.</p>
+    <label for="reto-boton" class="vh">Tu idea</label>
+    <textarea id="reto-boton" rows="3" placeholder="Mi idea es que..."></textarea>
+  </div>
+
+  <article class="bloque" id="bloque-3"><p class="bloque-n"><span>Bloque 3 de 5</span><span class="bloque-barra" style="--p:60.0%" aria-hidden="true"></span></p>
+    <h3>Cada toque vuelve a correr todo el archivo</h3>
+    <p>Streamlit corre tu archivo completo, de la primera línea a la última, cada vez que alguien toca algo. Abrir la app es una corrida. Cambiar un selector es otra. Apretar el botón es otra.</p>
+    <p><code>st.button</code> responde la pregunta del recuadro de arriba. Devuelve <code>True</code> solo en la corrida que viene justo después del clic. En todas las demás corridas devuelve <code>False</code>.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>El botón</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: El botón"><code><span class="ln"><span class="t-sg"># 3. Calcular cuando aprietan el botón</span></span><span class="ln m tn"><span class="t-k">if</span> st.button(<span class="t-s">&quot;Pronosticar&quot;</span>):</span><span class="ln">    <span class="t-k">if</span> local == visita:</span><span class="ln tn">        st.warning(<span class="t-s">&quot;Elige dos equipos distintos.&quot;</span>)</span><span class="ln">    <span class="t-k">else</span>:</span><span class="ln">        p = pronosticar(local, visita)</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>True solo en la corrida que sigue al clic.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>Un aviso amarillo.</span></li></ol></div></figure>
+    <div class="pregunta" id="q-cambio">
+      <p class="enunciado">Aprietas "Pronosticar" y ves el pronóstico. Luego cambias el equipo visitante. ¿Qué pasa con el pronóstico?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Desaparece.</button><span class="porque" hidden>Cambiar el selector provoca una corrida nueva. En esa corrida st.button devuelve False y el código de adentro del if no corre.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Se actualiza solo con el visitante nuevo.</button><span class="porque" hidden>Para eso tendría que correr pronosticar, y esa línea está dentro del if. En esta corrida el botón vale False.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Se queda igual hasta que aprietes otra vez.</button><span class="porque" hidden>La página se dibuja de nuevo en cada corrida. Lo que no se dibuja en la corrida nueva, desaparece.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="respuesta" id="r-corridas" data-acepta="4" data-tipo="numero" data-pista="Abrir la app también es una corrida.">
+      <label class="enunciado" for="r-corridas-in">Abres la app y cambias el selector tres veces. ¿Cuántas veces corrió la línea st.title?</label><div class="resp-fila"><input type="text" id="r-corridas-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>Una corrida al abrir y una por cada cambio: 1 + 3 = 4. Compruébalo en el simulador de abajo.</p>
+    </div>
+    <aside class="nota idea"><p class="nota-t">Idea clave</p><p>Un botón no se queda apretado. Es como un gol. Pasa una vez y el partido sigue.</p></aside>
+  <p><a class="bloque-sig" href="#bloque-4">Siguiente: bloque 4 de 5</a></p></article>
+
+  <div class="corre ancho" id="corre">
+    <div class="corre-cab">
+      <p class="corre-t">Simulador: la app corre de arriba abajo</p>
+      <p class="corre-n" aria-live="polite">Corridas: <b id="cr-n">0</b></p>
+    </div>
+    <p>Usa estos botones o toca el celular. Mira la franja amarilla bajar por el código. Cada línea que dibuja algo lo pone en el celular en ese momento.</p>
+    <div class="acciones">
+      <button type="button" id="cr-abrir">Abrir la app</button>
+      <button type="button" class="sec" id="cr-apretar" disabled>Apretar Pronosticar</button>
+      <button type="button" class="sec" id="cr-cambiar" disabled>Cambiar el visitante</button>
+    </div>
+    <p class="corre-log" id="cr-log" aria-live="polite">Toca "Abrir la app" para la primera corrida.</p>
+    <div class="corre-lados">
+      <div>
+<figure class="codigo" id="cr-codigo"><figcaption class="codigo-bar"><span>La app, resumida en 14 líneas</span></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: La app, resumida en 14 líneas"><code><span class="ln">st.title(<span class="t-s">&quot;¿Quién gana?&quot;</span>)</span><span class="ln">st.write(<span class="t-s">&quot;El modelo de Lean pronostica la Liga 1.&quot;</span>)</span><span class="ln">local = st.selectbox(<span class="t-s">&quot;Equipo local&quot;</span>, equipos)</span><span class="ln">visita = st.selectbox(<span class="t-s">&quot;Equipo visitante&quot;</span>, equipos, index=<span class="t-n">1</span>)</span><span class="ln"><span class="t-k">if</span> st.button(<span class="t-s">&quot;Pronosticar&quot;</span>):</span><span class="ln">    <span class="t-k">if</span> local == visita:</span><span class="ln">        st.warning(<span class="t-s">&quot;Elige dos equipos distintos.&quot;</span>)</span><span class="ln">    <span class="t-k">else</span>:</span><span class="ln">        p = pronosticar(local, visita)</span><span class="ln">        st.subheader(<span class="t-s">f&quot;{local} {gl} - {gv} {visita}&quot;</span>)</span><span class="ln">        st.metric(<span class="t-s">&quot;Gana el local&quot;</span>, <span class="t-s">f&quot;{p[&#x27;p_local&#x27;]:.0%}&quot;</span>)</span><span class="ln">        st.metric(<span class="t-s">&quot;Empate&quot;</span>, <span class="t-s">f&quot;{p[&#x27;p_empate&#x27;]:.0%}&quot;</span>)</span><span class="ln">        st.metric(<span class="t-s">&quot;Gana la visita&quot;</span>, <span class="t-s">f&quot;{p[&#x27;p_visita&#x27;]:.0%}&quot;</span>)</span><span class="ln">        st.bar_chart(tabla, x=<span class="t-s">&quot;resultado&quot;</span>, sort=<span class="t-k">False</span>)</span></code></pre></div></figure>
+        <p class="corre-pie">Faltan las líneas que cargan los datos y preparan gl, gv y tabla. Están en la app completa, más abajo.</p>
+      </div>
+      <div class="cel" role="group" aria-label="La pantalla de la app en un celular">
+        <div class="cel-pant" id="cr-pant">
+          <p class="cel-vacia" id="cr-vacia">La app está cerrada. Toca "Abrir la app".</p>
+          <div class="cel-el" data-l="1" hidden><p class="cel-titulo">¿Quién gana?</p></div>
+          <div class="cel-el" data-l="2" hidden><p class="cel-texto">El modelo de Lean pronostica la Liga 1.</p></div>
+          <div class="cel-el" data-l="3" hidden><label for="cr-local">Equipo local</label><select id="cr-local" data-no-guardar></select></div>
+          <div class="cel-el" data-l="4" hidden><label for="cr-visita">Equipo visitante</label><select id="cr-visita" data-no-guardar></select></div>
+          <div class="cel-el" data-l="5" hidden><button type="button" class="sec" id="cr-boton">Pronosticar</button></div>
+          <div class="cel-el" data-l="7" hidden><p class="cel-aviso">Elige dos equipos distintos.</p></div>
+          <div class="cel-el" data-l="10" hidden><p class="cel-sub" id="cr-sub"></p></div>
+          <div class="cel-el cel-met" data-l="11" hidden><span>Gana el local</span><b id="cr-m1"></b></div>
+          <div class="cel-el cel-met" data-l="12" hidden><span>Empate</span><b id="cr-m2"></b></div>
+          <div class="cel-el cel-met" data-l="13" hidden><span>Gana la visita</span><b id="cr-m3"></b></div>
+          <div class="cel-el" data-l="14" hidden><div class="cel-graf" id="cr-graf" role="img" aria-label="Gráfico de barras de las tres probabilidades"><i></i><i></i><i></i></div><div class="cel-graf-et"><span>Local</span><span>Empate</span><span>Visita</span></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="fuente">Los pronósticos del simulador salen del modelo.py del taller, sin las líneas de la Premier, con datos/liga1_2026.csv. Son 10 000 partidos simulados por cada cruce de equipos, con la semilla 2027.</p>
+  </div>
+</section>
+
+<section class="parte" id="ejemplo" data-toc="Tu app">
+  <h2>La app completa</h2>
+  <p class="entrada">Ya tienes título, selectores y botón. Falta lo que la persona quiere ver: el marcador, tres números y un gráfico.</p>
+
+  <article class="bloque" id="bloque-4"><p class="bloque-n"><span>Bloque 4 de 5</span><span class="bloque-barra" style="--p:80.0%" aria-hidden="true"></span></p>
+    <h3>Mostrar números y un gráfico</h3>
+    <p><code>st.metric</code> muestra un número grande con su nombre encima. <code>st.bar_chart</code> dibuja barras a partir de una tabla de pandas.</p>
+    <p>Dentro de un f-string, el formato <code>:.0%</code> convierte una probabilidad en porcentaje. Multiplica por 100, redondea sin decimales y agrega el signo.</p>
+<figure class="codigo"><figcaption class="codigo-bar"><span>Probar el formato</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Probar el formato"><code><span class="ln">p_local = <span class="t-n">0.6498</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;{p_local:.0%}&quot;</span>)</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;{0.2222:.0%}&quot;</span>, <span class="t-s">f&quot;{0.128:.0%}&quot;</span>)</span></code></pre></div></figure>
+    <div class="prediccion" id="p-formato"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-formato-tu">¿Qué imprime?</label><textarea id="p-formato-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">65%
+22% 13%</pre><p class="porque">0.6498 por 100 es 64.98, que redondea a 65. Son las probabilidades de tu modelo para Alianza Lima contra Universitario.</p></div></div>
+    <p>En la app se ve así:</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Los números y el gráfico</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Los números y el gráfico"><code><span class="ln"><span class="t-sg"># 4. Mostrar el resultado</span></span><span class="ln tn">st.metric(<span class="t-s">&quot;Gana el local&quot;</span>, <span class="t-s">f&quot;{p[&#x27;p_local&#x27;]:.0%}&quot;</span>)</span><span class="ln">st.metric(<span class="t-s">&quot;Empate&quot;</span>, <span class="t-s">f&quot;{p[&#x27;p_empate&#x27;]:.0%}&quot;</span>)</span><span class="ln">st.metric(<span class="t-s">&quot;Gana la visita&quot;</span>, <span class="t-s">f&quot;{p[&#x27;p_visita&#x27;]:.0%}&quot;</span>)</span><span class="ln"></span><span class="ln tn">tabla = pd.DataFrame({</span><span class="ln">    <span class="t-s">&quot;resultado&quot;</span>: [<span class="t-s">&quot;Local&quot;</span>, <span class="t-s">&quot;Empate&quot;</span>, <span class="t-s">&quot;Visita&quot;</span>],</span><span class="ln">    <span class="t-s">&quot;probabilidad&quot;</span>: [p[<span class="t-s">&quot;p_local&quot;</span>], p[<span class="t-s">&quot;p_empate&quot;</span>],</span><span class="ln">                     p[<span class="t-s">&quot;p_visita&quot;</span>]],</span><span class="ln">})</span><span class="ln">st.bar_chart(tabla, x=<span class="t-s">&quot;resultado&quot;</span>,</span><span class="ln m tn">             y=<span class="t-s">&quot;probabilidad&quot;</span>, sort=<span class="t-k">False</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>Nombre arriba, número grande abajo.</span></li><li style="--l:6"><span class="nl">Línea 6</span><span>Una tabla con dos columnas.</span></li><li style="--l:12"><span class="nl">Línea 12</span><span>x da las etiquetas, y la altura de las barras.</span></li></ol></div></figure>
+    <div class="pregunta" id="q-sort">
+      <p class="enunciado">Si quitas <code>sort=False</code>, ¿en qué orden salen las barras?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Empate, Local, Visita.</button><span class="porque" hidden>Sin sort=False, Streamlit ordena las etiquetas en orden alfabético. E va antes que L.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Local, Empate, Visita.</button><span class="porque" hidden>Ese es el orden de la tabla. Solo se respeta con sort=False.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">De la barra más alta a la más baja.</button><span class="porque" hidden>Streamlit no ordena por altura. Ordena las etiquetas como texto.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="respuesta" id="r-suma" data-acepta="99" data-tipo="numero" data-pista="Suma 53, 23 y 23.">
+      <label class="enunciado" for="r-suma-in">Para Melgar contra Universitario, tu modelo da 0.5313, 0.2349 y 0.2338, que suman 1. La app muestra 53 %, 23 % y 23 %. ¿Cuánto suman los de la pantalla?</label><div class="resp-fila"><input type="text" id="r-suma-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>Suman 99 %. El modelo no está mal. Cada número se redondea por separado y en cada uno se pierde un poco. Pasa seguido. En los 306 cruces de la Liga 1, la pantalla suma 100 % en 234, 99 % en 42 y 101 % en 30.</p>
+    </div>
+    <p class="fuente">Fuente: modelo.py del taller con datos/liga1_2026.csv, los 306 cruces calculados con pronosticar y redondeados con :.0%.</p>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p>
+      <p>El marcador más probable y el resultado más probable no siempre coinciden. Universitario contra Alianza Lima da 1 - 1 como marcador más probable. Pero la visita gana el 39.5 % de las simulaciones y el empate solo el 28.5 %. En la app se ven como 40 % y 28 %. Hay muchos marcadores distintos en los que gana la visita.</p>
+      <p class="fuente">Fuente: modelo.py del taller con datos/liga1_2026.csv, 10 000 partidos simulados. Es el mismo partido de la sesión 6.</p>
+    </aside>
+  <p><a class="bloque-sig" href="#bloque-5">Siguiente: bloque 5 de 5</a></p></article>
+
+  <h3>Ejemplo resuelto: la app de hoy</h3>
+  <p>Es la app que Alen ya publicó, con el modelo.py del taller sin la Premier. Tiene los cuatro rótulos de siempre. En tu versión, <code>from modelo import pronosticar</code> lee tu propio modelo.py.</p>
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ejemplo resuelto</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>streamlit_app.py</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: streamlit_app.py"><code><span class="ln"><span class="t-c"># Mi primera app: el pronóstico de un partido.</span></span><span class="ln"><span class="t-k">import</span> streamlit <span class="t-k">as</span> st</span><span class="ln"><span class="t-k">import</span> pandas <span class="t-k">as</span> pd</span><span class="ln m tn"><span class="t-k">from</span> modelo <span class="t-k">import</span> pronosticar</span><span class="ln"></span><span class="ln"><span class="t-sg"># 1. Cargar los datos</span></span><span class="ln">partidos = pd.read_csv(<span class="t-s">&quot;liga1_2026.csv&quot;</span>)</span><span class="ln">equipos = <span class="t-b">sorted</span>(partidos[<span class="t-s">&quot;local&quot;</span>].unique())</span><span class="ln"></span><span class="ln"><span class="t-sg"># 2. Preparar la pantalla</span></span><span class="ln">st.title(<span class="t-s">&quot;¿Quién gana?&quot;</span>)</span><span class="ln">st.write(<span class="t-s">&quot;El modelo de Lean pronostica la Liga 1.&quot;</span>)</span><span class="ln"></span><span class="ln">local = st.selectbox(<span class="t-s">&quot;Equipo local&quot;</span>, equipos)</span><span class="ln">visita = st.selectbox(<span class="t-s">&quot;Equipo visitante&quot;</span>, equipos,</span><span class="ln">                      index=<span class="t-n">1</span>)</span><span class="ln"></span><span class="ln"><span class="t-sg"># 3. Calcular cuando aprietan el botón</span></span><span class="ln"><span class="t-k">if</span> st.button(<span class="t-s">&quot;Pronosticar&quot;</span>):</span><span class="ln">    <span class="t-k">if</span> local == visita:</span><span class="ln">        st.warning(<span class="t-s">&quot;Elige dos equipos distintos.&quot;</span>)</span><span class="ln">    <span class="t-k">else</span>:</span><span class="ln">        p = pronosticar(local, visita)</span><span class="ln"></span><span class="ln">        <span class="t-sg"># 4. Mostrar el resultado</span></span><span class="ln">        gl = p[<span class="t-s">&quot;goles_local&quot;</span>]</span><span class="ln">        gv = p[<span class="t-s">&quot;goles_visita&quot;</span>]</span><span class="ln tn">        st.subheader(<span class="t-s">f&quot;{local} {gl} - {gv} {visita}&quot;</span>)</span><span class="ln"></span><span class="ln">        st.metric(<span class="t-s">&quot;Gana el local&quot;</span>, <span class="t-s">f&quot;{p[&#x27;p_local&#x27;]:.0%}&quot;</span>)</span><span class="ln">        st.metric(<span class="t-s">&quot;Empate&quot;</span>, <span class="t-s">f&quot;{p[&#x27;p_empate&#x27;]:.0%}&quot;</span>)</span><span class="ln">        st.metric(<span class="t-s">&quot;Gana la visita&quot;</span>, <span class="t-s">f&quot;{p[&#x27;p_visita&#x27;]:.0%}&quot;</span>)</span><span class="ln"></span><span class="ln">        tabla = pd.DataFrame({</span><span class="ln">            <span class="t-s">&quot;resultado&quot;</span>: [<span class="t-s">&quot;Local&quot;</span>, <span class="t-s">&quot;Empate&quot;</span>, <span class="t-s">&quot;Visita&quot;</span>],</span><span class="ln">            <span class="t-s">&quot;probabilidad&quot;</span>: [p[<span class="t-s">&quot;p_local&quot;</span>], p[<span class="t-s">&quot;p_empate&quot;</span>],</span><span class="ln">                             p[<span class="t-s">&quot;p_visita&quot;</span>]],</span><span class="ln">        })</span><span class="ln">        st.bar_chart(tabla, x=<span class="t-s">&quot;resultado&quot;</span>,</span><span class="ln">                     y=<span class="t-s">&quot;probabilidad&quot;</span>, sort=<span class="t-k">False</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:4"><span class="nl">Línea 4</span><span>Lee la función de tu archivo modelo.py.</span></li><li style="--l:28"><span class="nl">Línea 28</span><span>El marcador más probable.</span></li></ol></div></figure>
+  </div>
+  <p>Con Alianza Lima y Universitario, la app muestra "Alianza Lima 1 - 0 Universitario". Debajo salen 65 %, 22 % y 13 %, y el gráfico.</p>
+  <p>Si hiciste las sesiones 6 y 8 sin cambiar tu modelo, tu app muestra estos mismos números. Tu modelo usa los mismos datos y la misma semilla, 2027. Si coinciden, tu modelo.py está bien. Si cambiaste el modelo o la semilla, tus números serán otros, y eso también está bien.</p>
+  <p class="fuente">Fuente: la app corrida con Streamlit 1.68.0 y su prueba automática, con el modelo.py del taller y datos/liga1_2026.csv.</p>
+
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ahora tú: un paso en blanco</p>
+    <p>Otra app, más corta. Llena el paso 3.</p>
+<figure class="codigo" id="hueco-1" data-huecos><figcaption class="codigo-bar"><span>Clásico del sábado</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Clásico del sábado"><code><span class="ln"><span class="t-sg"># 2. Preparar la pantalla</span></span><span class="ln">st.title(<span class="t-s">&quot;Clásico del sábado&quot;</span>)</span><span class="ln">local = st.selectbox(<span class="t-s">&quot;Equipo local&quot;</span>, equipos)</span><span class="ln">visita = st.selectbox(<span class="t-s">&quot;Equipo visitante&quot;</span>, equipos,</span><span class="ln">                      index=<span class="t-n">1</span>)</span><span class="ln"><span class="t-sg"># 3. Calcular cuando aprietan el botón</span></span><span class="ln"><span class="t-k">if</span> st.<input type="text" class="hueco" id="hueco-1-h1" aria-label="Hueco 1" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="button" style="--w:6">(<span class="t-s">&quot;¿Quién gana?&quot;</span>):</span><span class="ln">    p = <input type="text" class="hueco" id="hueco-1-h2" aria-label="Hueco 2" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="pronosticar" style="--w:11">(local, visita)</span><span class="ln">    <span class="t-sg"># 4. Mostrar el resultado</span></span><span class="ln">    st.metric(<span class="t-s">&quot;Gana el local&quot;</span>, <span class="t-s">f&quot;{p[&#x27;p_local&#x27;]:.0%}&quot;</span>)</span></code></pre></div><div class="huecos-acc acciones"><button type="button" class="huecos-ok">Comprobar huecos</button></div><p class="fb huecos-fb" aria-live="polite"></p></figure>
+  </div>
+
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ahora tú: dos pasos en blanco</p>
+    <p>La misma app. Llena el paso 2 y el paso 4.</p>
+<figure class="codigo" id="hueco-2" data-huecos><figcaption class="codigo-bar"><span>Clásico del sábado</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Clásico del sábado"><code><span class="ln"><span class="t-sg"># 2. Preparar la pantalla</span></span><span class="ln">st.title(<span class="t-s">&quot;Clásico del sábado&quot;</span>)</span><span class="ln">local = st.<input type="text" class="hueco" id="hueco-2-h1" aria-label="Hueco 1" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="selectbox" style="--w:9">(<span class="t-s">&quot;Equipo local&quot;</span>, equipos)</span><span class="ln">visita = st.selectbox(<span class="t-s">&quot;Equipo visitante&quot;</span>, equipos,</span><span class="ln">                      index=<span class="t-n">1</span>)</span><span class="ln"><span class="t-sg"># 3. Calcular cuando aprietan el botón</span></span><span class="ln"><span class="t-k">if</span> st.button(<span class="t-s">&quot;¿Quién gana?&quot;</span>):</span><span class="ln">    p = pronosticar(local, visita)</span><span class="ln">    <span class="t-sg"># 4. Mostrar el resultado</span></span><span class="ln">    st.<input type="text" class="hueco" id="hueco-2-h2" aria-label="Hueco 2" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="metric" style="--w:6">(<span class="t-s">&quot;Empate&quot;</span>, <span class="t-s">f&quot;{p[&#x27;</span><input type="text" class="hueco" id="hueco-2-h3" aria-label="Hueco 3" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="p_empate" style="--w:8"><span class="t-s">&#x27;]:.0%}&quot;)</span></span></code></pre></div><div class="huecos-acc acciones"><button type="button" class="huecos-ok">Comprobar huecos</button></div><p class="fb huecos-fb" aria-live="polite"></p></figure>
+  </div>
+
+  <div class="parsons" id="pz-boton" data-solucion="[[&quot;import streamlit as st&quot;], [&quot;equipos = [\&quot;Alianza Lima\&quot;, \&quot;Universitario\&quot;]&quot;], [&quot;local = st.selectbox(\&quot;Equipo local\&quot;, equipos)&quot;], [&quot;if st.button(\&quot;Pronosticar\&quot;):&quot;], [&quot;    st.write(f\&quot;Pronóstico para {local}\&quot;)&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena una app mínima: un selector y un botón que escribe el equipo elegido. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-boton-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-boton-tb"><li data-d="0"><button type="button" class="pz-l" data-t="if st.button(&quot;Pronosticar&quot;):">if st.button(&quot;Pronosticar&quot;):</button></li><li data-d="0"><button type="button" class="pz-l" data-t="equipos = [&quot;Alianza Lima&quot;, &quot;Universitario&quot;]">equipos = [&quot;Alianza Lima&quot;, &quot;Universitario&quot;]</button></li><li data-d="0"><button type="button" class="pz-l" data-t="local = st.selectbox(&quot;Equipo local&quot;, equipos)">local = st.selectbox(&quot;Equipo local&quot;, equipos)</button></li><li data-d="1"><button type="button" class="pz-l" data-t="local = st.button(&quot;Equipo local&quot;, equipos)">local = st.button(&quot;Equipo local&quot;, equipos)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    st.write(f&quot;Pronóstico para {local}&quot;)">    st.write(f&quot;Pronóstico para {local}&quot;)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="import streamlit as st">import streamlit as st</button></li></ol></div><div><p class="pz-t" id="pz-boton-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-boton-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>Primero el import, después la lista, el selector y el botón. La línea st.button("Equipo local", equipos) sobra. Un botón no recibe una lista de equipos. Para elegir equipo se usa st.selectbox.</p></div>
+
+  <div class="parsons" id="pz-grafico" data-solucion="[[&quot;probs = [p[\&quot;p_local\&quot;], p[\&quot;p_empate\&quot;], p[\&quot;p_visita\&quot;]]&quot;], [&quot;tabla = pd.DataFrame({&quot;], [&quot;    \&quot;resultado\&quot;: [\&quot;Local\&quot;, \&quot;Empate\&quot;, \&quot;Visita\&quot;],&quot;, &quot;    \&quot;probabilidad\&quot;: probs,&quot;], [&quot;})&quot;], [&quot;st.bar_chart(tabla, x=\&quot;resultado\&quot;, sort=False)&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena el gráfico. Va después de <code>p = pronosticar(local, visita)</code>. Las dos columnas de la tabla pueden ir en cualquier orden. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-grafico-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-grafico-tb"><li data-d="0"><button type="button" class="pz-l" data-t="probs = [p[&quot;p_local&quot;], p[&quot;p_empate&quot;], p[&quot;p_visita&quot;]]">probs = [p[&quot;p_local&quot;], p[&quot;p_empate&quot;], p[&quot;p_visita&quot;]]</button></li><li data-d="0"><button type="button" class="pz-l" data-t="})">})</button></li><li data-d="1"><button type="button" class="pz-l" data-t="st.bar_chart(p)">st.bar_chart(p)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="st.bar_chart(tabla, x=&quot;resultado&quot;, sort=False)">st.bar_chart(tabla, x=&quot;resultado&quot;, sort=False)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="tabla = pd.DataFrame({">tabla = pd.DataFrame({</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    &quot;resultado&quot;: [&quot;Local&quot;, &quot;Empate&quot;, &quot;Visita&quot;],">    &quot;resultado&quot;: [&quot;Local&quot;, &quot;Empate&quot;, &quot;Visita&quot;],</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    &quot;probabilidad&quot;: probs,">    &quot;probabilidad&quot;: probs,</button></li></ol></div><div><p class="pz-t" id="pz-grafico-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-grafico-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>Primero las tres probabilidades, después la tabla y al final el gráfico. st.bar_chart(p) sobra. p es un diccionario con goles y probabilidades mezclados. Aquí no se escribe y. Si la tabla tiene una sola columna además de x, Streamlit la usa para la altura.</p></div>
+</section>
+
+<section class="parte" id="taller" data-toc="Taller">
+  <h2>Del cuaderno al enlace</h2>
+  <p class="entrada">Tu app necesita tres archivos: tu modelo, los datos y la app. El cuaderno te da los dos primeros. El editor stlite es donde escribes la app.</p>
+
+  <h3>Paso 1. El cuaderno guarda tu modelo como archivo</h3>
+  <p>En Colab tu modelo vive en celdas. La app solo puede leer archivos. El cuaderno de hoy escribe tu modelo en <code>modelo.py</code>, lo prueba con tres partidos y descarga <code>modelo.py</code> y <code>liga1_2026.csv</code> a tu laptop.</p>
+  <div class="colab"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-09.ipynb">Abrir el cuaderno en Colab</a><p class="colab-nota">Se abre con tu cuenta de Google. Antes de escribir, guarda una copia: Archivo, luego Guardar una copia en Drive.</p></div>
+  <p>Si ya tienes tu modelo.py de la sesión 8, pégalo en el cuaderno en lugar del que trae. La app solo necesita <code>pronosticar(local, visita)</code>, con dos argumentos.</p>
+
+  <aside class="nota cuidado" id="sin-premier"><p class="nota-t">Cuidado</p>
+    <p>Tu modelo.py de la sesión 8 descarga la Premier de internet. El editor stlite corre dentro de tu navegador, y el navegador bloquea esa descarga. La app se cae al empezar con un error rojo que empieza con <code>pyodide.ffi.JsException: NetworkError</code>.</p>
+    <p>Tu app solo usa la Liga 1, así que la Premier sobra. En la celda de tu modelo, borra las nueve líneas de abajo y deja todo lo demás. En tu archivo no están juntas. Las tres primeras van arriba y las otras seis más abajo. La línea <code>agregar_liga("Liga 1", ...)</code> se queda.</p>
+  </aside>
+<figure class="codigo"><figcaption class="codigo-bar"><span>Borra estas líneas de tu modelo.py</span></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Borra estas líneas de tu modelo.py"><code><span class="ln">URL_PREMIER = (</span><span class="ln">    <span class="t-s">&quot;https://www.football-data.co.uk/mmz4281/2627/E0.csv&quot;</span></span><span class="ln">)</span><span class="ln">premier = pd.read_csv(URL_PREMIER)</span><span class="ln">premier = premier.rename(columns={</span><span class="ln">    <span class="t-s">&quot;HomeTeam&quot;</span>: <span class="t-s">&quot;local&quot;</span>, <span class="t-s">&quot;AwayTeam&quot;</span>: <span class="t-s">&quot;visita&quot;</span>,</span><span class="ln">    <span class="t-s">&quot;FTHG&quot;</span>: <span class="t-s">&quot;goles_local&quot;</span>, <span class="t-s">&quot;FTAG&quot;</span>: <span class="t-s">&quot;goles_visita&quot;</span>,</span><span class="ln">})</span><span class="ln">agregar_liga(<span class="t-s">&quot;Premier&quot;</span>, premier)</span></code></pre></div></figure>
+  <p>El cuaderno te avisa si tu modelo todavía lee algo de internet. Tus pronósticos de la Liga 1 no cambian. Las fuerzas de cada equipo salen solo de su propia liga.</p>
+
+  <h3>Paso 2. El editor stlite, tu taller</h3>
+  <p>El editor stlite corre Streamlit dentro de tu navegador. No necesitas cuenta. La primera vez tarda en cargar porque descarga Python.</p>
+  <ol class="pasos">
+    <li><span>En tu laptop, entra a <a href="https://edit.share.stlite.net">edit.share.stlite.net</a> y elige "Empty Template" en la lista de la izquierda.</span></li>
+    <li><span>Aprieta el botón "+" de arriba. Aparece una pestaña file1.py con el nombre listo para cambiar. Bórralo, escribe <code>modelo.py</code> y aprieta <kbd>Enter</kbd>.</span></li>
+    <li><span>Pega tu modelo en esa pestaña y aprieta "Save".</span></li>
+    <li><span>Aprieta el botón de la flecha hacia arriba y elige <code>liga1_2026.csv</code> en tu carpeta de descargas. Aparece como otra pestaña.</span></li>
+    <li><span>Escribe tu app en la pestaña <code>streamlit_app.py</code> y aprieta "Save".</span></li>
+    <li><span>La primera vez, arriba de la app sale "File change" con dos botones. Aprieta "Always rerun". Desde ahí cada "Save" vuelve a correr la app.</span></li>
+    <li><span>Si sale un error, aparece en rojo en el panel de la app. Búscalo en "Si te atascas".</span></li>
+  </ol>
+  <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>"Save" guarda solo la pestaña que tienes abierta. Si cambiaste modelo.py y streamlit_app.py, aprieta "Save" en cada una.</p></aside>
+
+  <div class="guardar" id="guardar">
+    <p class="guardar-t">Guarda la dirección o pierdes tu app</p>
+    <p>Tu trabajo en el editor vive en la dirección del navegador, no en una cuenta. La dirección cambia cada vez que guardas. Si mañana abres edit.share.stlite.net sin ella, ves la página de inicio y tu app no aparece.</p>
+    <ol>
+      <li>Aprieta "Save" en cada pestaña que cambiaste.</li>
+      <li>Haz clic en la barra del navegador, selecciona todo con <kbd>Ctrl</kbd> + <kbd>A</kbd> y copia con <kbd>Ctrl</kbd> + <kbd>C</kbd>. En una Mac es <kbd>Cmd</kbd>.</li>
+      <li>Mándatela a ti mismo por WhatsApp o pégala en un correo para ti.</li>
+    </ol>
+    <p>La dirección es larguísima, unos 20 000 caracteres, porque lleva tus archivos adentro. Es normal. Hazlo cada vez que termines de trabajar, antes de cerrar la pestaña. El último mensaje es tu última versión.</p>
+  </div>
+
+  <article class="bloque" id="bloque-5"><p class="bloque-n"><span>Bloque 5 de 5</span><span class="bloque-barra" style="--p:100.0%" aria-hidden="true"></span></p>
+    <h3>Publicar: del editor a un enlace</h3>
+    <p>La dirección del editor es tu borrador. Para la familia hace falta otra cosa: un enlace de <code>.streamlit.app</code> que abra en cualquier celular.</p>
+    <p>Tu código se guarda en GitHub, en el repositorio <code>pronosticos-familia</code> de Alen, donde tú eres colaborador. Streamlit Community Cloud lee ese repositorio y corre la app en su servidor. Cada cambio que guardas en GitHub llega solo a la app.</p>
+    <ol class="cadena" aria-label="El camino del código">
+      <li><b>Editor stlite</b><span>Escribes y pruebas.</span></li>
+      <li><b>GitHub</b><span>Pegas tu código en app.py y aprietas "Commit changes".</span></li>
+      <li><b>Streamlit Cloud</b><span>En un minuto corre tu versión nueva.</span></li>
+      <li class="fin"><b>La familia</b><span>Abre el enlace en su celular.</span></li>
+    </ol>
+    <p>En el repositorio hay un archivo más, <code>requirements.txt</code>. Le dice al servidor qué instalar antes de correr la app:</p>
+<pre class="texto">streamlit==1.68.0
+pandas
+numpy</pre>
+    <p>Si tu modelo usa scikit-learn, agrega una línea <code>scikit-learn</code>. Si no, la app publicada falla con un ModuleNotFoundError. En el editor stlite va en la pestaña "requirements". El cuaderno te dice si tu modelo lo usa.</p>
+    <div class="pregunta" id="q-commit">
+      <p class="enunciado">Cambias el título en GitHub y aprietas "Commit changes". ¿Qué ve tu mamá si recarga la app en su celular un minuto después?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">El título nuevo.</button><span class="porque" hidden>Streamlit Cloud lee el repositorio. La documentación de Streamlit dice que los cambios llegan casi en tiempo real.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">El título viejo, hasta que tú abras la app.</button><span class="porque" hidden>La app publicada no depende de ti. Lee GitHub sola.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">El título del editor stlite.</button><span class="porque" hidden>El editor stlite y la app publicada no están conectados. Lo que llega a la app es lo que está en GitHub.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="pregunta" id="q-cuenta">
+      <p class="enunciado">¿Por qué la cuenta de Streamlit es de Alen y no tuya?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Los términos de Streamlit piden 18 años.</button><span class="porque" hidden>GitHub sí permite cuentas desde los 13, con permiso de tus papás. Por eso tú puedes ser colaborador del repositorio.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque cuesta plata.</button><span class="porque" hidden>Streamlit Community Cloud es gratis. El límite es la edad.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque solo se puede publicar una app por familia.</button><span class="porque" hidden>No hay ese límite. El límite es la edad de la cuenta.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>El enlace del editor stlite y el enlace de la app no son lo mismo. El del editor guarda tu borrador y es solo para ti. El de .streamlit.app es la app publicada, el que mandas a la familia.</p></aside>
+  </article>
+
+  <h3>Lo que Alen deja listo antes de la llamada</h3>
+  <p>Las cuentas de Streamlit y del repositorio son de Alen. Antes del sábado, Alen hace esto:</p>
+  <ol class="pasos">
+    <li><span>Crea en su GitHub el repositorio público <code>pronosticos-familia</code> con cuatro archivos: <code>app.py</code>, <code>modelo.py</code>, <code>liga1_2026.csv</code> y <code>requirements.txt</code>. Su modelo.py solo lee la Liga 1, sin las líneas de la Premier.</span></li>
+    <li><span>Publica la app en Streamlit Community Cloud y la prueba en su celular.</span></li>
+    <li><span>Habla con tus papás. Si están de acuerdo, creas tu cuenta de GitHub con un usuario sin tu nombre completo.</span></li>
+    <li><span>Te invita como colaborador. Te llega un correo de GitHub y aprietas "Accept invitation".</span></li>
+    <li><span>Te manda dos enlaces: el del repositorio y el de la app en .streamlit.app.</span></li>
+  </ol>
+  <p>El archivo <code>liga1_2026.csv</code> ya está en el repositorio. A GitHub solo pegas tu app y tu modelo.</p>
+
+  <h3>Tu primer commit, juntos en la llamada</h3>
+  <p>Al final de la llamada, con Alen mirando tu pantalla, cambias el título de la app publicada. Así la primera vez en GitHub no estás solo.</p>
+  <ol class="pasos">
+    <li><span>Abre el enlace del repositorio que te mandó Alen. Ves una lista de archivos.</span></li>
+    <li><span>Toca <code>app.py</code>. GitHub muestra su código.</span></li>
+    <li><span>Arriba a la derecha del código aprieta el lápiz, "Edit this file".</span></li>
+    <li><span>Cambia el texto de <code>st.title</code> por uno tuyo.</span></li>
+    <li><span>Aprieta el botón verde "Commit changes...". En la ventana que se abre escribe un mensaje corto, como "Mi título", y aprieta "Commit changes" otra vez.</span></li>
+    <li><span>Espera un minuto. Abre el enlace de la app en tu celular y recarga. Tiene que salir tu título.</span></li>
+  </ol>
+  <p>En la misión haces lo mismo con todo tu código. Si la app publicada muestra un error rojo, mándale una captura a Alen. Él ve los detalles en "Manage app", abajo a la derecha de la app.</p>
+</section>
+
+<section class="parte campo" id="mision" data-toc="Misión">
+  <h2>Misión para el sábado 13 de marzo</h2>
+  <p class="entrada">Ya empezó el colegio, así que la misión pesa unas 2 horas. Al final, dos personas de tu familia habrán usado tu modelo desde su celular.</p>
+  <div class="niveles">
+    <div class="nivel" data-nivel="calentamiento" data-tiempo="30 minutos"><header class="nivel-cab"><h3>Calentamiento</h3><p>30 minutos. Obligatorio</p></header>
+      <div class="ejercicio" data-donde="papel" data-ia="sin">
+        <h4>C1. Haz de Streamlit</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-sin">Sin IA</span></p>
+        <p>10 minutos. Mira el código completo de la app, en "Tu app". Escribe en papel qué se ve en la pantalla en cada momento:</p>
+        <ol>
+          <li>Alguien abre la app.</li>
+          <li>Elige Alianza Lima y Universitario y aprieta "Pronosticar".</li>
+          <li>Después cambia el visitante a Melgar sin apretar nada.</li>
+        </ol>
+        <p>Así entrenas la idea más importante de hoy. Cuando termines, compruébalo en el simulador.</p>
+      </div>
+      <div class="ejercicio" data-donde="papel" data-ia="sin">
+        <h4>C2. El 1 % que se pierde</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-sin">Sin IA</span></p>
+        <p>10 minutos. Para Melgar contra Universitario tu modelo da 0.5313, 0.2349 y 0.2338. La app muestra 53 %, 23 % y 23 %.</p>
+        <ol>
+          <li>¿Cuánto suman los tres porcentajes de la pantalla?</li>
+          <li>Inventa tres probabilidades que sumen 1 y que en la pantalla sumen 101 %.</li>
+        </ol>
+        <p>Comprueba la parte b en el cuaderno. Así sabrás qué responder si alguien de tu familia ve que no suman 100.</p>
+      </div>
+      <div class="ejercicio" data-donde="app" data-ia="sin">
+        <h4>C3. Tu primera app, tus palabras</h4><p class="etiquetas"><span class="et">En tu app</span><span class="et ia-sin">Sin IA</span></p>
+        <p>10 minutos. Entra a edit.share.stlite.net y elige "Empty Template". Teclea en <code>streamlit_app.py</code> la app del primer problema de ordenar líneas, el del selector y el botón.</p>
+        <p>Agrega un st.title con tu propio título. Cambia la etiqueta del selector y el texto de st.write por los tuyos. Antes de apretar "Save", escribe en un comentario qué esperas ver. Así conoces el editor antes de meter tu modelo.</p>
+      </div>
+    </div>
+
+    <div class="nivel" data-nivel="partido" data-tiempo="1 hora"><header class="nivel-cab"><h3>Partido</h3><p>1 hora. Obligatorio</p></header>
+      <div class="ejercicio" data-donde="app" data-ia="pistas">
+        <h4>P1. Tu app con tu modelo</h4><p class="etiquetas"><span class="et">En tu app</span><span class="et ia-pistas">IA para pistas</span></p>
+        <p>40 minutos. Este es el entregable. Arma la app en el editor stlite con tu propio modelo.py. Sigue los pasos de "Taller".</p>
+        <ol class="pasos">
+          <li><span>Corre el cuaderno de hoy. Si tu modelo lee la Premier, borra esas líneas. Descarga <code>modelo.py</code> y <code>liga1_2026.csv</code>.</span></li>
+          <li><span>En el editor de C3, crea <code>modelo.py</code> con "+", pega tu modelo y aprieta "Save". Sube el CSV con la flecha hacia arriba.</span></li>
+          <li><span>En <code>streamlit_app.py</code> escribe la app: título, dos selectores, botón, marcador, tres números y gráfico. Tecléala mirando el ejemplo resuelto.</span></li>
+          <li><span>Prueba tres partidos. Prueba también un equipo contra sí mismo. Tiene que salir el aviso.</span></li>
+          <li><span>Aprieta "Save" en cada pestaña, copia la dirección completa y mándatela por WhatsApp.</span></li>
+        </ol>
+        <p>Compara tus números con los de esta página y con los del cuaderno. Para Alianza Lima contra Universitario tiene que salir 1 - 0, con 65 %, 22 % y 13 %. Si cambiaste tu modelo o su semilla, saldrán otros.</p>
+        <p class="guardar-mini">Sin el paso 5 pierdes tu app al cerrar la pestaña. Repítelo cada vez que termines.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Pasos 1 y 2, el modelo en el editor</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 9, &quot;Tu primera app&quot;. Esta semana convierto mi modelo de pronósticos de la Liga 1 en una app web con Streamlit y la publico con un enlace para mi familia. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros y groupby, y tengo un archivo modelo.py con mi función pronosticar(local, visita), que simula 10 000 partidos. Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo mi modelo en un archivo modelo.py con la función pronosticar(local, visita). Recibe dos nombres de equipos de la Liga 1 2026, como &quot;Alianza Lima&quot;, y devuelve un diccionario con las claves p_local, p_empate, p_visita, goles_local y goles_visita. Tengo que pasar ese archivo y el CSV liga1_2026.csv al editor stlite, que corre Streamlit dentro del navegador. Ahí creo una pestaña modelo.py con el botón &quot;+&quot; y subo el CSV con la flecha hacia arriba. Mi modelo descargaba la Premier de internet. El navegador bloquea esa descarga, así que tengo que borrar esas líneas. Quiero que mi app en la pestaña streamlit_app.py pueda hacer esto sin errores:
+
+from modelo import pronosticar
+
+Cuando sale un error rojo en el panel de la app, no sé cómo leerlo para saber si falta un archivo o si sobra una línea.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Tengo mi modelo en un archivo modelo.py con la función pronosticar(local, visita). Recibe dos nombres de equipos de la Liga 1 2026, como &quot;Alianza Lima&quot;, y devuelve un diccionario con las claves p_local, p_empate, p_visita, goles_local y goles_visita. Tengo que pasar ese archivo y el CSV liga1_2026.csv al editor stlite, que corre Streamlit dentro del navegador. Ahí creo una pestaña modelo.py con el botón &quot;+&quot; y subo el CSV con la flecha hacia arriba. Mi modelo descargaba la Premier de internet. El navegador bloquea esa descarga, así que tengo que borrar esas líneas. Quiero que mi app en la pestaña streamlit_app.py pueda hacer esto sin errores:
+
+from modelo import pronosticar
+
+Cuando sale un error rojo en el panel de la app, no sé cómo leerlo para saber si falta un archivo o si sobra una línea.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Pasos 3 y 4, la app</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 9, &quot;Tu primera app&quot;. Esta semana convierto mi modelo de pronósticos de la Liga 1 en una app web con Streamlit y la publico con un enlace para mi familia. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros y groupby, y tengo un archivo modelo.py con mi función pronosticar(local, visita), que simula 10 000 partidos. Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Escribo mi app de Streamlit en la pestaña streamlit_app.py del editor stlite. Ya importo pronosticar de mi modelo.py y leo liga1_2026.csv con pandas, que tiene las columnas torneo, local, visita, goles_local y goles_visita. La app tiene que mostrar un título, dos st.selectbox con los 18 equipos en orden alfabético, un st.button &quot;Pronosticar&quot;, el marcador más probable con st.subheader, las tres probabilidades con st.metric como porcentaje y un st.bar_chart. Si elijo el mismo equipo en los dos selectores, tiene que salir un aviso con st.warning en lugar del pronóstico. Lo pruebo con tres partidos y con un equipo contra sí mismo. No entiendo bien qué líneas van dentro del if del botón y cuáles van afuera, ni cómo armar la tabla que necesita st.bar_chart.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Escribo mi app de Streamlit en la pestaña streamlit_app.py del editor stlite. Ya importo pronosticar de mi modelo.py y leo liga1_2026.csv con pandas, que tiene las columnas torneo, local, visita, goles_local y goles_visita. La app tiene que mostrar un título, dos st.selectbox con los 18 equipos en orden alfabético, un st.button &quot;Pronosticar&quot;, el marcador más probable con st.subheader, las tres probabilidades con st.metric como porcentaje y un st.bar_chart. Si elijo el mismo equipo en los dos selectores, tiene que salir un aviso con st.warning en lugar del pronóstico. Lo pruebo con tres partidos y con un equipo contra sí mismo. No entiendo bien qué líneas van dentro del if del botón y cuáles van afuera, ni cómo armar la tabla que necesita st.bar_chart.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+      <div class="ejercicio" data-donde="app" data-ia="pistas">
+        <h4>P2. Publica y pruébala con la familia</h4><p class="etiquetas"><span class="et">En tu app</span><span class="et ia-pistas">IA para pistas</span></p>
+        <p>20 minutos. Haz lo mismo que en tu primer commit de la llamada, ahora con todo tu código:</p>
+        <ol class="pasos">
+          <li><span>En GitHub abre <code>app.py</code>, aprieta el lápiz, selecciona todo con <kbd>Ctrl</kbd> + <kbd>A</kbd>, bórralo y pega tu <code>streamlit_app.py</code>. Aprieta "Commit changes..." y luego "Commit changes".</span></li>
+          <li><span>Haz lo mismo con <code>modelo.py</code>: borra todo y pega tu modelo del editor.</span></li>
+          <li><span>Espera un minuto y abre la app de .streamlit.app en tu celular. Prueba un partido.</span></li>
+        </ol>
+        <p>Si todavía no tienes cuenta de GitHub, mándale a Alen la dirección de tu editor. Él lo pega por ti.</p>
+        <p>Pegar tu propio código del editor a GitHub sí vale. La regla "escribe, no pegues" es para código de otros.</p>
+        <p>Manda el enlace de la app por WhatsApp a dos personas. Pregúntales qué partido probaron y qué entendieron de los números. Anota sus respuestas. Son tus primeros usuarios de verdad.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Pasos 1 a 3, publicar</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 9, &quot;Tu primera app&quot;. Esta semana convierto mi modelo de pronósticos de la Liga 1 en una app web con Streamlit y la publico con un enlace para mi familia. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros y groupby, y tengo un archivo modelo.py con mi función pronosticar(local, visita), que simula 10 000 partidos. Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Mi app de Streamlit ya funciona en el editor stlite, con dos pestañas: streamlit_app.py y modelo.py. Ahora la tengo que publicar. Mi hermano creó un repositorio de GitHub con app.py, modelo.py, liga1_2026.csv y requirements.txt, y Streamlit Community Cloud corre lo que hay en ese repositorio. Tengo que reemplazar el código de app.py y de modelo.py por el mío desde la página de GitHub, con el lápiz y el botón &quot;Commit changes&quot;. requirements.txt le dice al servidor qué instalar y ahora tiene streamlit==1.68.0, pandas y numpy. Un minuto después, la app de .streamlit.app en mi celular tendría que mostrar mi versión. No sé qué revisar si la app publicada muestra un error rojo cuando en el editor stlite no salía ninguno.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Mi app de Streamlit ya funciona en el editor stlite, con dos pestañas: streamlit_app.py y modelo.py. Ahora la tengo que publicar. Mi hermano creó un repositorio de GitHub con app.py, modelo.py, liga1_2026.csv y requirements.txt, y Streamlit Community Cloud corre lo que hay en ese repositorio. Tengo que reemplazar el código de app.py y de modelo.py por el mío desde la página de GitHub, con el lápiz y el botón &quot;Commit changes&quot;. requirements.txt le dice al servidor qué instalar y ahora tiene streamlit==1.68.0, pandas y numpy. Un minuto después, la app de .streamlit.app en mi celular tendría que mostrar mi versión. No sé qué revisar si la app publicada muestra un error rojo cuando en el editor stlite no salía ninguno.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 4, preguntar a la familia</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 9, &quot;Tu primera app&quot;. Esta semana convierto mi modelo de pronósticos de la Liga 1 en una app web con Streamlit y la publico con un enlace para mi familia. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros y groupby, y tengo un archivo modelo.py con mi función pronosticar(local, visita), que simula 10 000 partidos. Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Mandé el enlace de mi app de pronósticos por WhatsApp a dos personas de mi familia. La app muestra el marcador más probable, como 1 - 0, y tres porcentajes: gana el local, empate y gana la visita. Tengo que preguntarles qué partido probaron y qué entendieron de los números, y anotar sus respuestas. No sé cómo preguntar sin decirles yo la respuesta, ni cómo anotar lo que me dicen para después decidir qué cambiar en la app.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Mandé el enlace de mi app de pronósticos por WhatsApp a dos personas de mi familia. La app muestra el marcador más probable, como 1 - 0, y tres porcentajes: gana el local, empate y gana la visita. Tengo que preguntarles qué partido probaron y qué entendieron de los números, y anotar sus respuestas. No sé cómo preguntar sin decirles yo la respuesta, ni cómo anotar lo que me dicen para después decidir qué cambiar en la app.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+    </div>
+
+    <div class="nivel" data-nivel="extra" data-tiempo="30 minutos"><header class="nivel-cab"><h3>Tiempo extra</h3><p>30 minutos. Opcional, elige uno</p></header>
+      <p>Elige uno. Puedes usar tu asistente de IA como quieras, pero explícale a Alen cada línea nueva.</p>
+      <div class="ejercicio" data-donde="app" data-ia="libre"><p class="opcion-t">Opción A</p>
+        <h4>Tres columnas</h4><p class="etiquetas"><span class="et">En tu app</span><span class="et ia-libre">IA libre</span></p>
+        <p>Pon los tres números uno al lado del otro con <code>st.columns(3)</code>. Pídele a tu asistente un ejemplo corto y adáptalo. En el celular se ve mejor.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 9, &quot;Tu primera app&quot;. Esta semana convierto mi modelo de pronósticos de la Liga 1 en una app web con Streamlit y la publico con un enlace para mi familia. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros y groupby, y tengo un archivo modelo.py con mi función pronosticar(local, visita), que simula 10 000 partidos. Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+En mi app de Streamlit muestro tres números con st.metric, uno debajo del otro:
+
+st.metric(&quot;Gana el local&quot;, f&quot;{p[&#x27;p_local&#x27;]:.0%}&quot;)
+st.metric(&quot;Empate&quot;, f&quot;{p[&#x27;p_empate&#x27;]:.0%}&quot;)
+st.metric(&quot;Gana la visita&quot;, f&quot;{p[&#x27;p_visita&#x27;]:.0%}&quot;)
+
+Estas líneas están dentro del if del botón &quot;Pronosticar&quot;, y p es el diccionario que devuelve mi función pronosticar(local, visita). Quiero poner los tres números uno al lado del otro con st.columns(3), porque en el celular se ve mejor. Muéstrame un ejemplo corto de st.columns con otros datos, no con mi app, para que yo lo adapte. No sé cómo decirle a cada st.metric en qué columna va.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+En mi app de Streamlit muestro tres números con st.metric, uno debajo del otro:
+
+st.metric(&quot;Gana el local&quot;, f&quot;{p[&#x27;p_local&#x27;]:.0%}&quot;)
+st.metric(&quot;Empate&quot;, f&quot;{p[&#x27;p_empate&#x27;]:.0%}&quot;)
+st.metric(&quot;Gana la visita&quot;, f&quot;{p[&#x27;p_visita&#x27;]:.0%}&quot;)
+
+Estas líneas están dentro del if del botón &quot;Pronosticar&quot;, y p es el diccionario que devuelve mi función pronosticar(local, visita). Quiero poner los tres números uno al lado del otro con st.columns(3), porque en el celular se ve mejor. Muéstrame un ejemplo corto de st.columns con otros datos, no con mi app, para que yo lo adapte. No sé cómo decirle a cada st.metric en qué columna va.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+      <div class="ejercicio" data-donde="app" data-ia="libre"><p class="opcion-t">Opción B</p>
+        <h4>Explica tu modelo</h4><p class="etiquetas"><span class="et">En tu app</span><span class="et ia-libre">IA libre</span></p>
+        <p>Agrega <code>st.expander("¿Cómo pronostica el modelo?")</code> con tres frases tuyas: qué datos usa, qué calcula y qué no sabe. Tu familia va a confiar más si entiende de dónde salen los números.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 9, &quot;Tu primera app&quot;. Esta semana convierto mi modelo de pronósticos de la Liga 1 en una app web con Streamlit y la publico con un enlace para mi familia. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros y groupby, y tengo un archivo modelo.py con mi función pronosticar(local, visita), que simula 10 000 partidos. Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Quiero agregar a mi app de Streamlit un st.expander(&quot;¿Cómo pronostica el modelo?&quot;), una caja que se abre al tocarla. Adentro van tres frases mías: qué datos usa mi modelo, qué calcula y qué no sabe. Mi modelo lee los partidos de la Liga 1 2026 de liga1_2026.csv, calcula la fuerza de ataque y de defensa de cada equipo y simula 10 000 partidos para dar las tres probabilidades y el marcador más probable. Las frases las escribo yo, para que mi familia las entienda. No sé cómo meter texto dentro del expander. También quiero que me preguntes si mis frases son ciertas y claras para alguien que no programa.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Quiero agregar a mi app de Streamlit un st.expander(&quot;¿Cómo pronostica el modelo?&quot;), una caja que se abre al tocarla. Adentro van tres frases mías: qué datos usa mi modelo, qué calcula y qué no sabe. Mi modelo lee los partidos de la Liga 1 2026 de liga1_2026.csv, calcula la fuerza de ataque y de defensa de cada equipo y simula 10 000 partidos para dar las tres probabilidades y el marcador más probable. Las frases las escribo yo, para que mi familia las entienda. No sé cómo meter texto dentro del expander. También quiero que me preguntes si mis frases son ciertas y claras para alguien que no programa.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+      <div class="ejercicio" data-donde="app" data-ia="libre"><p class="opcion-t">Opción C</p>
+        <h4>El rival de siempre</h4><p class="etiquetas"><span class="et">En tu app</span><span class="et ia-libre">IA libre</span></p>
+        <p>Debajo del pronóstico, muestra qué diría la regla "siempre gana el local" de la sesión 4. Si el modelo y la regla no coinciden, muéstralo con <code>st.warning</code>. El cuaderno trae la lógica para probarla antes.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 9, &quot;Tu primera app&quot;. Esta semana convierto mi modelo de pronósticos de la Liga 1 en una app web con Streamlit y la publico con un enlace para mi familia. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros y groupby, y tengo un archivo modelo.py con mi función pronosticar(local, visita), que simula 10 000 partidos. Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Mi app de Streamlit ya muestra el pronóstico de mi modelo con p = pronosticar(local, visita). p es un diccionario con las claves p_local, p_empate y p_visita, tres probabilidades que suman 1. Quiero mostrar debajo qué diría la regla &quot;siempre gana el local&quot;, la regla más simple para pronosticar. Si el resultado más probable de mi modelo no es que gane el local, la app tiene que avisarlo con st.warning. En el cuaderno de Colab probé la lógica con un if y un elif que comparan las tres probabilidades. No sé cómo pasarla a la app ni dónde ponerla para que salga solo después de apretar el botón &quot;Pronosticar&quot;.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Mi app de Streamlit ya muestra el pronóstico de mi modelo con p = pronosticar(local, visita). p es un diccionario con las claves p_local, p_empate y p_visita, tres probabilidades que suman 1. Quiero mostrar debajo qué diría la regla &quot;siempre gana el local&quot;, la regla más simple para pronosticar. Si el resultado más probable de mi modelo no es que gane el local, la app tiene que avisarlo con st.warning. En el cuaderno de Colab probé la lógica con un if y un elif que comparan las tres probabilidades. No sé cómo pasarla a la app ni dónde ponerla para que salga solo después de apretar el botón &quot;Pronosticar&quot;.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+    </div>
+  </div>
+
+  <div class="ejercicio" data-donde="app" data-ia="libre">
+    <h4>Tarea con IA: tu abuela prueba la app</h4><p class="etiquetas"><span class="et">En tu app</span><span class="et ia-libre">IA libre</span></p>
+    <p>15 minutos. Puede contar dentro del Tiempo extra. Tu asistente de IA hace de usuario de prueba y tú decides qué cambiar. Pega tu app con este mensaje:</p>
+<pre class="texto">Soy estudiante de 14 años. Hice esta app de Streamlit para que mi familia vea pronósticos de fútbol. Imagina que eres mi abuela y la abres por primera vez en el celular. Dime tres cosas que te confundirían. No me des código.</pre>
+    <p>Elige una de las tres y arréglala tú. Después pídele que te explique por qué el pronóstico desaparece al cambiar un selector. Pídele también tres preguntas para ver si entendiste.</p>
+    <details class="prompt-ej"><summary>Prompt para tu IA. Arreglar una confusión</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 9, &quot;Tu primera app&quot;. Esta semana convierto mi modelo de pronósticos de la Liga 1 en una app web con Streamlit y la publico con un enlace para mi familia. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros y groupby, y tengo un archivo modelo.py con mi función pronosticar(local, visita), que simula 10 000 partidos. Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Le pedí a un asistente que hiciera de mi abuela y abriera mi app de Streamlit por primera vez en el celular. La app pronostica partidos de la Liga 1: tiene dos selectores de equipo, un botón &quot;Pronosticar&quot;, un marcador, tres porcentajes y un gráfico de barras. Mi abuela de prueba me dijo tres cosas que la confundirían y yo elegí una para arreglarla. Abajo, en mi intento, pego la confusión que elegí y el código de mi app. Quiero decidir yo qué cambiar en la pantalla, como un texto, una etiqueta o el orden de las cosas, y escribir yo el arreglo.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Le pedí a un asistente que hiciera de mi abuela y abriera mi app de Streamlit por primera vez en el celular. La app pronostica partidos de la Liga 1: tiene dos selectores de equipo, un botón &quot;Pronosticar&quot;, un marcador, tres porcentajes y un gráfico de barras. Mi abuela de prueba me dijo tres cosas que la confundirían y yo elegí una para arreglarla. Abajo, en mi intento, pego la confusión que elegí y el código de mi app. Quiero decidir yo qué cambiar en la pantalla, como un texto, una etiqueta o el orden de las cosas, y escribir yo el arreglo.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+    <details class="prompt-ej"><summary>Prompt para tu IA. Por qué desaparece el pronóstico</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 9, &quot;Tu primera app&quot;. Esta semana convierto mi modelo de pronósticos de la Liga 1 en una app web con Streamlit y la publico con un enlace para mi familia. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros y groupby, y tengo un archivo modelo.py con mi función pronosticar(local, visita), que simula 10 000 partidos. Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+En mi app de Streamlit aprieto el botón &quot;Pronosticar&quot; y sale el pronóstico del partido. Si después cambio el equipo visitante en el selector, el pronóstico desaparece. El cálculo y lo que se muestra están dentro de este if:
+
+if st.button(&quot;Pronosticar&quot;):
+
+Quiero entender por qué pasa eso y poder explicarlo con mis palabras a mi familia.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+En mi app de Streamlit aprieto el botón &quot;Pronosticar&quot; y sale el pronóstico del partido. Si después cambio el equipo visitante en el selector, el pronóstico desaparece. El cálculo y lo que se muestra están dentro de este if:
+
+if st.button(&quot;Pronosticar&quot;):
+
+Quiero entender por qué pasa eso y poder explicarlo con mis palabras a mi familia.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+  </div>
+
+  <aside class="marcador" id="marcador"><p class="tarjeta">El Marcador</p><p>Esta semana tu app trabaja para el Marcador. Elige dos partidos de la Liga 1 del fin de semana entre equipos que estén en tu selector. Anota tu pronóstico y, en la columna del modelo, lo que dice tu app.</p><ul class="marcador-cols" aria-label="Columnas del Marcador"><li><code>fecha</code></li><li><code>partido</code></li><li><code>lean</code></li><li><code>alen</code></li><li><code>modelo</code></li><li><code>resultado</code></li><li><code>confianza</code></li></ul><p class="marcador-como">Los nombres de las columnas van así, en minúsculas. El partido se escribe <code>Local - Visita</code>. En <code>lean</code>, <code>alen</code>, <code>modelo</code> y <code>resultado</code> va una sola letra: <code>L</code> si gana el local, <code>E</code> si empatan, <code>V</code> si gana la visita. En <code>confianza</code> escribes dudo, más o menos o seguro.</p><p>Alen te compartió el Marcador, una hoja de Google. Búscalo en tu Google Drive, en Compartidos conmigo.</p></aside>
+</section>
+
+<section class="parte" id="ayuda" data-toc="Ayuda">
+  <h2>Ayuda</h2>
+  <p>En esta fase tu asistente de IA te ayuda más que antes. Construir una app con un asistente es una habilidad real. La regla de explicar sigue igual. No te quedes con una línea que no puedas explicar en voz alta.</p>
+  <aside class="reglas" id="reglas-ia"><h3>Cómo usar tu asistente de IA</h3><p>Sirve cualquier asistente que puedas usar con tu cuenta. Estas siete reglas valen para todos.</p><ol><li><span><b>Primero tú.</b> Intenta 10 minutos y anota qué crees que pasa antes de preguntar.</span></li><li><span><b>Pide pistas y no soluciones.</b> Pega tu intento y el error, y pregunta dónde mirar.</span></li><li><span><b>La regla de explicar.</b> No te quedes con una línea que no puedas explicar en voz alta. Alen elegirá dos líneas al azar en la próxima reunión.</span></li><li><span><b>Escribe, no pegues.</b> En la parte de código tecleas tú. Copiar y pegar solo vale en la parte con IA libre.</span></li><li><span><b>La IA se equivoca.</b> Ejecuta el código y comprueba un resultado a mano.</span></li><li><span><b>Hazte preguntar.</b> Termina cada conversación pidiendo tres preguntas de repaso.</span></li><li><span><b>Bitácora.</b> Anota al final de app.py, como comentarios, una línea por conversación: qué preguntaste y qué aprendiste.</span></li></ol><p class="prompt-t">Cada ejercicio con IA de la misión trae su propio prompt, listo para copiar. Para cualquier otra duda, pega este mensaje al empezar la conversación y completa las dos últimas partes:</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 9, &quot;Tu primera app&quot;. Esta semana convierto mi modelo de pronósticos de la Liga 1 en una app web con Streamlit y la publico con un enlace para mi familia. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros y groupby, y tengo un archivo modelo.py con mi función pronosticar(local, visita), que simula 10 000 partidos. Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+[Escribe aquí tu problema con tus palabras]
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>El mensaje le pide a tu asistente que haga de tutor socrático: te enseña con preguntas en lugar de darte la respuesta. Puedes escribirle "muestra mi progreso", "más fácil" o "más difícil". Con "guarda el estado" te da un bloque de texto para seguir otro día en una conversación nueva.</p></aside>
+  <p>Desde hoy tu trabajo con IA pasa en el editor stlite. Por eso la regla 7 cambió: tu bitácora va en app.py y ya no en el cuaderno.</p>
+  <aside class="atasco" id="atasco"><h3>Si te atascas</h3><ol><li><span><b>La regla de los 15 minutos.</b> Si llevas 15 minutos en lo mismo, para. Lee otra vez el error, despacio.</span></li><li><span><b>Busca tu error aquí.</b> Estos son los tres más probables esta semana.<dl class="errores">
+      <dt>ModuleNotFoundError: No module named 'modelo'</dt>
+      <dd>Python no encuentra el archivo de tu modelo. Revisa que se llame exactamente modelo.py, en minúsculas y sin espacios. En el editor stlite tiene que aparecer como pestaña arriba.</dd>
+      <dt>FileNotFoundError: [Errno 44] No such file or directory: 'liga1_2026.csv'</dt>
+      <dd>Falta el archivo de datos o tiene otro nombre. Súbelo con la flecha hacia arriba del editor. En una computadora normal sale [Errno 2] en lugar de 44. Significa lo mismo.</dd>
+      <dt>pyodide.ffi.JsException: NetworkError: ... Failed to load 'https://www.football-data.co.uk/mmz4281/2627/E0.csv'.</dt>
+      <dd>Tu modelo.py intenta descargar la Premier y el navegador lo bloquea. Borra las líneas de la Premier, como dice "Taller", aprieta "Save" en la pestaña modelo.py y vuelve a probar.</dd>
+    </dl></span></li><li><span><b>Pide una pista a tu asistente de IA.</b> Pega el mensaje inicial, tu código y el error. Pregunta dónde mirar, no pidas la solución.</span></li><li><span><b>Escríbele a Alen.</b> Mándale una captura de la celda con el error. Dile qué intentaste.</span></li></ol></aside>
+
+  <h3>Palabras en inglés de hoy</h3>
+  <dl class="glosario">
+    <dt><code>app</code></dt><dd>aplicación. Un programa que alguien usa.</dd>
+    <dt><code>web</code></dt><dd>red. Lo que se abre en un navegador con un enlace.</dd>
+    <dt><code>server</code></dt><dd>servidor. La computadora que corre la app para todos.</dd>
+    <dt><code>streamlit</code></dt><dd>la librería que convierte un archivo de Python en una página. Se importa como st.</dd>
+    <dt><code>title</code></dt><dd>título. st.title dibuja un título grande.</dd>
+    <dt><code>write</code></dt><dd>escribir. st.write pone texto en la página.</dd>
+    <dt><code>subheader</code></dt><dd>subtítulo. st.subheader dibuja un título mediano.</dd>
+    <dt><code>selectbox</code></dt><dd>caja de selección. Una lista desplegable para elegir una opción.</dd>
+    <dt><code>index</code></dt><dd>índice. La posición de la opción con la que empieza el selector.</dd>
+    <dt><code>button</code></dt><dd>botón. st.button devuelve True solo en la corrida que sigue al clic.</dd>
+    <dt><code>warning</code></dt><dd>aviso. st.warning muestra un mensaje amarillo.</dd>
+    <dt><code>metric</code></dt><dd>medida. Un número grande con su nombre encima.</dd>
+    <dt><code>bar chart</code></dt><dd>gráfico de barras. st.bar_chart lo dibuja desde una tabla.</dd>
+    <dt><code>sort</code></dt><dd>ordenar. sort=False deja las barras en el orden de la tabla.</dd>
+    <dt><code>rerun</code></dt><dd>volver a correr. Streamlit corre el archivo otra vez en cada toque.</dd>
+    <dt><code>Always rerun</code></dt><dd>volver a correr siempre. En el editor stlite hace que cada "Save" corra la app sola.</dd>
+    <dt><code>NetworkError</code></dt><dd>error de red. El navegador no dejó descargar un archivo de otra página.</dd>
+    <dt><code>template</code></dt><dd>plantilla. "Empty Template" es un proyecto vacío en el editor.</dd>
+    <dt><code>save</code></dt><dd>guardar. En el editor stlite cambia la dirección del navegador.</dd>
+    <dt><code>deploy</code></dt><dd>desplegar. Publicar la app en un servidor.</dd>
+    <dt><code>repository</code></dt><dd>repositorio. La carpeta del proyecto en GitHub.</dd>
+    <dt><code>commit</code></dt><dd>confirmar. Guardar un cambio en GitHub. "Commit changes" es el botón.</dd>
+    <dt><code>requirements</code></dt><dd>requisitos. requirements.txt dice qué instalar en el servidor.</dd>
+    <dt><code>writefile</code></dt><dd>escribir archivo. %%writefile guarda una celda de Colab como archivo.</dd>
+  </dl>
+
+  <h3>Lo nuevo de hoy</h3>
+  <div class="tabla">
+    <table class="stack">
+      <thead><tr><th>Escribes</th><th>Qué hace</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td><code>import streamlit as st</code></td><td>Carga Streamlit con el nombre corto st.</td><td>Primera línea de la app.</td></tr>
+        <tr><td><code>st.title(texto)</code></td><td>Título grande.</td><td><code>st.title("¿Quién gana?")</code></td></tr>
+        <tr><td><code>st.write(texto)</code></td><td>Texto normal.</td><td><code>st.write(f"{local} contra {visita}")</code></td></tr>
+        <tr><td><code>st.selectbox(etiqueta, lista)</code></td><td>Lista desplegable. Devuelve lo elegido.</td><td><code>local = st.selectbox("Equipo local", equipos)</code></td></tr>
+        <tr><td><code>st.button(texto)</code></td><td>Botón. True solo después del clic.</td><td><code>if st.button("Pronosticar"):</code></td></tr>
+        <tr><td><code>st.warning(texto)</code></td><td>Aviso amarillo.</td><td><code>st.warning("Elige dos equipos distintos.")</code></td></tr>
+        <tr><td><code>st.subheader(texto)</code></td><td>Título mediano.</td><td>El marcador, "Alianza Lima 1 - 0 Universitario".</td></tr>
+        <tr><td><code>st.metric(nombre, valor)</code></td><td>Número grande con su nombre.</td><td><code>st.metric("Empate", "22%")</code></td></tr>
+        <tr><td><code>st.bar_chart(tabla, x=..., y=...)</code></td><td>Gráfico de barras.</td><td><code>sort=False</code> respeta el orden.</td></tr>
+        <tr><td><code>f"{x:.0%}"</code></td><td>Probabilidad como porcentaje sin decimales.</td><td><code>0.6498</code> se ve como <code>65%</code>.</td></tr>
+        <tr><td><code>requirements.txt</code></td><td>Lista de lo que instala el servidor.</td><td><code>streamlit==1.68.0</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="parte noche" id="entregables-parte" data-toc="Entregables">
+  <h2>Para el sábado 13 de marzo</h2>
+  <p>La app publicada en .streamlit.app con tu modelo, abierta por al menos dos personas. Revisa esta lista antes de la reunión.</p>
+  <p class="entregables-cuenta" data-cuenta="entregables" aria-live="polite"></p><ul class="entregables" id="entregables">
+    <li><input type="checkbox" id="e-celular"><label for="e-celular">La app abre en un celular sin iniciar sesión.</label></li>
+    <li><input type="checkbox" id="e-funciona"><label for="e-funciona">Los dos selectores, el botón, el marcador, los tres números y el gráfico funcionan.</label></li>
+    <li><input type="checkbox" id="e-aviso"><label for="e-aviso">Si eliges el mismo equipo dos veces, sale un aviso.</label></li>
+    <li><input type="checkbox" id="e-direccion"><label for="e-direccion">Guardaste la dirección del editor stlite en tu WhatsApp.</label></li>
+    <li><input type="checkbox" id="e-personas"><label for="e-personas">Anotaste lo que te dijeron las dos personas que probaron tu app.</label></li>
+    <li><input type="checkbox" id="e-explica"><label for="e-explica">Puedes explicar por qué el pronóstico desaparece al cambiar un selector.</label></li>
+  </ul>
+</section>
+</main>
+<footer class="pie">
+<div class="pie-in">
+<p>Taller de fútbol y datos, verano 2027. Sesión 9 de 12.</p>
+<p>Esta página guarda tus respuestas y tus marcas solo en este navegador. Nadie más las ve.</p>
+</div>
+</footer>
+<script>
+/* Taller de fútbol y datos. Comportamiento común a las 13 páginas.
+   Cada componente arranca dentro de su propio try, así un error en uno
+   no apaga los demás. La página funciona sin localStorage. */
+{
+const doc = document, raiz = doc.documentElement;
+raiz.classList.add('js');
+const SES = doc.body.dataset.sesion || 'xx';
+const PRE = 'taller-lean:s' + SES + ':';
+
+/* Memoria del navegador, siempre dentro de try */
+let hayMemoria = false;
+try {
+  const k = PRE + '__prueba';
+  localStorage.setItem(k, '1'); localStorage.removeItem(k); hayMemoria = true;
+} catch (e) { hayMemoria = false; }
+const get = (id, def) => {
+  if (!hayMemoria) return def;
+  try { const v = localStorage.getItem(PRE + id); return v === null ? def : JSON.parse(v); }
+  catch (e) { return def; }
+};
+const set = (id, v) => {
+  if (!hayMemoria) return;
+  try { localStorage.setItem(PRE + id, JSON.stringify(v)); } catch (e) {}
+};
+const del = (id) => {
+  if (!hayMemoria) return;
+  try { localStorage.removeItem(PRE + id); } catch (e) {}
+};
+
+/* Normaliza texto para comparar respuestas */
+const norm = s => String(s).toLowerCase().normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '').replace(/[\u201c\u201d]/g, '"')
+  .replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+const sinEspacios = s => norm(s).replace(/\s+/g, '');
+const numero = s => {
+  const t = String(s).trim().replace(/\s|%/g, '').replace(',', '.');
+  return t === '' || isNaN(+t) ? null : +t;
+};
+
+/* Copiar con plan B: si el portapapeles falla, selecciona el texto */
+const copiar = (texto, nodo, aviso) => {
+  const plan = () => {
+    try {
+      const r = doc.createRange(); r.selectNodeContents(nodo);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch (e) {}
+    if (aviso) aviso('Texto seleccionado. Cópialo con Ctrl+C o con el menú de tu celular.');
+  };
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { plan(); return; }
+    navigator.clipboard.writeText(texto).then(
+      () => { if (aviso) aviso('Copiado.'); }, plan);
+  } catch (e) { plan(); }
+};
+
+const textoDeCodigo = pre => [...pre.querySelectorAll('.ln')].map(l => {
+  const c = l.cloneNode(true);
+  c.querySelectorAll('input.hueco').forEach(i => i.replaceWith(i.value || '____'));
+  return c.textContent;
+}).join('\n');
+
+const avisador = (cont, cls) => {
+  let p = cont.querySelector('.' + cls);
+  return msg => {
+    if (!p) { p = doc.createElement('p'); p.className = cls; p.setAttribute('aria-live', 'polite'); cont.appendChild(p); }
+    p.textContent = msg;
+  };
+};
+
+const arranca = (nombre, fn) => { try { fn(); } catch (e) { console.error('Componente ' + nombre, e); } };
+
+/* 1. Campos que se guardan solos: todo input, textarea o select con id */
+arranca('campos', () => {
+  doc.querySelectorAll('main input[id], main textarea[id], main select[id]').forEach(el => {
+    if (el.hasAttribute('data-no-guardar')) return;
+    const v = get('campo:' + el.id);
+    if (v !== undefined) {
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!v;
+      else el.value = v;
+    }
+    const guarda = () => {
+      if (el.type === 'radio') {
+        doc.querySelectorAll('input[type=radio][name="' + el.name + '"]').forEach(r => { if (r.id) set('campo:' + r.id, r.checked); });
+      } else set('campo:' + el.id, el.type === 'checkbox' ? el.checked : el.value);
+    };
+    el.addEventListener('change', guarda);
+    if (el.type !== 'checkbox' && el.type !== 'radio') el.addEventListener('input', guarda);
+  });
+});
+
+/* 2. Botones de copiar en código y en el mensaje inicial de IA */
+arranca('copiar', () => {
+  doc.querySelectorAll('[data-copiar]').forEach(b => {
+    const caja = b.closest('.codigo, .prompt');
+    if (!caja) return;
+    const pre = caja.querySelector('pre');
+    const aviso = avisador(caja, 'copiado-aviso');
+    b.addEventListener('click', () => {
+      const t = caja.classList.contains('codigo') ? textoDeCodigo(pre) : pre.textContent;
+      copiar(t, pre, aviso);
+    });
+  });
+});
+
+/* 3. Cajas de predicción: primero comprometerse, después ver la salida */
+arranca('prediccion', () => {
+  doc.querySelectorAll('.prediccion[id]').forEach(box => {
+    const btn = box.querySelector('.pred-ver');
+    const real = box.querySelector('.pred-real');
+    const tu = box.querySelector('.pred-tu');
+    const fb = box.querySelector('.pred-fb');
+    const campo = () => {
+      const t = box.querySelector('textarea, input[type=text]');
+      if (t) return t.value.trim();
+      const r = box.querySelector('input[type=radio]:checked');
+      return r ? r.value : '';
+    };
+    const muestra = () => {
+      const v = campo();
+      box.classList.add('vista');
+      if (real) real.hidden = false;
+      if (tu) tu.textContent = 'Tú dijiste: ' + v;
+      const salida = box.querySelector('.salida');
+      if (fb && salida) {
+        const r = box.querySelector('input[type=radio]:checked');
+        const igual = r ? r.dataset.ok === '1'
+          : sinEspacios(v) === sinEspacios(salida.textContent);
+        fb.className = 'fb pred-fb ' + (igual ? 'ok' : '');
+        fb.textContent = igual ? 'Coincide con tu predicción.'
+          : 'Compara tu predicción con la salida. Busca la línea que hace la diferencia.';
+      }
+      btn.textContent = 'Salida a la vista';
+      btn.disabled = true;
+    };
+    if (get('pred:' + box.id) && campo()) muestra();
+    btn.addEventListener('click', () => {
+      if (!campo()) {
+        fb.className = 'fb pred-fb no';
+        fb.textContent = 'Primero escribe o elige lo que crees. Equivocarte aquí no cuenta para nada.';
+        const f = box.querySelector('textarea, input'); if (f) f.focus();
+        return;
+      }
+      set('pred:' + box.id, 1);
+      muestra();
+    });
+  });
+});
+
+/* 4. Opción múltiple: respuesta inmediata con la razón, sin puntaje */
+arranca('pregunta', () => {
+  doc.querySelectorAll('.pregunta').forEach(q => {
+    const fb = q.querySelector('.fb');
+    q.querySelectorAll('.op').forEach(op => {
+      op.addEventListener('click', () => {
+        const bien = op.dataset.ok === '1';
+        q.querySelectorAll('.op').forEach(o => { o.removeAttribute('data-r'); o.setAttribute('aria-pressed', 'false'); });
+        op.dataset.r = bien ? 'ok' : 'no';
+        op.setAttribute('aria-pressed', 'true');
+        const porque = op.parentElement.querySelector('.porque');
+        fb.className = 'fb ' + (bien ? 'ok' : 'no');
+        fb.innerHTML = '';
+        const b = doc.createElement('b');
+        b.textContent = bien ? 'Sí. ' : 'Todavía no. ';
+        fb.appendChild(b);
+        fb.appendChild(doc.createTextNode(porque ? porque.textContent : ''));
+      });
+    });
+  });
+});
+
+/* 5. Respuesta corta: texto o número, con tolerancia */
+arranca('respuesta', () => {
+  doc.querySelectorAll('.respuesta[id]').forEach(r => {
+    const inp = r.querySelector('input');
+    const fb = r.querySelector('.fb');
+    const ver = r.querySelector('.resp-ver');
+    const porque = r.querySelector('.porque');
+    const acepta = (r.dataset.acepta || '').split('|');
+    const tol = +(r.dataset.tolerancia || 0);
+    let intentos = 0;
+    const revisa = () => {
+      const v = inp.value;
+      if (!v.trim()) { fb.className = 'fb no'; fb.textContent = 'Escribe tu respuesta primero.'; return; }
+      let bien;
+      if (r.dataset.tipo === 'numero') {
+        const n = numero(v);
+        bien = n !== null && acepta.some(a => Math.abs(n - numero(a)) <= tol + 1e-9);
+      } else bien = acepta.some(a => sinEspacios(a) === sinEspacios(v));
+      intentos++;
+      fb.className = 'fb ' + (bien ? 'ok' : 'no');
+      fb.textContent = bien ? 'Sí. ' + (porque ? porque.textContent : '')
+        : (r.dataset.pista && intentos === 1 ? 'Todavía no. Pista: ' + r.dataset.pista : 'Todavía no. Revisa la cuenta paso a paso.');
+      if (!bien && intentos >= 2 && ver) ver.hidden = false;
+    };
+    r.querySelector('.resp-ok').addEventListener('click', revisa);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); revisa(); } });
+    if (ver) ver.addEventListener('click', () => {
+      fb.className = 'fb';
+      fb.textContent = 'Respuesta: ' + acepta[0] + '. ' + (porque ? porque.textContent : '');
+    });
+  });
+});
+
+/* 6. Huecos en ejemplos incompletos */
+arranca('huecos', () => {
+  doc.querySelectorAll('.codigo[data-huecos]').forEach(c => {
+    const btn = c.querySelector('.huecos-ok');
+    const fb = c.querySelector('.huecos-fb');
+    btn.addEventListener('click', () => {
+      const hs = [...c.querySelectorAll('input.hueco')];
+      let buenos = 0, vacios = 0;
+      hs.forEach(h => {
+        h.classList.remove('ok', 'no');
+        if (!h.value.trim()) { vacios++; return; }
+        const ok = h.dataset.acepta.split('|').some(a => sinEspacios(a) === sinEspacios(h.value));
+        h.classList.add(ok ? 'ok' : 'no'); if (ok) buenos++;
+      });
+      const malos = hs.length - buenos;
+      fb.textContent = vacios ? (vacios === 1 ? 'Te falta llenar 1 hueco.' : 'Te faltan llenar ' + vacios + ' huecos.')
+        : !malos ? 'Todos los huecos están bien. Ahora escríbelo ' + (window.TL_EDITOR || 'en Colab') + ' y ejecútalo.'
+        : malos === 1 ? 'Hay 1 hueco que no coincide. Está marcado en rojo.'
+        : 'Hay ' + malos + ' huecos que no coinciden. Están marcados en rojo.';
+    });
+  });
+});
+
+/* 7. Problemas de Parsons: tocar para mover, teclado para ordenar */
+arranca('parsons', () => {
+  doc.querySelectorAll('.parsons[id]').forEach(pz => {
+    const banco = pz.querySelector('.pz-banco');
+    const prog = pz.querySelector('.pz-prog');
+    const fb = pz.querySelector('.pz-fb');
+    const mover = pz.querySelector('.pz-mover');
+    const lineas = [...banco.querySelectorAll('li')];
+    const original = lineas.slice();
+    let sel = null;
+    const vacio = (ol, txt) => {
+      const v = ol.querySelector('.pz-vacio');
+      const hay = ol.querySelectorAll('li:not(.pz-vacio)').length > 0;
+      if (!hay && !v) { const p = doc.createElement('li'); p.className = 'pz-vacio'; p.textContent = txt; ol.appendChild(p); }
+      if (hay && v) v.remove();
+    };
+    const refresca = () => {
+      vacio(banco, 'Ya usaste todas las líneas.');
+      vacio(prog, 'Toca una línea de arriba para ponerla aquí.');
+      prog.querySelectorAll('.pz-l').forEach(b => b.setAttribute('aria-pressed', b === sel ? 'true' : 'false'));
+      mover.hidden = !sel;
+      prog.querySelectorAll('li').forEach(li => li.classList.remove('mal'));
+    };
+    const elegir = b => { sel = b; refresca(); if (b) b.focus(); };
+    const mueve = d => {
+      if (!sel) return;
+      const li = sel.parentElement;
+      if (d < 0 && li.previousElementSibling) prog.insertBefore(li, li.previousElementSibling);
+      if (d > 0 && li.nextElementSibling) prog.insertBefore(li.nextElementSibling, li);
+      sel.focus(); fb.textContent = ''; refresca();
+    };
+    const quita = () => {
+      if (!sel) return;
+      const li = sel.parentElement;
+      const i = original.indexOf(li);
+      const despues = original.slice(i + 1).find(x => x.parentElement === banco);
+      banco.insertBefore(li, despues || null);
+      const b = sel; sel = null; refresca(); b.focus(); fb.textContent = '';
+    };
+    lineas.forEach(li => {
+      const b = li.querySelector('.pz-l');
+      b.addEventListener('click', () => {
+        if (li.parentElement === banco) {
+          prog.appendChild(li); fb.textContent = ''; elegir(b);
+        } else elegir(sel === b ? null : b);
+      });
+      b.addEventListener('keydown', e => {
+        if (li.parentElement !== prog) return;
+        if (e.key === 'ArrowUp') { e.preventDefault(); sel = b; mueve(-1); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); sel = b; mueve(1); }
+        else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); sel = b; quita(); }
+      });
+    });
+    pz.querySelector('.pz-sube').addEventListener('click', () => mueve(-1));
+    pz.querySelector('.pz-baja').addEventListener('click', () => mueve(1));
+    pz.querySelector('.pz-quita').addEventListener('click', quita);
+    pz.querySelector('.pz-reset').addEventListener('click', () => {
+      original.forEach(li => banco.appendChild(li)); sel = null; fb.textContent = ''; fb.className = 'fb pz-fb'; refresca();
+    });
+    pz.querySelector('.pz-check').addEventListener('click', () => {
+      const r = revisarParsons(pz, [...prog.querySelectorAll('li:not(.pz-vacio)')]);
+      fb.className = 'fb pz-fb ' + (r.ok ? 'ok' : 'no');
+      fb.textContent = r.msg;
+      if (r.mal) r.mal.classList.add('mal');
+    });
+    refresca();
+  });
+});
+
+/* Revisión de Parsons. Compara el texto de cada línea, así dos líneas
+   iguales valen lo mismo. Las líneas con el mismo grupo (data-g)
+   pueden ir en cualquier orden entre ellas. */
+function revisarParsons(pz, usadas) {
+  const sol = JSON.parse(pz.dataset.solucion);
+  const total = sol.length;
+  const txt = li => li.querySelector('.pz-l').dataset.t;
+  if (usadas.some(li => li.dataset.d === '1'))
+    return { ok: false, msg: 'Una de tus líneas sobra. Hay una que no debe estar en el programa.', mal: usadas.find(li => li.dataset.d === '1') };
+  if (usadas.length < total)
+    return { ok: false, msg: 'Faltan líneas. Usaste ' + usadas.length + ' de ' + total + '.' };
+  let i = 0;
+  for (const grupo of sol) {
+    const tramo = usadas.slice(i, i + grupo.length);
+    const a = tramo.map(txt).sort().join('\n'), b = grupo.slice().sort().join('\n');
+    if (a !== b) {
+      const k = tramo.findIndex((li, j) => !grupo.includes(txt(li)));
+      const mal = tramo[k < 0 ? 0 : k];
+      return { ok: false, msg: 'El orden no da todavía. Revisa la línea ' + (usadas.indexOf(mal) + 1) + ' de tu programa: ¿puede ir ahí si Python lee de arriba hacia abajo?', mal };
+    }
+    i += grupo.length;
+  }
+  const extra = pz.querySelector('.pz-porque');
+  return { ok: true, msg: 'Correcto. ' + (extra ? extra.textContent : '') };
+}
+
+/* 8. Lista de entregables: cuenta lo marcado */
+arranca('entregables', () => {
+  doc.querySelectorAll('.entregables').forEach(ul => {
+    const cuenta = doc.querySelector('[data-cuenta="' + ul.id + '"]');
+    const act = () => {
+      const cs = ul.querySelectorAll('input[type=checkbox]');
+      const n = [...cs].filter(c => c.checked).length;
+      if (cuenta) cuenta.textContent = n + ' de ' + cs.length + ' listos';
+    };
+    ul.addEventListener('change', act); act();
+  });
+});
+
+/* 9. Notas al costado del código en pantallas anchas: evita que se monten */
+arranca('notas', () => {
+  const notas = [...doc.querySelectorAll('.codigo.con-notas .codigo-notas')];
+  if (!notas.length) return;
+  const acomoda = () => notas.forEach(ol => {
+    let fondo = 0;
+    ol.querySelectorAll('li').forEach(li => {
+      li.style.marginTop = '0px';
+      if (getComputedStyle(li).position !== 'absolute') return;
+      const top = li.offsetTop;
+      if (top < fondo + 8) li.style.marginTop = (fondo + 8 - top) + 'px';
+      fondo = li.offsetTop + li.offsetHeight;
+    });
+    if (getComputedStyle(ol).display === 'block') ol.style.minHeight = (fondo + 12) + 'px';
+    else ol.style.minHeight = '';
+  });
+  const roNotas = new ResizeObserver(acomoda);
+  roNotas.observe(doc.body);
+});
+
+/* 10. Tablas .stack: en el celular cada celda muestra el nombre de su columna */
+const etiquetaTablas = () => {
+  doc.querySelectorAll('table.stack td:not([data-l])').forEach(c => {
+    let i = 0, p = c;
+    while ((p = p.previousElementSibling)) i += p.colSpan;
+    const h = c.closest('table').rows[0].cells[i];
+    c.dataset.l = h ? h.textContent : '';
+  });
+};
+arranca('tablas', etiquetaTablas);
+
+/* API pequeña para el JavaScript propio de cada página */
+window.TL = {
+  sesion: SES, memoria: hayMemoria, get, set, del, copiar, norm,
+  etiquetarTablas: etiquetaTablas,
+  /* Dibuja un gráfico al ancho de su contenedor y lo vuelve a dibujar si cambia */
+  dibujar(el, fn) {
+    const ro = new ResizeObserver(() => { try { fn(el.clientWidth); } catch (e) { console.error(e); } });
+    ro.observe(el);
+  },
+  esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+};
+}
+
+</script>
+<script>window.TL_EDITOR="en el editor stlite"</script>
+<script>
+{
+
+const PARES = {"ADT|Alianza Atlético":[0.4063,0.2698,0.3239,1,1,41,27,32],"ADT|Alianza Lima":[0.1805,0.2749,0.5446,0,1,18,27,54],"ADT|Atlético Grau":[0.4554,0.3027,0.2419,1,0,46,30,24],"ADT|Cajamarca":[0.5701,0.2237,0.2062,1,1,57,22,21],"ADT|Cienciano":[0.3879,0.262,0.3501,1,1,39,26,35],"ADT|Comerciantes Unidos":[0.4274,0.271,0.3016,1,1,43,27,30],"ADT|Cusco":[0.4163,0.2719,0.3118,1,1,42,27,31],"ADT|Deportivo Garcilaso":[0.307,0.2831,0.4099,1,1,31,28,41],"ADT|Deportivo Moquegua":[0.5293,0.2853,0.1854,1,0,53,29,19],"ADT|Juan Pablo II College":[0.4937,0.2402,0.2661,1,1,49,24,27],"ADT|Los Chankas":[0.5034,0.2534,0.2432,1,1,50,25,24],"ADT|Melgar":[0.298,0.2766,0.4254,1,1,30,28,43],"ADT|Sport Boys":[0.3779,0.3037,0.3184,1,0,38,30,32],"ADT|Sport Huancayo":[0.4028,0.2648,0.3324,1,1,40,26,33],"ADT|Sporting Cristal":[0.328,0.2418,0.4302,1,1,33,24,43],"ADT|UTC":[0.5307,0.2437,0.2256,1,1,53,24,23],"ADT|Universitario":[0.3128,0.2639,0.4233,1,1,31,26,42],"Alianza Atlético|ADT":[0.5945,0.2297,0.1758,1,0,59,23,18],"Alianza Atlético|Alianza Lima":[0.2404,0.278,0.4816,0,1,24,28,48],"Alianza Atlético|Atlético Grau":[0.5648,0.2559,0.1793,1,0,56,26,18],"Alianza Atlético|Cajamarca":[0.7,0.1698,0.1302,2,1,70,17,13],"Alianza Atlético|Cienciano":[0.5021,0.2321,0.2658,1,1,50,23,27],"Alianza Atlético|Comerciantes Unidos":[0.5439,0.2324,0.2237,1,1,54,23,22],"Alianza Atlético|Cusco":[0.5301,0.2349,0.235,1,1,53,23,24],"Alianza Atlético|Deportivo Garcilaso":[0.3995,0.2682,0.3323,1,1,40,27,33],"Alianza Atlético|Deportivo Moquegua":[0.6396,0.2284,0.132,1,0,64,23,13],"Alianza Atlético|Juan Pablo II College":[0.613,0.2051,0.1819,2,1,61,21,18],"Alianza Atlético|Los Chankas":[0.622,0.2099,0.1681,1,1,62,21,17],"Alianza Atlético|Melgar":[0.3921,0.2613,0.3466,1,1,39,26,35],"Alianza Atlético|Sport Boys":[0.4732,0.2763,0.2505,1,1,47,28,25],"Alianza Atlético|Sport Huancayo":[0.5165,0.2322,0.2513,1,1,52,23,25],"Alianza Atlético|Sporting Cristal":[0.4363,0.2287,0.335,1,1,44,23,34],"Alianza Atlético|UTC":[0.6519,0.1974,0.1507,2,1,65,20,15],"Alianza Atlético|Universitario":[0.4159,0.2477,0.3364,1,1,42,25,34],"Alianza Lima|ADT":[0.7754,0.1643,0.0603,2,0,78,16,6],"Alianza Lima|Alianza Atlético":[0.7364,0.1789,0.0847,2,0,74,18,8],"Alianza Lima|Atlético Grau":[0.73,0.2044,0.0656,1,0,73,20,7],"Alianza Lima|Cajamarca":[0.8706,0.0916,0.0378,3,0,87,9,4],"Alianza Lima|Cienciano":[0.7289,0.1813,0.0898,2,0,73,18,9],"Alianza Lima|Comerciantes Unidos":[0.7516,0.1721,0.0763,2,0,75,17,8],"Alianza Lima|Cusco":[0.7425,0.1758,0.0817,2,0,74,18,8],"Alianza Lima|Deportivo Garcilaso":[0.6166,0.2512,0.1322,1,0,62,25,13],"Alianza Lima|Deportivo Moquegua":[0.7957,0.1593,0.045,2,0,80,16,4],"Alianza Lima|Juan Pablo II College":[0.818,0.1266,0.0554,2,0,82,13,6],"Alianza Lima|Los Chankas":[0.8078,0.1381,0.0541,2,0,81,14,5],"Alianza Lima|Melgar":[0.6229,0.2405,0.1366,1,0,62,24,14],"Alianza Lima|Sport Boys":[0.6667,0.2337,0.0996,1,0,67,23,10],"Alianza Lima|Sport Huancayo":[0.738,0.1773,0.0847,2,0,74,18,8],"Alianza Lima|Sporting Cristal":[0.6872,0.1931,0.1197,2,0,69,19,12],"Alianza Lima|UTC":[0.8333,0.1203,0.0464,2,0,83,12,5],"Alianza Lima|Universitario":[0.6498,0.2222,0.128,1,0,65,22,13],"Atlético Grau|ADT":[0.4607,0.3015,0.2378,1,0,46,30,24],"Atlético Grau|Alianza Atlético":[0.3938,0.2914,0.3148,1,1,39,29,31],"Atlético Grau|Alianza Lima":[0.1808,0.3041,0.5151,0,1,18,30,52],"Atlético Grau|Cajamarca":[0.5508,0.2426,0.2066,1,0,55,24,21],"Atlético Grau|Cienciano":[0.3779,0.2804,0.3417,1,1,38,28,34],"Atlético Grau|Comerciantes Unidos":[0.4172,0.2903,0.2925,1,0,42,29,29],"Atlético Grau|Cusco":[0.404,0.2927,0.3033,1,1,40,29,30],"Atlético Grau|Deportivo Garcilaso":[0.3025,0.3065,0.391,0,1,30,31,39],"Atlético Grau|Deportivo Moquegua":[0.4999,0.3171,0.183,1,0,50,32,18],"Atlético Grau|Juan Pablo II College":[0.4725,0.2669,0.2606,1,1,47,27,26],"Atlético Grau|Los Chankas":[0.4831,0.2787,0.2382,1,0,48,28,24],"Atlético Grau|Melgar":[0.2946,0.2952,0.4102,0,1,29,30,41],"Atlético Grau|Sport Boys":[0.3624,0.3314,0.3062,0,0,36,33,31],"Atlético Grau|Sport Huancayo":[0.392,0.2837,0.3243,1,1,39,28,32],"Atlético Grau|Sporting Cristal":[0.3202,0.2698,0.41,1,1,32,27,41],"Atlético Grau|UTC":[0.5083,0.2691,0.2226,1,0,51,27,22],"Atlético Grau|Universitario":[0.3119,0.2838,0.4043,1,1,31,28,40],"Cajamarca|ADT":[0.4746,0.2396,0.2858,1,1,47,24,29],"Cajamarca|Alianza Atlético":[0.3847,0.229,0.3863,1,1,38,23,39],"Cajamarca|Alianza Lima":[0.1448,0.2161,0.6391,0,1,14,22,64],"Cajamarca|Atlético Grau":[0.4475,0.2672,0.2853,1,1,45,27,29],"Cajamarca|Cienciano":[0.3603,0.2251,0.4146,1,1,36,23,41],"Cajamarca|Comerciantes Unidos":[0.413,0.2297,0.3573,1,1,41,23,36],"Cajamarca|Cusco":[0.3984,0.2293,0.3723,1,1,40,23,37],"Cajamarca|Deportivo Garcilaso":[0.2757,0.2344,0.4899,1,1,28,23,49],"Cajamarca|Deportivo Moquegua":[0.5355,0.245,0.2195,1,1,54,24,22],"Cajamarca|Juan Pablo II College":[0.4742,0.2112,0.3146,2,1,47,21,31],"Cajamarca|Los Chankas":[0.4897,0.225,0.2853,1,1,49,22,29],"Cajamarca|Melgar":[0.2658,0.2234,0.5108,1,2,27,22,51],"Cajamarca|Sport Boys":[0.3527,0.2688,0.3785,1,1,35,27,38],"Cajamarca|Sport Huancayo":[0.3811,0.225,0.3939,1,1,38,22,39],"Cajamarca|Sporting Cristal":[0.2877,0.2087,0.5036,1,2,29,21,50],"Cajamarca|UTC":[0.5201,0.2171,0.2628,2,1,52,22,26],"Cajamarca|Universitario":[0.2778,0.2222,0.5,1,2,28,22,50],"Cienciano|ADT":[0.6325,0.2105,0.157,2,0,63,21,16],"Cienciano|Alianza Atlético":[0.5528,0.2243,0.2229,1,1,55,22,22],"Cienciano|Alianza Lima":[0.2578,0.2725,0.4697,0,1,26,27,47],"Cienciano|Atlético Grau":[0.5987,0.2382,0.1631,1,0,60,24,16],"Cienciano|Cajamarca":[0.7391,0.1503,0.1106,2,1,74,15,11],"Cienciano|Comerciantes Unidos":[0.5786,0.2182,0.2032,1,1,58,22,20],"Cienciano|Cusco":[0.5636,0.2238,0.2126,1,1,56,22,21],"Cienciano|Deportivo Garcilaso":[0.4281,0.2594,0.3125,1,1,43,26,31],"Cienciano|Deportivo Moquegua":[0.676,0.2068,0.1172,2,0,68,21,12],"Cienciano|Juan Pablo II College":[0.6525,0.1858,0.1617,2,1,65,19,16],"Cienciano|Los Chankas":[0.6584,0.1921,0.1495,2,1,66,19,15],"Cienciano|Melgar":[0.4238,0.2517,0.3245,1,1,42,25,32],"Cienciano|Sport Boys":[0.5066,0.2626,0.2308,1,1,51,26,23],"Cienciano|Sport Huancayo":[0.5518,0.2208,0.2274,1,1,55,22,23],"Cienciano|Sporting Cristal":[0.4713,0.2163,0.3124,1,1,47,22,31],"Cienciano|UTC":[0.69,0.1764,0.1336,2,1,69,18,13],"Cienciano|Universitario":[0.4498,0.2345,0.3157,1,1,45,23,32],"Comerciantes Unidos|ADT":[0.5678,0.2389,0.1933,1,0,57,24,19],"Comerciantes Unidos|Alianza Atlético":[0.4919,0.2402,0.2679,1,1,49,24,27],"Comerciantes Unidos|Alianza Lima":[0.2206,0.2753,0.5041,0,1,22,28,50],"Comerciantes Unidos|Atlético Grau":[0.5332,0.2707,0.1961,1,0,53,27,20],"Comerciantes Unidos|Cajamarca":[0.6644,0.1856,0.15,2,1,66,19,15],"Comerciantes Unidos|Cienciano":[0.4747,0.2359,0.2894,1,1,47,24,29],"Comerciantes Unidos|Cusco":[0.503,0.2398,0.2572,1,1,50,24,26],"Comerciantes Unidos|Deportivo Garcilaso":[0.3715,0.2729,0.3556,1,1,37,27,36],"Comerciantes Unidos|Deportivo Moquegua":[0.613,0.2422,0.1448,1,0,61,24,14],"Comerciantes Unidos|Juan Pablo II College":[0.5814,0.2138,0.2048,2,1,58,21,20],"Comerciantes Unidos|Los Chankas":[0.5892,0.2222,0.1886,1,1,59,22,19],"Comerciantes Unidos|Melgar":[0.3655,0.2643,0.3702,1,1,37,26,37],"Comerciantes Unidos|Sport Boys":[0.4468,0.2835,0.2697,1,0,45,28,27],"Comerciantes Unidos|Sport Huancayo":[0.4886,0.2387,0.2727,1,1,49,24,27],"Comerciantes Unidos|Sporting Cristal":[0.4075,0.228,0.3645,1,1,41,23,36],"Comerciantes Unidos|UTC":[0.6193,0.2102,0.1705,2,1,62,21,17],"Comerciantes Unidos|Universitario":[0.3848,0.2533,0.3619,1,1,38,25,36],"Cusco|ADT":[0.5784,0.2371,0.1845,1,0,58,24,18],"Cusco|Alianza Atlético":[0.5051,0.2373,0.2576,1,1,51,24,26],"Cusco|Alianza Lima":[0.2302,0.28,0.4898,0,1,23,28,49],"Cusco|Atlético Grau":[0.547,0.2661,0.1869,1,0,55,27,19],"Cusco|Cajamarca":[0.6798,0.1788,0.1414,2,1,68,18,14],"Cusco|Cienciano":[0.487,0.2353,0.2777,1,1,49,24,28],"Cusco|Comerciantes Unidos":[0.5284,0.2371,0.2345,1,1,53,24,23],"Cusco|Deportivo Garcilaso":[0.3853,0.2708,0.3439,1,1,39,27,34],"Cusco|Deportivo Moquegua":[0.6262,0.235,0.1388,1,0,63,24,14],"Cusco|Juan Pablo II College":[0.5953,0.2106,0.1941,2,1,60,21,19],"Cusco|Los Chankas":[0.6033,0.2171,0.1796,1,1,60,22,18],"Cusco|Melgar":[0.3782,0.2645,0.3573,1,1,38,26,36],"Cusco|Sport Boys":[0.4585,0.2821,0.2594,1,0,46,28,26],"Cusco|Sport Huancayo":[0.5007,0.2368,0.2625,1,1,50,24,26],"Cusco|Sporting Cristal":[0.4229,0.2277,0.3494,1,1,42,23,35],"Cusco|UTC":[0.6339,0.2048,0.1613,2,1,63,20,16],"Cusco|Universitario":[0.3991,0.2522,0.3487,1,1,40,25,35],"Deportivo Garcilaso|ADT":[0.6645,0.2154,0.1201,1,0,66,22,12],"Deportivo Garcilaso|Alianza Atlético":[0.6025,0.2268,0.1707,1,0,60,23,17],"Deportivo Garcilaso|Alianza Lima":[0.3132,0.3099,0.3769,0,1,31,31,38],"Deportivo Garcilaso|Atlético Grau":[0.6283,0.2456,0.1261,1,0,63,25,13],"Deportivo Garcilaso|Cajamarca":[0.7712,0.1447,0.0841,2,0,77,14,8],"Deportivo Garcilaso|Cienciano":[0.5898,0.2252,0.185,1,1,59,23,18],"Deportivo Garcilaso|Comerciantes Unidos":[0.6249,0.2194,0.1557,1,0,62,22,16],"Deportivo Garcilaso|Cusco":[0.6112,0.2259,0.1629,1,0,61,23,16],"Deportivo Garcilaso|Deportivo Moquegua":[0.6972,0.2116,0.0912,1,0,70,21,9],"Deportivo Garcilaso|Juan Pablo II College":[0.6982,0.1809,0.1209,2,0,70,18,12],"Deportivo Garcilaso|Los Chankas":[0.6997,0.1879,0.1124,2,0,70,19,11],"Deportivo Garcilaso|Melgar":[0.4808,0.2661,0.2531,1,1,48,27,25],"Deportivo Garcilaso|Sport Boys":[0.5477,0.2744,0.1779,1,0,55,27,18],"Deportivo Garcilaso|Sport Huancayo":[0.604,0.2231,0.1729,1,1,60,22,17],"Deportivo Garcilaso|Sporting Cristal":[0.5304,0.2313,0.2383,1,1,53,23,24],"Deportivo Garcilaso|UTC":[0.7269,0.1731,0.1,2,0,73,17,10],"Deportivo Garcilaso|Universitario":[0.5087,0.247,0.2443,1,1,51,25,24],"Deportivo Moquegua|ADT":[0.3954,0.3048,0.2998,1,0,40,30,30],"Deportivo Moquegua|Alianza Atlético":[0.3234,0.2887,0.3879,1,1,32,29,39],"Deportivo Moquegua|Alianza Lima":[0.1365,0.2799,0.5836,0,1,14,28,58],"Deportivo Moquegua|Atlético Grau":[0.3723,0.3386,0.2891,0,0,37,34,29],"Deportivo Moquegua|Cajamarca":[0.4644,0.2642,0.2714,1,1,46,26,27],"Deportivo Moquegua|Cienciano":[0.3083,0.2788,0.4129,1,1,31,28,41],"Deportivo Moquegua|Comerciantes Unidos":[0.3446,0.293,0.3624,1,1,34,29,36],"Deportivo Moquegua|Cusco":[0.3327,0.2931,0.3742,1,1,33,29,37],"Deportivo Moquegua|Deportivo Garcilaso":[0.2427,0.2968,0.4605,0,1,24,30,46],"Deportivo Moquegua|Juan Pablo II College":[0.3926,0.2741,0.3333,1,1,39,27,33],"Deportivo Moquegua|Los Chankas":[0.4071,0.2872,0.3057,1,1,41,29,31],"Deportivo Moquegua|Melgar":[0.2332,0.2838,0.483,0,1,23,28,48],"Deportivo Moquegua|Sport Boys":[0.3024,0.3293,0.3683,0,0,30,33,37],"Deportivo Moquegua|Sport Huancayo":[0.3217,0.2835,0.3948,1,1,32,28,39],"Deportivo Moquegua|Sporting Cristal":[0.2545,0.2517,0.4938,1,1,25,25,49],"Deportivo Moquegua|UTC":[0.4307,0.2824,0.2869,1,1,43,28,29],"Deportivo Moquegua|Universitario":[0.2451,0.2751,0.4798,0,1,25,28,48],"Juan Pablo II College|ADT":[0.5418,0.2324,0.2258,1,1,54,23,23],"Juan Pablo II College|Alianza Atlético":[0.458,0.232,0.31,1,1,46,23,31],"Juan Pablo II College|Alianza Lima":[0.193,0.2388,0.5682,0,1,19,24,57],"Juan Pablo II College|Atlético Grau":[0.5165,0.2569,0.2266,1,1,52,26,23],"Juan Pablo II College|Cajamarca":[0.6441,0.1822,0.1737,2,1,64,18,17],"Juan Pablo II College|Cienciano":[0.4378,0.2244,0.3378,1,1,44,22,34],"Juan Pablo II College|Comerciantes Unidos":[0.4844,0.2323,0.2833,1,1,48,23,28],"Juan Pablo II College|Cusco":[0.4711,0.232,0.2969,1,1,47,23,30],"Juan Pablo II College|Deportivo Garcilaso":[0.3413,0.2489,0.4098,1,1,34,25,41],"Juan Pablo II College|Deportivo Moquegua":[0.5974,0.232,0.1706,1,0,60,23,17],"Juan Pablo II College|Los Chankas":[0.5663,0.2158,0.2179,2,1,57,22,22],"Juan Pablo II College|Melgar":[0.3296,0.2411,0.4293,1,1,33,24,43],"Juan Pablo II College|Sport Boys":[0.4185,0.269,0.3125,1,1,42,27,31],"Juan Pablo II College|Sport Huancayo":[0.4542,0.228,0.3178,1,1,45,23,32],"Juan Pablo II College|Sporting Cristal":[0.3657,0.2164,0.4179,1,1,37,22,42],"Juan Pablo II College|UTC":[0.5951,0.2083,0.1966,2,1,60,21,20],"Juan Pablo II College|Universitario":[0.3514,0.2302,0.4184,1,1,35,23,42],"Los Chankas|ADT":[0.4978,0.2558,0.2464,1,1,50,26,25],"Los Chankas|Alianza Atlético":[0.4167,0.2534,0.3299,1,1,42,25,33],"Los Chankas|Alianza Lima":[0.1765,0.2488,0.5747,0,1,18,25,57],"Los Chankas|Atlético Grau":[0.4729,0.2816,0.2455,1,0,47,28,25],"Los Chankas|Cajamarca":[0.5896,0.2097,0.2007,2,1,59,21,20],"Los Chankas|Cienciano":[0.3977,0.242,0.3603,1,1,40,24,36],"Los Chankas|Comerciantes Unidos":[0.4434,0.2506,0.306,1,1,44,25,31],"Los Chankas|Cusco":[0.4276,0.2548,0.3176,1,1,43,25,32],"Los Chankas|Deportivo Garcilaso":[0.3078,0.2662,0.426,1,1,31,27,43],"Los Chankas|Deportivo Moquegua":[0.5513,0.2616,0.1871,1,0,55,26,19],"Los Chankas|Juan Pablo II College":[0.5066,0.2258,0.2676,1,1,51,23,27],"Los Chankas|Melgar":[0.302,0.2498,0.4482,1,1,30,25,45],"Los Chankas|Sport Boys":[0.3832,0.2852,0.3316,1,1,38,29,33],"Los Chankas|Sport Huancayo":[0.4133,0.2472,0.3395,1,1,41,25,34],"Los Chankas|Sporting Cristal":[0.3294,0.2279,0.4427,1,1,33,23,44],"Los Chankas|UTC":[0.5459,0.2266,0.2275,1,1,55,23,23],"Los Chankas|Universitario":[0.3205,0.2398,0.4397,1,1,32,24,44],"Melgar|ADT":[0.6978,0.1921,0.1101,2,0,70,19,11],"Melgar|Alianza Atlético":[0.6325,0.2092,0.1583,2,0,63,21,16],"Melgar|Alianza Lima":[0.3258,0.2982,0.376,0,1,33,30,38],"Melgar|Atlético Grau":[0.6556,0.2285,0.1159,1,0,66,23,12],"Melgar|Cajamarca":[0.8001,0.1243,0.0756,3,0,80,12,8],"Melgar|Cienciano":[0.6172,0.2116,0.1712,1,1,62,21,17],"Melgar|Comerciantes Unidos":[0.6556,0.2023,0.1421,2,0,66,20,14],"Melgar|Cusco":[0.6421,0.2076,0.1503,2,0,64,21,15],"Melgar|Deportivo Garcilaso":[0.507,0.2597,0.2333,1,1,51,26,23],"Melgar|Deportivo Moquegua":[0.7293,0.1866,0.0841,2,0,73,19,8],"Melgar|Juan Pablo II College":[0.7283,0.1616,0.1101,2,0,73,16,11],"Melgar|Los Chankas":[0.7266,0.1707,0.1027,2,0,73,17,10],"Melgar|Sport Boys":[0.5746,0.2539,0.1715,1,0,57,25,17],"Melgar|Sport Huancayo":[0.6321,0.207,0.1609,2,0,63,21,16],"Melgar|Sporting Cristal":[0.5576,0.2191,0.2233,1,1,56,22,22],"Melgar|UTC":[0.7564,0.1543,0.0893,2,0,76,15,9],"Melgar|Universitario":[0.5313,0.2349,0.2338,1,1,53,23,23],"Sport Boys|ADT":[0.5555,0.2736,0.1709,1,0,56,27,17],"Sport Boys|Alianza Atlético":[0.4903,0.2745,0.2352,1,1,49,27,24],"Sport Boys|Alianza Lima":[0.2436,0.3202,0.4362,0,1,24,32,44],"Sport Boys|Atlético Grau":[0.523,0.3038,0.1732,1,0,52,30,17],"Sport Boys|Cajamarca":[0.6562,0.2046,0.1392,2,0,66,20,14],"Sport Boys|Cienciano":[0.4763,0.2688,0.2549,1,1,48,27,25],"Sport Boys|Comerciantes Unidos":[0.5123,0.2721,0.2156,1,0,51,27,22],"Sport Boys|Cusco":[0.5003,0.2747,0.225,1,0,50,27,22],"Sport Boys|Deportivo Garcilaso":[0.3873,0.3031,0.3096,1,0,39,30,31],"Sport Boys|Deportivo Moquegua":[0.5925,0.2739,0.1336,1,0,59,27,13],"Sport Boys|Juan Pablo II College":[0.5812,0.2338,0.185,1,0,58,23,18],"Sport Boys|Los Chankas":[0.5855,0.2449,0.1696,1,0,59,24,17],"Sport Boys|Melgar":[0.3804,0.2941,0.3255,1,1,38,29,33],"Sport Boys|Sport Huancayo":[0.4898,0.2709,0.2393,1,1,49,27,24],"Sport Boys|Sporting Cristal":[0.4196,0.2626,0.3178,1,1,42,26,32],"Sport Boys|UTC":[0.6121,0.2322,0.1557,1,0,61,23,16],"Sport Boys|Universitario":[0.4001,0.2814,0.3185,1,1,40,28,32],"Sport Huancayo|ADT":[0.6064,0.2229,0.1707,1,0,61,22,17],"Sport Huancayo|Alianza Atlético":[0.5286,0.2311,0.2403,1,1,53,23,24],"Sport Huancayo|Alianza Lima":[0.2445,0.2747,0.4808,0,1,24,27,48],"Sport Huancayo|Atlético Grau":[0.5751,0.2498,0.1751,1,0,58,25,18],"Sport Huancayo|Cajamarca":[0.7118,0.1636,0.1246,2,1,71,16,12],"Sport Huancayo|Cienciano":[0.5138,0.2262,0.26,1,1,51,23,26],"Sport Huancayo|Comerciantes Unidos":[0.5535,0.2276,0.2189,1,1,55,23,22],"Sport Huancayo|Cusco":[0.5403,0.2297,0.23,1,1,54,23,23],"Sport Huancayo|Deportivo Garcilaso":[0.4072,0.264,0.3288,1,1,41,26,33],"Sport Huancayo|Deportivo Moquegua":[0.6503,0.222,0.1277,1,0,65,22,13],"Sport Huancayo|Juan Pablo II College":[0.6251,0.1987,0.1762,2,1,63,20,18],"Sport Huancayo|Los Chankas":[0.6333,0.2048,0.1619,2,1,63,20,16],"Sport Huancayo|Melgar":[0.4018,0.2567,0.3415,1,1,40,26,34],"Sport Huancayo|Sport Boys":[0.482,0.2723,0.2457,1,1,48,27,25],"Sport Huancayo|Sporting Cristal":[0.4456,0.2222,0.3322,1,1,45,22,33],"Sport Huancayo|UTC":[0.6638,0.1897,0.1465,2,1,66,19,15],"Sport Huancayo|Universitario":[0.4263,0.2415,0.3322,1,1,43,24,33],"Sporting Cristal|ADT":[0.72,0.1685,0.1115,2,0,72,17,11],"Sporting Cristal|Alianza Atlético":[0.6464,0.1898,0.1638,2,1,65,19,16],"Sporting Cristal|Alianza Lima":[0.3179,0.2691,0.413,1,1,32,27,41],"Sporting Cristal|Atlético Grau":[0.6852,0.1935,0.1213,2,0,69,19,12],"Sporting Cristal|Cajamarca":[0.8258,0.1022,0.072,3,1,83,10,7],"Sporting Cristal|Cienciano":[0.6335,0.1874,0.1791,2,1,63,19,18],"Sporting Cristal|Comerciantes Unidos":[0.6735,0.1805,0.146,2,1,67,18,15],"Sporting Cristal|Cusco":[0.6571,0.1876,0.1553,2,1,66,19,16],"Sporting Cristal|Deportivo Garcilaso":[0.5134,0.2328,0.2538,1,1,51,23,25],"Sporting Cristal|Deportivo Moquegua":[0.7576,0.1614,0.081,2,0,76,16,8],"Sporting Cristal|Juan Pablo II College":[0.7488,0.142,0.1092,3,1,75,14,11],"Sporting Cristal|Los Chankas":[0.7548,0.1426,0.1026,2,1,75,14,10],"Sporting Cristal|Melgar":[0.5104,0.2268,0.2628,1,1,51,23,26],"Sporting Cristal|Sport Boys":[0.59,0.2273,0.1827,1,1,59,23,18],"Sporting Cristal|Sport Huancayo":[0.6463,0.1872,0.1665,2,1,65,19,17],"Sporting Cristal|UTC":[0.7818,0.129,0.0892,2,1,78,13,9],"Sporting Cristal|Universitario":[0.54,0.2116,0.2484,2,1,54,21,25],"UTC|ADT":[0.4812,0.2537,0.2651,1,1,48,25,27],"UTC|Alianza Atlético":[0.3967,0.2474,0.3559,1,1,40,25,36],"UTC|Alianza Lima":[0.1635,0.236,0.6005,0,1,16,24,60],"UTC|Atlético Grau":[0.4566,0.2813,0.2621,1,1,46,28,26],"UTC|Cajamarca":[0.5722,0.2089,0.2189,2,1,57,21,22],"UTC|Cienciano":[0.3782,0.2361,0.3857,1,1,38,24,39],"UTC|Comerciantes Unidos":[0.4233,0.2501,0.3266,1,1,42,25,33],"UTC|Cusco":[0.4087,0.2513,0.34,1,1,41,25,34],"UTC|Deportivo Garcilaso":[0.2924,0.2551,0.4525,1,1,29,26,45],"UTC|Deportivo Moquegua":[0.5368,0.2608,0.2024,1,0,54,26,20],"UTC|Juan Pablo II College":[0.4856,0.2246,0.2898,1,1,49,22,29],"UTC|Los Chankas":[0.5006,0.2363,0.2631,1,1,50,24,26],"UTC|Melgar":[0.2843,0.239,0.4767,1,1,28,24,48],"UTC|Sport Boys":[0.3664,0.2809,0.3527,1,1,37,28,35],"UTC|Sport Huancayo":[0.3946,0.2406,0.3648,1,1,39,24,36],"UTC|Sporting Cristal":[0.308,0.2236,0.4684,1,1,31,22,47],"UTC|Universitario":[0.3015,0.2327,0.4658,1,1,30,23,47],"Universitario|ADT":[0.6997,0.1874,0.1129,2,0,70,19,11],"Universitario|Alianza Atlético":[0.6305,0.2058,0.1637,2,1,63,21,16],"Universitario|Alianza Lima":[0.3202,0.2846,0.3952,1,1,32,28,40],"Universitario|Atlético Grau":[0.6599,0.2169,0.1232,1,0,66,22,12],"Universitario|Cajamarca":[0.8021,0.1201,0.0778,3,0,80,12,8],"Universitario|Cienciano":[0.6155,0.2049,0.1796,2,1,62,20,18],"Universitario|Comerciantes Unidos":[0.6543,0.1989,0.1468,2,0,65,20,15],"Universitario|Cusco":[0.6411,0.2022,0.1567,2,1,64,20,16],"Universitario|Deportivo Garcilaso":[0.5042,0.2472,0.2486,1,1,50,25,25],"Universitario|Deportivo Moquegua":[0.7372,0.1778,0.085,2,0,74,18,8],"Universitario|Juan Pablo II College":[0.7285,0.1583,0.1132,2,1,73,16,11],"Universitario|Los Chankas":[0.7302,0.1641,0.1057,2,0,73,16,11],"Universitario|Melgar":[0.5034,0.2377,0.2589,1,1,50,24,26],"Universitario|Sport Boys":[0.5743,0.2444,0.1813,1,0,57,24,18],"Universitario|Sport Huancayo":[0.6292,0.203,0.1678,2,1,63,20,17],"Universitario|Sporting Cristal":[0.5546,0.2103,0.2351,2,1,55,21,24],"Universitario|UTC":[0.7583,0.1498,0.0919,2,0,76,15,9]};
+const $ = id => document.getElementById(id);
+const EQUIPOS = [...new Set(Object.keys(PARES).map(k => k.split("|")[0]))].sort((a, b) => a < b ? -1 : 1);
+const lineas = [...document.querySelectorAll("#cr-codigo .ln")];
+const slots = [...document.querySelectorAll("#cr-pant .cel-el")];
+const slot = l => slots.find(s => s.dataset.l === String(l));
+const selL = $("cr-local"), selV = $("cr-visita");
+const opciones = EQUIPOS.map(e => `<option value="${TL.esc(e)}">${TL.esc(e)}</option>`).join("");
+selL.innerHTML = opciones; selV.innerHTML = opciones;
+const lento = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const espera = ms => new Promise(r => setTimeout(r, lento ? ms : 0));
+let corridas = 0, abierta = false, ocupado = false;
+
+const controles = [$("cr-apretar"), $("cr-cambiar"), selL, selV, $("cr-boton")];
+const habilita = () => {
+  $("cr-abrir").disabled = ocupado;
+  controles.forEach(c => { c.disabled = ocupado || !abierta; });
+};
+
+const marcaValor = (ln, v) => {
+  const b = document.createElement("span");
+  b.className = "cr-val " + (v ? "si" : "no");
+  b.textContent = v ? "True" : "False";
+  ln.appendChild(b);
+};
+
+const dibuja = (l, local, visita) => {
+  const s = slot(l);
+  if (!s) return;
+  if (l === 10 || l >= 11) {
+    const d = PARES[local + "|" + visita];
+    if (l === 10) $("cr-sub").textContent = `${local} ${d[3]} - ${d[4]} ${visita}`;
+    if (l === 11) $("cr-m1").textContent = d[5] + "%";
+    if (l === 12) $("cr-m2").textContent = d[6] + "%";
+    if (l === 13) $("cr-m3").textContent = d[7] + "%";
+    if (l === 14) {
+      const m = Math.max(d[0], d[1], d[2]);
+      [...$("cr-graf").children].forEach((i, k) => { i.style.height = (100 * d[k] / m) + "%"; });
+      $("cr-graf").setAttribute("aria-label", `Barras: local ${d[5]} %, empate ${d[6]} %, visita ${d[7]} %`);
+    }
+  }
+  s.hidden = false;
+  s.classList.remove("viejo");
+};
+
+/* Una corrida: el archivo de arriba abajo */
+const corre = async (clic, motivo) => {
+  ocupado = true; habilita();
+  corridas++;
+  $("cr-n").textContent = corridas;
+  $("cr-vacia").hidden = true;
+  $("cr-log").textContent = `Corrida ${corridas}. ${motivo} El archivo está corriendo de arriba abajo...`;
+  const habia = !slot(10).hidden;
+  lineas.forEach(ln => { ln.classList.remove("cr-on", "cr-salta"); ln.querySelectorAll(".cr-val").forEach(b => b.remove()); });
+  slots.forEach(s => { if (!s.hidden) s.classList.add("viejo"); });
+  const local = selL.value, visita = selV.value;
+  const iguales = local === visita;
+  let pasos = [1, 2, 3, 4, 5];
+  if (clic) pasos = pasos.concat(iguales ? [6, 7] : [6, 8, 9, 10, 11, 12, 13, 14]);
+  for (const l of pasos) {
+    const ln = lineas[l - 1];
+    ln.classList.add("cr-on");
+    if (l === 5) marcaValor(ln, clic);
+    if (l === 6) marcaValor(ln, iguales);
+    dibuja(l, local, visita);
+    await espera(240);
+    ln.classList.remove("cr-on");
+  }
+  lineas.forEach((ln, i) => { if (!pasos.includes(i + 1)) ln.classList.add("cr-salta"); });
+  slots.forEach(s => { if (s.classList.contains("viejo")) { s.hidden = true; s.classList.remove("viejo"); } });
+  let fin;
+  if (!clic) fin = "st.button devolvió False, así que lo de adentro del if no corrió." + (habia ? " El pronóstico desapareció." : "");
+  else if (iguales) fin = "st.button devolvió True, pero local y visita son iguales. Solo corrió el aviso.";
+  else fin = "st.button devolvió True y los equipos son distintos. Corrió pronosticar y la app dibujó el pronóstico.";
+  $("cr-log").textContent = `Corrida ${corridas}. ${motivo} El archivo corrió de arriba abajo. ${fin}`;
+  ocupado = false; habilita();
+};
+
+$("cr-abrir").addEventListener("click", () => {
+  corridas = 0; abierta = true;
+  slots.forEach(s => { s.hidden = true; s.classList.remove("viejo"); });
+  selL.value = EQUIPOS[0]; selV.value = EQUIPOS[1];
+  $("cr-abrir").textContent = "Abrir la app otra vez";
+  corre(false, "Abriste la app.");
+});
+const aprieta = () => { if (abierta && !ocupado) corre(true, "Apretaste Pronosticar."); };
+$("cr-boton").addEventListener("click", aprieta);
+$("cr-apretar").addEventListener("click", aprieta);
+$("cr-cambiar").addEventListener("click", () => {
+  if (!abierta || ocupado) return;
+  const i = EQUIPOS.indexOf(selV.value);
+  selV.value = EQUIPOS[(i + 1) % EQUIPOS.length];
+  corre(false, `Cambiaste el visitante a ${selV.value}.`);
+});
+selL.addEventListener("change", () => corre(false, `Cambiaste el local a ${selL.value}.`));
+selV.addEventListener("change", () => corre(false, `Cambiaste el visitante a ${selV.value}.`));
+habilita();
+
+}
+</script>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

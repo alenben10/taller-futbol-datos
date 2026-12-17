@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sesión 5. Elo para selecciones</title>
+<meta name="claude:search" content="Página de la sesión 5 de un taller de programación con fútbol para un estudiante de secundaria. Primero inventa en papel una regla para ordenar selecciones y después programa Elo en Python, entrena con partidos anteriores a junio de 2026 y pronostica el Mundial 2026. Tiene una balanza interactiva que convierte diferencia de rating en probabilidad. Diseño de camiseta blanca con banda roja y tablero de estadio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap">
+<style>
+/* Taller de fútbol y datos. Sistema de diseño común a las 13 páginas.
+   Dirección: la camiseta blanquirroja. Fondo blanco, banda roja en
+   diagonal, amarilla de tarjeta para predecir, roja de tarjeta para
+   errores, tablero de estadio para el código. De noche, partido nocturno. */
+
+:root{
+  --bg:#ffffff; --ink:#16110f; --ink-2:#5b524c;
+  --panel:#f3f0ec; --panel-2:#e7e1da; --line:#d8d1ca;
+  --rojo:#c8102e; --rojo-t:#b20d28; --sobre-rojo:#ffffff;
+  --amarilla:#ffd100; --amarilla-f:#fff6c9; --sobre-amarilla:#16110f;
+  --error:#cf0a1f; --error-f:#fde9eb;
+  --ok:#0f6b37; --ok-f:#e3f3e8;
+  --code-bg:#1b1416; --code-ink:#f4eee8; --code-2:#b3a69f; --code-line:#3a2c31;
+  --foco:#16110f;
+  --f-disp:"Big Shoulders Display","Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;
+  --f-txt:"Atkinson Hyperlegible Next","Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-mono:"Atkinson Hyperlegible Mono",ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --r:6px; --arriba:0px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#130b0e; --ink:#f4ede6; --ink-2:#bcafa7;
+    --panel:#1f1418; --panel-2:#2b1c22; --line:#3f2d34;
+    --rojo:#d01d38; --rojo-t:#ff7a87; --sobre-rojo:#ffffff;
+    --amarilla:#ffd84a; --amarilla-f:#2d2511; --sobre-amarilla:#16110f;
+    --error:#ff6474; --error-f:#3b131a;
+    --ok:#62d08d; --ok-f:#12291b;
+    --code-bg:#0b0608; --code-ink:#f4eee8; --code-2:#a99b94; --code-line:#2e2025;
+    --foco:#ffd84a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#130b0e; --ink:#f4ede6; --ink-2:#bcafa7;
+  --panel:#1f1418; --panel-2:#2b1c22; --line:#3f2d34;
+  --rojo:#d01d38; --rojo-t:#ff7a87; --sobre-rojo:#ffffff;
+  --amarilla:#ffd84a; --amarilla-f:#2d2511; --sobre-amarilla:#16110f;
+  --error:#ff6474; --error-f:#3b131a;
+  --ok:#62d08d; --ok-f:#12291b;
+  --code-bg:#0b0608; --code-ink:#f4eee8; --code-2:#a99b94; --code-line:#2e2025;
+  --foco:#ffd84a;
+  color-scheme:dark;
+}
+
+/* Base */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--arriba) + 16px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--f-txt);overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,pre,table,blockquote,fieldset{margin:0}
+h1,h2,h3{font-family:var(--f-disp);font-weight:800;line-height:1.05;letter-spacing:0}
+h1{font-size:clamp(36px,7vw,56px)}
+h2{font-size:clamp(32px,5vw,46px)}
+h3{font-size:clamp(25px,3.4vw,30px)}
+h4{font:700 18px/1.3 var(--f-txt)}
+ul,ol{padding-left:1.3em}
+li+li{margin-top:6px}
+a{color:var(--rojo-t);text-underline-offset:3px;text-decoration-thickness:2px}
+code,kbd{font-family:var(--f-mono);font-size:.92em}
+:not(pre)>code{background:var(--panel-2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:4px;padding:0 6px;background:var(--bg)}
+b,strong{font-weight:700}
+img,svg{max-width:100%}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.saltar{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 14px;z-index:20;border-radius:var(--r)}
+.saltar:focus{top:12px}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Espaciado vertical dentro de cada contenedor */
+:is(.parte,.bloque,.nota,.nivel,.ejercicio,.prediccion,.pregunta,.respuesta,.parsons,.atasco,.reglas,.marcador,.pred-real,.ejemplo)>*+*{margin-top:14px}
+:is(.parte)>h2+*{margin-top:18px}
+.parte>p,.bloque>p,.ejercicio>p,.nota>p{max-width:66ch}
+
+/* Botones */
+button,.btn{font:700 16px/1.2 var(--f-txt);min-height:44px;padding:10px 18px;border-radius:4px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button.sec,.btn.sec{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:not(:disabled):active{transform:translateY(1px)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text],input[type=number],textarea,select{font:16px/1.4 var(--f-mono);min-height:44px;width:100%;padding:9px 11px;border:2px solid var(--ink-2);border-radius:4px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}
+input[type=text]:focus,textarea:focus{border-color:var(--ink)}
+
+/* Cabecera: la banda roja en diagonal */
+.cab-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(5vw,16px) 0;font:700 15px/1.3 var(--f-txt);color:var(--ink-2)}
+.cab{--s:clamp(26px,6vw,80px);background:var(--rojo);color:var(--sobre-rojo);clip-path:polygon(0 0,100% var(--s),100% 100%,0 calc(100% - var(--s)));margin-top:10px;padding:calc(var(--s) + 18px) max(5vw,16px) calc(var(--s) + 22px)}
+.cab-in{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 28px;align-items:end}
+.cab-kick{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:700 16px/1.2 var(--f-txt)}
+.cab-ses{background:var(--sobre-rojo);color:#9e0b24;padding:5px 10px;border-radius:3px}
+.cab h1{grid-column:1;margin-top:14px;max-width:18ch;color:var(--sobre-rojo)}
+.cab-fin{grid-column:1;margin-top:16px;max-width:60ch;font-size:18px}
+.cab-fin b{display:block;font:800 20px/1.1 var(--f-disp)}
+.cab-num{grid-column:2;grid-row:1/span 3;font:900 clamp(110px,20vw,230px)/.78 var(--f-disp);color:transparent;-webkit-text-stroke:3px var(--sobre-rojo);align-self:center;user-select:none}
+@media (max-width:600px){
+  .cab-in{grid-template-columns:minmax(0,1fr) auto}
+  .cab-num{grid-row:1;font-size:72px;-webkit-text-stroke-width:2px}
+  .cab h1{grid-column:1/-1}
+  .cab-fin{grid-column:1/-1}
+}
+
+/* Franja bajo la cabecera: mapa, índice y Colab */
+.franja{padding:6px max(5vw,16px) 0}
+.franja-in{max-width:1160px;margin:0 auto;display:grid;gap:18px}
+
+/* Mapa del proyecto */
+.mapa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr) minmax(0,4fr) minmax(0,4fr);gap:10px}
+.fase-t{font:700 14px/1.2 var(--f-txt);color:var(--ink-2);margin-bottom:6px}
+.fase-t .largo{display:none}
+.fase ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:4px}
+.fase li{margin:0;aspect-ratio:1;max-height:52px;display:grid;place-items:center;border:2px solid var(--line);border-radius:3px;font:800 clamp(16px,3vw,24px)/1 var(--f-disp);color:var(--ink-2)}
+.fase li.hecha{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fase li.hoy{background:var(--amarilla);border-color:var(--ink);color:var(--sobre-amarilla);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.mapa-pie{grid-column:1/-1;font-size:15px;color:var(--ink-2)}
+@media (min-width:760px){.fase-t .largo{display:inline}.fase-t .corto{display:none}}
+
+/* Mapa detallado */
+.mapa-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.mapa-det section{border-top:6px solid var(--ink);padding-top:10px}
+.mapa-det section.f0{border-color:var(--amarilla)}
+.mapa-det section.f3{border-color:var(--rojo)}
+.mapa-det h3{font-size:24px}
+.mapa-det ol{list-style:none;padding:0;margin-top:10px}
+.mapa-det li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);margin:0;font-size:16px;line-height:1.35}
+.mapa-det li .n{font:800 26px/1 var(--f-disp)}
+.mapa-det li .f{display:block;font-size:14px;color:var(--ink-2)}
+.mapa-det li.hoy{background:var(--amarilla-f);box-shadow:inset 4px 0 var(--amarilla);padding-left:6px}
+
+/* Índice */
+.indice{background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.indice ol{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.indice li{margin:0;flex:none}
+.indice a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.indice a:hover,.indice a:focus-visible{border-bottom-color:var(--rojo)}
+@media (min-width:900px){:root{--arriba:48px}.indice{position:sticky;top:0}}
+
+/* Partes de la página */
+.parte{display:grid;grid-template-columns:minmax(16px,1fr) minmax(0,760px) minmax(16px,1fr);padding-block:clamp(36px,6vw,72px);align-content:start}
+.parte>*{grid-column:2}
+.parte>.ancho{grid-column:1/-1;width:min(1160px,100% - 32px);justify-self:center}
+.parte+.parte{border-top:1px solid var(--line)}
+.parte.campo{background:var(--panel);border-top-color:transparent}
+.parte.noche{--bg:#1b1416;--ink:#f4eee8;--ink-2:#c0b3ab;--panel:#271c20;--panel-2:#33262b;--line:#46353b;--foco:#ffd84a;--rojo-t:#ff8a95;background:var(--bg);color:var(--ink);border-top-color:transparent}
+.entrada{font-size:19px;max-width:60ch}
+.parte>h3{margin-top:40px}
+.parte>h2+h3{margin-top:18px}
+
+/* Bloque de lección */
+.bloque{border-top:3px solid var(--ink);padding-top:16px}
+.bloque+.bloque{margin-top:44px}
+.bloque-n{display:flex;align-items:center;gap:12px;font:700 15px/1.2 var(--f-txt);color:var(--ink-2)}
+.bloque-barra{flex:1;max-width:160px;height:6px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.bloque-barra::before{content:"";display:block;height:100%;width:var(--p);background:var(--rojo)}
+.bloque-sig{display:inline-flex;min-height:44px;align-items:center;font-weight:700}
+
+/* Notas: idea clave, cuidado, dato de fútbol */
+.nota{border-left:6px solid var(--ink);background:var(--panel);padding:14px 16px;border-radius:0 var(--r) var(--r) 0}
+.nota-t{font:800 20px/1.1 var(--f-disp)}
+.nota.cuidado{border-left-color:var(--error);background:var(--error-f)}
+.nota.dato{border-left-color:var(--rojo);background:var(--panel)}
+.nota.dato .nota-t{color:var(--rojo-t)}
+.fuente{font-size:14px;color:var(--ink-2);line-height:1.4}
+.parte>.fuente,.bloque>.fuente{margin-top:6px}
+
+/* Código */
+.codigo{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);overflow:hidden;--foco:#ffd84a}
+.codigo-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 14px;border-bottom:1px solid var(--code-line);font:700 14px/1.2 var(--f-txt);color:var(--code-2)}
+.codigo-bar button,.copiar{min-height:40px;padding:6px 14px;font-size:14px;background:transparent;color:var(--code-ink);border:1px solid var(--code-line)}
+.codigo-cuerpo{position:relative}
+.codigo pre{margin:0;padding:12px 0;overflow-x:auto;font:15px/1.6 var(--f-mono);tab-size:4}
+.codigo code{display:block;width:max-content;min-width:100%;counter-reset:ln;font-size:inherit}
+.ln{display:block;padding-right:18px;counter-increment:ln;white-space:pre;min-height:1.6em}
+.ln::before{content:counter(ln);display:inline-block;width:2.2em;margin-right:1em;text-align:right;color:var(--code-2);opacity:.75;user-select:none;-webkit-user-select:none}
+.ln.m{background:rgba(255,209,0,.15);box-shadow:inset 4px 0 #ffd100}
+.ln.tn::before{opacity:1;color:#16110f;background:#ffd100;border-radius:0 3px 3px 0;padding-right:4px;font-weight:700}
+.t-k{color:#ff8e9a;font-weight:700}
+.t-s{color:#ffd84a}
+.t-c{color:#ad9f98;font-style:italic}
+.t-n{color:#93d2ff}
+.t-b{color:#ffb878}
+.t-f{color:#ffffff;font-weight:700}
+.t-sg{color:#16110f;background:#ffd100;font-weight:700;font-style:normal;padding:1px 6px;border-radius:3px}
+.codigo-notas{list-style:none;margin:0;padding:12px 14px 14px;display:grid;gap:10px;border-top:1px solid var(--code-line);font:15px/1.45 var(--f-txt)}
+.codigo-notas li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;margin:0}
+.codigo-notas .nl{background:#ffd100;color:#16110f;font:700 13px/1 var(--f-txt);padding:4px 6px;border-radius:3px;white-space:nowrap}
+@media (min-width:1000px){
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas{width:min(1060px,100vw - 48px);margin-left:calc(50% - min(530px,50vw - 24px))}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 17rem}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-notas{position:relative;display:block;border-top:0;border-left:1px solid var(--code-line);padding:0}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-notas li{position:absolute;left:12px;right:12px;top:calc(12px + (var(--l) - 1) * 24px)}
+}
+input.hueco{font:inherit;color:#16110f;background:#fff6c9;border:0;border-bottom:3px solid #ffd100;border-radius:3px;padding:0 4px;min-height:0;height:1.5em;width:calc(var(--w,6) * 1ch + 14px);line-height:1.4;vertical-align:baseline}
+input.hueco.ok{background:#d9f2e1;border-bottom-color:#0f6b37}
+input.hueco.no{background:#ffd9dd;border-bottom-color:#cf0a1f}
+.huecos-acc{padding:0 14px 14px}
+.huecos-acc .fb{color:var(--code-ink)}
+.codigo .fb{padding:0 14px 14px;margin:0}
+.copiado-aviso{font:14px/1.3 var(--f-txt);color:var(--code-2);padding:0 14px 10px}
+.ejemplo-t{font:700 15px/1.2 var(--f-txt);color:var(--ink-2)}
+
+/* Salida de una celda */
+.salida{font:15px/1.5 var(--f-mono);background:var(--panel);border:2px solid var(--panel-2);border-left:6px solid var(--ink);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;overflow-x:auto;white-space:pre}
+.texto{font:15px/1.5 var(--f-mono);background:var(--panel);padding:12px 14px;border-radius:var(--r);overflow-x:auto;white-space:pre-wrap}
+
+/* Caja de predicción: tarjeta amarilla */
+.prediccion{background:var(--amarilla-f);border:2px solid var(--amarilla);border-radius:var(--r);padding:16px}
+.tarjeta{display:flex;align-items:center;gap:10px;font:800 21px/1.1 var(--f-disp)}
+.tarjeta::before{content:"";flex:none;width:15px;height:21px;border-radius:2px;background:var(--amarilla);border:1px solid rgba(0,0,0,.25);transform:rotate(-8deg)}
+.tarjeta.roja::before{background:var(--error)}
+.prediccion .enunciado{font-weight:700}
+.pred-real[hidden]{display:none}
+.js .prediccion:not(.vista) .pred-real{display:none}
+.pred-tu{font-size:15px;color:var(--ink-2)}
+.fb{font-size:16px;line-height:1.45}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok)}
+.fb.no{color:var(--error)}
+.fb b{font-weight:700}
+
+/* Opciones en píldora: radio oculto y etiqueta visible */
+.elige{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.elige legend{font:700 15px/1.3 var(--f-txt);color:var(--ink-2);padding:0;margin-bottom:8px;width:100%}
+.elige input{position:absolute;opacity:0;width:1px;height:1px}
+.elige label{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid var(--ink-2);border-radius:4px;font-weight:700;cursor:pointer;background:var(--bg);color:var(--ink);text-align:center;line-height:1.2}
+.elige input:checked+label{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.elige input:focus-visible+label{outline:3px solid var(--foco);outline-offset:2px}
+.elige input:disabled+label{cursor:default;opacity:.8}
+
+/* Preguntas de opción múltiple y respuesta corta */
+.pregunta,.respuesta{border:2px solid var(--line);border-radius:var(--r);padding:16px;background:var(--bg)}
+.pregunta .de,.respuesta .de{font:700 14px/1.2 var(--f-txt);color:var(--ink-2)}
+.pregunta .enunciado,.respuesta .enunciado{display:block;font-weight:700}
+.ops{list-style:none;padding:0;display:grid;gap:8px}
+.ops li{margin:0}
+.op{width:100%;justify-content:flex-start;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:400;padding:10px 14px}
+.op:hover{border-color:var(--ink-2)}
+.op[data-r=ok]{border-color:var(--ok);background:var(--ok-f);font-weight:700}
+.op[data-r=no]{border-color:var(--error);background:var(--error-f)}
+.porque[hidden]{display:none}
+.repaso-lista{display:grid;gap:14px}
+.resp-fila{display:flex;gap:10px;flex-wrap:wrap}
+.resp-fila input{flex:1 1 12em;width:auto}
+
+/* Problema de Parsons */
+.parsons{border:2px solid var(--ink);border-radius:var(--r);padding:16px;background:var(--bg)}
+.pz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.pz-t{font:700 15px/1.2 var(--f-txt);color:var(--ink-2);margin-bottom:8px}
+.pz ol{list-style:none;margin:0;padding:8px;min-height:64px;border-radius:var(--r);display:grid;gap:6px;align-content:start}
+.pz-banco{background:var(--panel)}
+.pz-prog{background:var(--code-bg);counter-reset:pz}
+.pz li{margin:0;display:flex;gap:6px;align-items:stretch}
+.pz-prog li{counter-increment:pz}
+.pz-prog li::before{content:counter(pz);flex:none;width:1.6em;display:grid;place-items:center;color:var(--code-2);font:700 14px var(--f-mono)}
+.pz-l{flex:1;justify-content:flex-start;text-align:left;font:15px/1.35 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:4px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.pz-prog .pz-l{background:#2a1f23;color:#f4eee8;border-color:#46353b}
+.pz-prog .pz-l[aria-pressed=true]{border-color:#ffd100;box-shadow:0 0 0 2px #ffd100}
+.pz-prog li.mal .pz-l{border-color:#ff6474;box-shadow:inset 5px 0 #ff6474}
+.pz-vacio{color:var(--code-2);font-size:15px;padding:10px}
+.pz-banco .pz-vacio{color:var(--ink-2)}
+.pz-mover{display:flex;flex-wrap:wrap;gap:8px}
+.pz-mover button{min-width:44px}
+
+/* Ejemplo resuelto y versiones con huecos */
+.ejemplo{border-left:6px solid var(--amarilla);padding-left:14px}
+
+/* Misión de la semana */
+.niveles{display:grid;gap:20px}
+.nivel{background:var(--bg);border-radius:var(--r);padding:0 16px 18px;border:2px solid var(--ink);overflow:hidden}
+.nivel-cab{margin:0 -16px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;background:var(--amarilla);color:var(--sobre-amarilla)}
+.nivel[data-nivel=partido] .nivel-cab{background:var(--rojo);color:var(--sobre-rojo)}
+.nivel[data-nivel=extra] .nivel-cab{background:var(--ink);color:var(--bg)}
+.nivel-cab h3{font-size:30px}
+.nivel-cab p{font-weight:700}
+.nivel>.nivel-cab+*{margin-top:16px}
+.ejercicio{border-top:1px solid var(--line);padding-top:14px}
+.nivel-cab+.ejercicio,.nivel-cab+p+.ejercicio{border-top:0;padding-top:0}
+.opcion-t{font:800 18px/1 var(--f-disp);color:var(--ink-2)}
+.etiquetas{display:flex;flex-wrap:wrap;gap:6px}
+.et{font:700 14px/1 var(--f-txt);padding:6px 9px;border-radius:3px;border:2px solid var(--ink-2);color:var(--ink)}
+.et.ia-sin{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.et.ia-pistas{background:var(--amarilla);border-color:var(--amarilla);color:var(--sobre-amarilla)}
+.et.ia-libre{border-color:var(--rojo);color:var(--rojo-t)}
+
+/* Reglas de IA, si te atascas, marcador, colab */
+.reglas,.atasco,.marcador{border:2px solid var(--ink);border-radius:var(--r);padding:18px}
+.reglas ol,.atasco>ol{padding-left:0;list-style:none;counter-reset:r;display:grid;gap:10px}
+.reglas ol>li,.atasco>ol>li{counter-increment:r;display:grid;grid-template-columns:2em minmax(0,1fr);gap:4px;margin:0}
+.reglas ol>li::before,.atasco>ol>li::before{content:counter(r);font:800 24px/1.1 var(--f-disp);color:var(--rojo-t)}
+.prompt-t{font-weight:700}
+.prompt{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);overflow:hidden;--foco:#ffd84a}
+.prompt pre{font:15px/1.5 var(--f-mono);padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.prompt pre.texto,.prompt .texto{background:transparent;color:inherit;border-radius:0;border:0}
+.errores{display:grid;gap:10px;margin-top:8px}
+.errores dt{font:700 15px/1.3 var(--f-mono);color:var(--error);overflow-wrap:anywhere}
+.errores dd{margin:2px 0 0}
+.marcador{border-color:var(--amarilla);border-width:3px}
+.marcador-cols{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
+.marcador-cols li{margin:0;font:700 14px/1 var(--f-txt);padding:7px 9px;background:var(--panel);border-radius:3px}
+.colab{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.colab .btn{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-rojo);font-size:18px;min-height:52px;padding:12px 22px}
+.colab-pend{border:2px dashed var(--ink-2);border-radius:var(--r);padding:12px 14px;font-weight:700}
+.colab-nota{font-size:15px;color:var(--ink-2)}
+.colab.mini .btn{font-size:16px;min-height:44px;padding:8px 16px}
+.colab.mini .colab-pend{border:0;padding:0;font-weight:400;font-size:15px;color:var(--ink-2)}
+
+/* Entregables */
+.entregables{list-style:none;padding:0;display:grid;gap:4px}
+.entregables li{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.entregables input,.casilla{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--ink);border-radius:4px;background:var(--bg);display:grid;place-items:center;cursor:pointer}
+.entregables input:checked{background:var(--ink)}
+.entregables input:checked::after{content:"";width:8px;height:15px;border:solid var(--bg);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.entregables label{cursor:pointer;padding-top:1px}
+.entregables input:checked+label{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:1px}
+.entregables-cuenta{font:800 24px/1 var(--f-disp)}
+
+/* Glosario y comandos */
+.glosario{display:grid;grid-template-columns:minmax(4.5em,max-content) minmax(0,1fr);gap:10px 16px;align-items:baseline}
+.glosario dt{font:700 16px/1.3 var(--f-mono)}
+.glosario dt code{background:none;padding:0}
+
+/* Tablas */
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:left;font-weight:700;border-bottom:3px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+.n,td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.marca td{background:var(--amarilla-f)}
+@media (max-width:600px){
+  table{font-size:15px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--ink-2);font-weight:700}
+  .stack td:empty{display:none}
+}
+caption{caption-side:bottom;text-align:left;font-size:14px;color:var(--ink-2);padding-top:6px}
+
+/* Barras y gráficos */
+.barras{display:grid;gap:8px}
+.barras .fila{display:grid;grid-template-columns:minmax(5em,9em) minmax(0,1fr) auto;gap:10px;align-items:center}
+.barras .b{height:26px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.barras .b::before{content:"";display:block;height:100%;width:calc(var(--v) * 1%);background:var(--ink)}
+.barras .acento .b::before{background:var(--rojo)}
+.barras .pred .b::before{background:var(--amarilla)}
+.barras .fila b{font-variant-numeric:tabular-nums;font-weight:700}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico .eje{stroke:var(--line);stroke-width:1}
+.grafico .serie{fill:var(--ink)}
+.grafico .serie-2{fill:var(--rojo)}
+.grafico .linea{fill:none;stroke:var(--rojo);stroke-width:3}
+.grafico text{font:13px var(--f-txt);fill:var(--ink-2)}
+.grafico .etq{fill:var(--ink);font-weight:700}
+
+/* Tablero de estadio */
+.tablero{background:var(--code-bg);color:#f4eee8;border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;align-items:end}
+.tablero .eq{display:grid;justify-items:center;text-align:center}
+.tablero .nom{font:700 14px/1.2 var(--f-txt);color:#c9bdb5}
+.tablero .eq b{font:900 clamp(44px,9vw,72px)/.95 var(--f-disp);color:#ffd84a;font-variant-numeric:tabular-nums}
+.tablero .eq.tu b{color:#ffffff}
+.tablero .estado{grid-column:1/-1;text-align:center;font:700 15px/1.3 var(--f-txt);color:#c9bdb5;margin:0}
+
+/* Lado a lado y bloques de colores tipo Scratch, dibujo propio */
+.lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:start}
+.lado>*{margin:0}
+.bloques{display:flex;flex-direction:column;align-items:flex-start;padding:16px;background:#f3f0ec;border-radius:var(--r);font:700 16px/1.25 var(--f-txt);gap:0}
+.bk{--c:#2b2326;position:relative;background:var(--c);color:#fff;padding:9px 14px;border-radius:5px;margin-bottom:3px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bk::after{content:"";position:absolute;left:16px;bottom:-6px;width:20px;height:6px;background:var(--c);border-radius:0 0 4px 4px;z-index:1}
+.bk.ev{--c:#c8102e;border-radius:20px 20px 5px 5px;padding-top:14px}
+.bk.var{--c:#6b4f3a}
+.bk.ctl{--c:#ffd100;color:#16110f}
+.bk.c{padding:0;background:transparent;display:block}
+.bk.c::after{display:none}
+.bk.c>.bk-cab,.bk.c>.bk-medio{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--c);padding:9px 14px;border-radius:5px 5px 0 0}
+.bk.c>.bk-medio{border-radius:0}
+.bk-boca{border-left:16px solid var(--c);padding:3px 0 3px 0;display:flex;flex-direction:column;align-items:flex-start}
+.bk-pie{display:block;height:14px;width:90px;background:var(--c);border-radius:0 0 5px 5px}
+.slot{font-style:normal;background:#fff;color:#16110f;border-radius:12px;padding:1px 9px;font-weight:700}
+.bk.ctl .slot{background:#fff}
+
+/* Pasos numerados */
+.pasos{list-style:none;padding:0;counter-reset:p;display:grid;gap:12px}
+.pasos>li{counter-increment:p;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;margin:0;align-items:start}
+.pasos>li::before{content:counter(p);display:grid;place-items:center;height:44px;background:var(--ink);color:var(--bg);font:800 26px/1 var(--f-disp);border-radius:4px}
+
+/* Pie de página */
+.pie{padding:28px max(5vw,16px) 40px;border-top:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.pie-in{max-width:1160px;margin:0 auto;display:grid;gap:6px}
+
+/* Prompt de IA por ejercicio */
+.prompt-ej{border-top:1px solid var(--line);padding-top:4px}
+.prompt-ej>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--rojo-t)}
+.prompt-ej>summary::before{content:"+";font:800 22px/1 var(--f-disp)}
+.prompt-ej[open]>summary::before{content:"-"}
+.prompt-ej>summary::-webkit-details-marker{display:none}
+.prompt-ej>*+*{margin-top:10px}
+.prompt-ej>p{font-size:15px}
+.prompt-ej .prompt pre{max-height:340px;overflow:auto}
+
+</style>
+<style>
+.lucha{border:3px solid var(--ink);border-radius:var(--r);padding:18px;display:grid;gap:14px}
+.lucha h3{font-size:28px}
+.lucha label{font-weight:700}
+.lucha textarea{min-height:110px}
+.lucha .fecha{white-space:nowrap}
+.lucha .ciudad{display:block;font-size:14px;color:var(--ink-2)}
+.lucha td b{font-variant-numeric:tabular-nums}
+.lucha ol{padding-left:22px;display:grid;gap:6px}
+.bz{display:grid;gap:16px;border:2px solid var(--line);border-radius:var(--r);padding:16px}
+.bz-t{font:800 26px/1.1 var(--f-disp)}
+.bz-eq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.bz-eq label,.bz-dif label{display:block;font-weight:700;margin-bottom:6px}
+.bz-dif input[type=range]{width:100%;min-height:44px;accent-color:var(--rojo);margin:0}
+.bz-ext{display:flex;justify-content:space-between;font-size:14px;color:var(--ink-2)}
+.bz-num{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
+.bz-num label{margin:0}
+.bz-num input{width:8em;min-height:44px;font:inherit;font-size:18px;padding:6px 10px}
+.bz .tablero .eq b{font-size:clamp(34px,8vw,60px)}
+.bz-cambio{font-size:17px;min-height:3em}
+.bz figure{margin:0}
+.bz svg{cursor:pointer}
+.bz .grafico .guia{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:4 4}
+.bz .grafico .medio{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:2 5}
+.bz .grafico .punto{fill:var(--amarilla);stroke:var(--ink);stroke-width:3}
+</style>
+
+</head>
+<body data-sesion="05">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="cab-top"><span>Taller de fútbol y datos</span><span>Fase 2. Modelos</span></div><header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 5</span><span>sábado 6 de febrero de 2027</span></p><h1>¿Cómo se mide la fuerza de un equipo?</h1><p class="cab-fin"><b>Al final tendrás</b>un ranking Elo de 336 selecciones y tu pronóstico de los 104 partidos del Mundial 2026, comparado con un rival simple.</p><p class="cab-num" aria-hidden="true">5</p></div></header><div class="franja"><div class="franja-in"><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hecha">3</li><li class="hecha">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="hoy" aria-current="step">5</li><li class="">6</li><li class="">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 5 de 12. Fase 2. Modelos.</p></nav><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-05.ipynb">Abrir el cuaderno en Colab</a></div></div></div>
+<nav class="indice" aria-label="En esta página"><ol><li><a href="#repaso">Repaso</a></li><li><a href="#idea">La idea</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#practica">Cuaderno</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
+<main id="contenido">
+<section class="parte" id="repaso" data-toc="Repaso">
+  <h2>Repaso sin mirar</h2>
+  <p>No cuenta para nada. Responde sin mirar tus apuntes. Si fallas, lee el porqué.</p>
+  <div class="repaso-lista">
+    <div class="respuesta" id="rq-local" data-acepta="51.6" data-tipo="numero" data-tolerancia="0.05" data-pista="El local ganó 158 de los 306 partidos. Divide y multiplica por 100.">
+      <p class="de">De la sesión 4</p>
+      <label class="enunciado" for="rq-local-in">En los 306 partidos de la Liga 1 2026, ¿qué porcentaje ganó el local? Redondea a un decimal.</label><div class="resp-fila"><input type="text" id="rq-local-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>158 entre 306, por 100, da 51.6 %. Es la marca de "siempre gana el local". Un modelo que no la supera no sirve.</p>
+    </div>
+    <div class="pregunta" id="rq-moneda">
+      <p class="de">De la sesión 4</p>
+      <p class="enunciado">En la Liga 1 2026 una moneda acierta cerca de 37.6 % y no 50 %. ¿Por qué?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Nunca dice empate, y casi uno de cada cuatro partidos fue empate.</button><span class="porque" hidden>Sin los empates queda 75.2 % de los partidos. La moneda acierta la mitad de esos, o sea 37.6 %. Hoy vas a ver otro modelo que nunca dice empate.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque la moneda está cargada hacia la visita.</button><span class="porque" hidden>La moneda es justa. Cara y sello salen igual. Lo que le quita aciertos son los partidos que ninguna de sus dos caras puede acertar.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque 306 partidos son pocos para una moneda.</button><span class="porque" hidden>Con pocos partidos la frecuencia salta, pero aquí 37.6 % es lo que se espera en promedio, no un accidente.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="pregunta" id="rq-filtro">
+      <p class="de">De la sesión 3</p>
+      <p class="enunciado">¿Qué hace <code>premier[premier["HomeTeam"] == "Arsenal"]</code>?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Se queda con los partidos donde Arsenal jugó de local.</button><span class="porque" hidden>Son 19 filas. El filtro mira solo la columna HomeTeam. Hoy vas a filtrar así los partidos del Mundial.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Se queda con todos los partidos de Arsenal.</button><span class="porque" hidden>Mira solo HomeTeam. Los partidos de Arsenal como visita están en AwayTeam y no entran.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Cuenta cuántos partidos jugó Arsenal.</button><span class="porque" hidden>El filtro devuelve una tabla, no un número. Para contar sus filas usarías len.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="respuesta" id="rq-resultado" data-acepta="E" data-pista="2 no es mayor que 2. ¿Qué pasa en el elif? Escribe solo la letra.">
+      <p class="de">De la sesión 2</p>
+      <label class="enunciado" for="rq-resultado-in">¿Qué letra devuelve <code>resultado(2, 2)</code>?</label><div class="resp-fila"><input type="text" id="rq-resultado-in" autocomplete="off" spellcheck="false"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>El primer if da False porque 2 no es mayor que 2. El elif da True porque son iguales, así que devuelve "E".</p>
+    </div>
+    <div class="respuesta" id="rq-lista" data-acepta="0" data-tipo="numero" data-pista="Las posiciones de una lista empiezan en 0.">
+      <p class="de">De la sesión 1</p>
+      <label class="enunciado" for="rq-lista-in">Si <code>goles = [1, 0, 8]</code>, ¿qué imprime <code>print(goles[1])</code>?</label><div class="resp-fila"><input type="text" id="rq-lista-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>goles[0] es 1 y goles[1] es 0. La posición 1 es el segundo elemento.</p>
+    </div>
+  </div>
+</section>
+
+<section class="parte" id="idea" data-toc="La idea">
+  <h2>La fuerza en un número</h2>
+  <p class="entrada">Hoy construyes la máquina de la sesión 0. Antes de verla, vas a inventar la tuya.</p>
+
+  <div class="lucha" id="tu-regla">
+    <h3>Antes de ver nada: inventa tu regla</h3>
+    <p>Aquí tienes diez partidos reales de las eliminatorias al Mundial 2026. Inventa una regla para ordenar a los cinco equipos del más fuerte al más débil.</p>
+    <p>Tu regla debe dar un número a cada equipo. Escríbela para que otra persona la pueda aplicar sin preguntarte nada. Hazla en papel, en 10 minutos.</p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Fecha</th><th>Local, marcador y visita</th></tr></thead>
+        <tbody>
+          <tr><td class="fecha">12 sep 2023</td><td><b>Bolivia 0-3 Argentina</b><span class="ciudad">en La Paz</span></td></tr>
+          <tr><td class="fecha">16 nov 2023</td><td><b>Bolivia 2-0 Perú</b><span class="ciudad">en La Paz</span></td></tr>
+          <tr><td class="fecha">16 nov 2023</td><td><b>Colombia 2-1 Brasil</b><span class="ciudad">en Barranquilla</span></td></tr>
+          <tr><td class="fecha">21 nov 2023</td><td><b>Brasil 0-1 Argentina</b><span class="ciudad">en Río de Janeiro</span></td></tr>
+          <tr><td class="fecha">6 sep 2024</td><td><b>Perú 1-1 Colombia</b><span class="ciudad">en Lima</span></td></tr>
+          <tr><td class="fecha">10 sep 2024</td><td><b>Colombia 2-1 Argentina</b><span class="ciudad">en Barranquilla</span></td></tr>
+          <tr><td class="fecha">10 oct 2024</td><td><b>Bolivia 1-0 Colombia</b><span class="ciudad">en El Alto</span></td></tr>
+          <tr><td class="fecha">15 oct 2024</td><td><b>Brasil 4-0 Perú</b><span class="ciudad">en Brasilia</span></td></tr>
+          <tr><td class="fecha">20 mar 2025</td><td><b>Perú 3-1 Bolivia</b><span class="ciudad">en Lima</span></td></tr>
+          <tr><td class="fecha">9 sep 2025</td><td><b>Bolivia 1-0 Brasil</b><span class="ciudad">en El Alto</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fuente">Diez de los veinte partidos que estos cinco equipos jugaron entre ellos en las eliminatorias. Fuente: results.csv de martj42 en GitHub, licencia CC0.</p>
+    <label for="mi-regla">Mi regla, en palabras</label>
+    <textarea id="mi-regla" placeholder="Cada equipo recibe..."></textarea>
+    <p>Cuando la tengas, ponla a prueba con estas preguntas:</p>
+    <ol>
+      <li>¿Tu regla le da lo mismo a Bolivia por ganarle a Brasil que a Argentina por ganarle a Brasil?</li>
+      <li>¿Qué pasa con un equipo que jugó menos partidos?</li>
+      <li>¿Ganar en La Paz vale lo mismo que ganar en Lima?</li>
+    </ol>
+  </div>
+
+  <article class="bloque" id="bloque-1"><p class="bloque-n"><span>Bloque 1 de 6</span><span class="bloque-barra" style="--p:16.7%" aria-hidden="true"></span></p>
+    <h3>Ganar no vale lo mismo contra todos</h3>
+    <p>La regla más simple es la de la liga: 3 puntos por ganar, 1 por empatar. El cuaderno la aplica a los diez partidos.</p>
+    <div class="prediccion" id="p-puntos" data-opciones="Argentina|*Bolivia|Colombia"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">Si solo cuentas puntos, ¿qué equipo sale primero?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-puntos-op" id="p-puntos-op1" value="Argentina"><label for="p-puntos-op1">Argentina</label><input type="radio" name="p-puntos-op" id="p-puntos-op2" value="Bolivia" data-ok="1"><label for="p-puntos-op2">Bolivia</label><input type="radio" name="p-puntos-op" id="p-puntos-op3" value="Colombia"><label for="p-puntos-op3">Colombia</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Argentina: 6 pts en 3 PJ, 2.0 por partido
+Bolivia: 9 pts en 5 PJ, 1.8 por partido
+Brazil: 3 pts en 4 PJ, 0.75 por partido
+Colombia: 7 pts en 4 PJ, 1.75 por partido
+Peru: 4 pts en 4 PJ, 1.0 por partido</pre><p class="porque">Bolivia suma 9, pero jugó cinco partidos. Por partido, Argentina queda primera con 2.0.</p></div></div>
+    <p class="fuente">Los diez partidos de la tabla de arriba, contados en el cuaderno.</p>
+    <p>Bolivia ganó sus tres partidos en la altura, en La Paz y El Alto. En casa perdió 0-3 con Argentina. Fuera de casa jugó una vez y perdió 3-1 en Lima.</p>
+    <p>Los puntos no dicen contra quién ganaste ni dónde. Una buena medida de fuerza tiene que mirar las dos cosas.</p>
+    <aside class="nota idea"><p class="nota-t">Idea clave</p><p>Si tu regla da más puntos por ganarle a un equipo fuerte, ya tienes la idea central de Elo. Elo hace eso con una fórmula.</p></aside>
+    <div class="pregunta" id="q-bolivia">
+      <p class="enunciado">¿Bolivia es más fuerte que Argentina?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">No. Jugó dos partidos más, perdió con Argentina en casa y ganó solo en la altura.</button><span class="porque" hidden>Sus 9 puntos vienen de jugar más y de jugar en casa. Contra Argentina perdió 0-3.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Sí, porque tiene más puntos.</button><span class="porque" hidden>Más puntos no siempre es más fuerza. Bolivia jugó 5 partidos y Argentina solo 3.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">No se puede decir nada con diez partidos.</button><span class="porque" hidden>Diez partidos son pocos, pero sí dicen algo. El único Bolivia contra Argentina terminó 0-3 en La Paz.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+  <p><a class="bloque-sig" href="#bloque-2">Siguiente: bloque 2 de 6</a></p></article>
+
+  <article class="bloque" id="bloque-2"><p class="bloque-n"><span>Bloque 2 de 6</span><span class="bloque-barra" style="--p:33.3%" aria-hidden="true"></span></p>
+    <h3>La máquina que convierte diferencia en probabilidad</h3>
+    <p>En Elo cada equipo tiene un número llamado rating. Empieza en 1500.</p>
+    <p>Para un partido, la máquina mira cuántos puntos de rating le saca A a B. Con esa diferencia calcula E, lo que A espera sacar del partido.</p>
+    <p>Piensa en E como la probabilidad de que A gane, contando el empate como medio partido. E de B es 1 menos E de A.</p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th class="n">A tiene más puntos que B</th><th class="n">E de A</th></tr></thead>
+        <tbody>
+          <tr class="marca"><td class="n">0</td><td class="n">0.500</td></tr>
+          <tr><td class="n">15</td><td class="n">0.522</td></tr>
+          <tr><td class="n">50</td><td class="n">0.571</td></tr>
+          <tr><td class="n">100</td><td class="n">0.640</td></tr>
+          <tr><td class="n">200</td><td class="n">0.760</td></tr>
+          <tr><td class="n">300</td><td class="n">0.849</td></tr>
+          <tr><td class="n">400</td><td class="n">0.909</td></tr>
+          <tr><td class="n">800</td><td class="n">0.990</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fuente">Calculado con la función esperanza de esta sesión, en Python.</p>
+
+    <div class="bz" id="balanza">
+      <p class="bz-t">La balanza Elo</p>
+      <p>Elige dos selecciones, o mueve o escribe la diferencia tú mismo. El punto amarillo sigue la curva. También puedes tocar la curva.</p>
+      <div class="bz-eq">
+        <div>
+          <label for="bz-a">Equipo A</label>
+          <select id="bz-a" data-no-guardar>
+            <option value="arg">Argentina, 2068</option>
+            <option value="esp" selected>España, 2051</option>
+            <option value="fra">Francia, 2008</option>
+            <option value="bra">Brasil, 1966</option>
+            <option value="col">Colombia, 1942</option>
+            <option value="por">Portugal, 1942</option>
+            <option value="ecu">Ecuador, 1915</option>
+            <option value="ing">Inglaterra, 1910</option>
+            <option value="hol">Países Bajos, 1909</option>
+            <option value="ale">Alemania, 1904</option>
+            <option value="jap">Japón, 1892</option>
+            <option value="uru">Uruguay, 1883</option>
+            <option value="mex">México, 1867</option>
+            <option value="per">Perú, 1703</option>
+            <option value="bol">Bolivia, 1648</option>
+          </select>
+        </div>
+        <div>
+          <label for="bz-b">Equipo B</label>
+          <select id="bz-b" data-no-guardar>
+            <option value="arg" selected>Argentina, 2068</option>
+            <option value="esp">España, 2051</option>
+            <option value="fra">Francia, 2008</option>
+            <option value="bra">Brasil, 1966</option>
+            <option value="col">Colombia, 1942</option>
+            <option value="por">Portugal, 1942</option>
+            <option value="ecu">Ecuador, 1915</option>
+            <option value="ing">Inglaterra, 1910</option>
+            <option value="hol">Países Bajos, 1909</option>
+            <option value="ale">Alemania, 1904</option>
+            <option value="jap">Japón, 1892</option>
+            <option value="uru">Uruguay, 1883</option>
+            <option value="mex">México, 1867</option>
+            <option value="per">Perú, 1703</option>
+            <option value="bol">Bolivia, 1648</option>
+          </select>
+        </div>
+      </div>
+      <fieldset class="elige">
+        <legend>¿Dónde juegan?</legend>
+        <input type="radio" name="bz-cancha" id="bz-neutral" value="n" checked data-no-guardar><label for="bz-neutral">Cancha neutral</label>
+        <input type="radio" name="bz-cancha" id="bz-casa-a" value="a" data-no-guardar><label for="bz-casa-a">A juega en casa</label>
+        <input type="radio" name="bz-cancha" id="bz-casa-b" value="b" data-no-guardar><label for="bz-casa-b">B juega en casa</label>
+      </fieldset>
+      <div class="bz-dif">
+        <label for="bz-dif" id="bz-dif-t">Diferencia que entra a la máquina: -17</label>
+        <input type="range" id="bz-dif" min="-800" max="800" step="1" value="-17" data-no-guardar>
+        <div class="bz-ext" aria-hidden="true"><span>B mucho más fuerte</span><span>iguales</span><span>A mucho más fuerte</span></div>
+        <div class="bz-num">
+          <label for="bz-num">O escribe la diferencia exacta</label>
+          <input type="number" id="bz-num" min="-800" max="800" step="1" value="-17" inputmode="numeric" data-no-guardar>
+        </div>
+      </div>
+      <figure class="grafico"><svg id="bz-curva" role="img" aria-label="Curva de la máquina de Elo"></svg></figure>
+      <div class="tablero" aria-live="polite">
+        <div class="eq tu"><span class="nom" id="bz-na">España</span><b id="bz-ea">0.476</b></div>
+        <div class="eq"><span class="nom">Diferencia</span><b id="bz-d">-17</b></div>
+        <div class="eq tu"><span class="nom" id="bz-nb">Argentina</span><b id="bz-eb">0.524</b></div>
+        <p class="estado" id="bz-estado">España 2051 contra Argentina 2068 en cancha neutral.</p>
+      </div>
+      <p>¿Qué pasa con los ratings después del partido? Con K = 30:</p>
+      <div class="acciones">
+        <button type="button" class="sec" id="bz-gana-a">Gana A</button>
+        <button type="button" class="sec" id="bz-empate">Empate</button>
+        <button type="button" class="sec" id="bz-gana-b">Gana B</button>
+      </div>
+      <p class="bz-cambio" id="bz-cambio" aria-live="polite">Elige un resultado para ver cuánto se mueve cada rating.</p>
+    </div>
+    <p class="fuente">Ratings antes del Mundial 2026, calculados con todos los partidos de selecciones anteriores al 1 de junio de 2026, K = 30 y 100 puntos para el local. Fuente: results.csv de martj42, licencia CC0.</p>
+
+    <p>Hay dos casos que puedes calcular tú. Con diferencia 0, la máquina hace 10 elevado a 0, que es 1. Entonces E = 1 / (1 + 1) = 0.5.</p>
+    <p>Si A tiene 400 puntos más, hace 10 elevado a -1, que es 0.1. Entonces E = 1 / 1.1 = 0.909. Entre esos puntos, la máquina usa exponentes con decimales. No necesitas calcularlos. Tú le das la diferencia y la máquina te da E.</p>
+    <p>En Python, la potencia se escribe con dos asteriscos: <code>10 ** 2</code> es 100.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>La máquina en Python</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: La máquina en Python"><code><span class="ln"><span class="t-k">def</span> <span class="t-f">esperanza</span>(rating_a, rating_b):</span><span class="ln tn">    diferencia = rating_b - rating_a</span><span class="ln m tn">    potencia = <span class="t-n">10</span> ** (diferencia / <span class="t-n">400</span>)</span><span class="ln">    <span class="t-k">return</span> <span class="t-n">1</span> / (<span class="t-n">1</span> + potencia)</span><span class="ln"></span><span class="ln"><span class="t-b">print</span>(<span class="t-b">round</span>(esperanza(<span class="t-n">1500</span>, <span class="t-n">1500</span>), <span class="t-n">3</span>))</span><span class="ln tn"><span class="t-b">print</span>(<span class="t-b">round</span>(esperanza(<span class="t-n">1500</span>, <span class="t-n">1900</span>), <span class="t-n">3</span>))</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>B menos A. Si A es más fuerte, sale negativa.</span></li><li style="--l:3"><span class="nl">Línea 3</span><span>** es la potencia. 10 ** -1 es 0.1.</span></li><li style="--l:7"><span class="nl">Línea 7</span><span>A tiene 400 puntos menos que B.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-esperanza"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-esperanza-tu">A tiene 400 puntos menos que B. ¿Qué imprime la segunda línea?</label><textarea id="p-esperanza-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">0.5
+0.091</pre><p class="porque">Es el caso de 400 al revés. B tiene E = 0.909, así que A tiene 1 - 0.909 = 0.091.</p></div></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>La curva no es una recta. De 0 a 100 puntos, E sube de 0.500 a 0.640. De 400 a 500 sube solo de 0.909 a 0.947. Cerca de los extremos, más puntos casi no cambian nada.</p></aside>
+    <div class="pregunta" id="q-medio">
+      <p class="enunciado">¿Por qué E vale 0.5 cuando la diferencia es 0?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Porque 10 elevado a 0 es 1, y 1 / (1 + 1) es 0.5.</button><span class="porque" hidden>Dos equipos iguales tienen la misma probabilidad. La máquina no favorece a ninguno.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque 10 elevado a 0 es 0, y 1 / (1 + 0) es 0.5.</button><span class="porque" hidden>1 / (1 + 0) da 1, no 0.5. Además, cualquier número elevado a 0 da 1.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque la máquina siempre empieza en 0.5 y suma la diferencia.</button><span class="porque" hidden>La máquina no suma. Si sumara, con 800 puntos daría más de 1, y una probabilidad no pasa de 1.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+  <p><a class="bloque-sig" href="#bloque-3">Siguiente: bloque 3 de 6</a></p></article>
+
+  <article class="bloque" id="bloque-3"><p class="bloque-n"><span>Bloque 3 de 6</span><span class="bloque-barra" style="--p:50.0%" aria-hidden="true"></span></p>
+    <h3>Elo a mano con tres partidos</h3>
+    <p>Después de cada partido, el rating cambia según la sorpresa. La regla es una ecuación de primer grado:</p>
+<pre class="texto">nuevo = viejo + K * (resultado - E)</pre>
+    <p>resultado vale 1 si ganas, 0.5 si empatas y 0 si pierdes. K dice cuánto se mueve el rating. Hoy K = 30.</p>
+    <p>Todos empiezan en 1500. En la cuenta a mano no sumamos ventaja de local. Primer partido: Bolivia 0-3 Argentina. Son iguales, así que E de Bolivia es 0.5. Bolivia perdió: 30 * (0 - 0.5) = -15. Bolivia baja a 1485 y Argentina sube a 1515.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Elo a mano</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Elo a mano"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos</span></span><span class="ln">tres = [[<span class="t-s">&quot;Bolivia&quot;</span>, <span class="t-s">&quot;Argentina&quot;</span>, <span class="t-n">0</span>, <span class="t-n">3</span>],</span><span class="ln">        [<span class="t-s">&quot;Bolivia&quot;</span>, <span class="t-s">&quot;Peru&quot;</span>, <span class="t-n">2</span>, <span class="t-n">0</span>],</span><span class="ln">        [<span class="t-s">&quot;Brazil&quot;</span>, <span class="t-s">&quot;Argentina&quot;</span>, <span class="t-n">0</span>, <span class="t-n">1</span>]]</span><span class="ln"><span class="t-sg"># 2. Preparar los ratings</span></span><span class="ln">K = <span class="t-n">30</span></span><span class="ln tn">PUNTAJE = {<span class="t-s">&quot;L&quot;</span>: <span class="t-n">1</span>, <span class="t-s">&quot;E&quot;</span>: <span class="t-n">0.5</span>, <span class="t-s">&quot;V&quot;</span>: <span class="t-n">0</span>}</span><span class="ln">a_mano = {<span class="t-s">&quot;Argentina&quot;</span>: <span class="t-n">1500</span>, <span class="t-s">&quot;Bolivia&quot;</span>: <span class="t-n">1500</span>,</span><span class="ln">          <span class="t-s">&quot;Peru&quot;</span>: <span class="t-n">1500</span>, <span class="t-s">&quot;Brazil&quot;</span>: <span class="t-n">1500</span>}</span><span class="ln"><span class="t-sg"># 3. Recorrer los partidos</span></span><span class="ln"><span class="t-k">for</span> partido <span class="t-k">in</span> tres:</span><span class="ln">    local = partido[<span class="t-n">0</span>]</span><span class="ln">    visita = partido[<span class="t-n">1</span>]</span><span class="ln">    <span class="t-sg"># 4. Calcular el cambio</span></span><span class="ln">    e_l = esperanza(a_mano[local], a_mano[visita])</span><span class="ln">    res = resultado(partido[<span class="t-n">2</span>], partido[<span class="t-n">3</span>])</span><span class="ln m tn">    cambio = K * (PUNTAJE[res] - e_l)</span><span class="ln">    a_mano[local] = a_mano[local] + cambio</span><span class="ln tn">    a_mano[visita] = a_mano[visita] - cambio</span><span class="ln">    <span class="t-sg"># 5. Mostrar</span></span><span class="ln">    <span class="t-b">print</span>(local, <span class="t-s">&quot;-&quot;</span>, visita, <span class="t-b">round</span>(cambio, <span class="t-n">1</span>))</span></code></pre><ol class="codigo-notas"><li style="--l:7"><span class="nl">Línea 7</span><span>resultado de la fórmula, visto desde el local.</span></li><li style="--l:17"><span class="nl">Línea 17</span><span>La regla de Elo.</span></li><li style="--l:19"><span class="nl">Línea 19</span><span>Lo que gana uno lo pierde el otro.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-amano" data-opciones="Sí, gana 15 las dos veces|*No, la segunda vez gana menos|No, la segunda vez gana más"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">Argentina gana dos partidos. ¿Sube 15 puntos las dos veces?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-amano-op" id="p-amano-op1" value="Sí, gana 15 las dos veces"><label for="p-amano-op1">Sí, gana 15 las dos veces</label><input type="radio" name="p-amano-op" id="p-amano-op2" value="No, la segunda vez gana menos" data-ok="1"><label for="p-amano-op2">No, la segunda vez gana menos</label><input type="radio" name="p-amano-op" id="p-amano-op3" value="No, la segunda vez gana más"><label for="p-amano-op3">No, la segunda vez gana más</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Bolivia - Argentina -15.0
+Bolivia - Peru 15.6
+Brazil - Argentina -14.4</pre><p class="porque">El cambio se imprime desde el local. Contra Brasil, Argentina ya tenía 1515 y era favorita. Por eso sube 14.4 y no 15.</p></div></div>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Partido</th><th class="n">E del local</th><th class="n">Cambio del local</th><th>Después</th></tr></thead>
+        <tbody>
+          <tr><td>Bolivia 0-3 Argentina</td><td class="n">0.500</td><td class="n">-15.0</td><td>Bolivia 1485.0, Argentina 1515.0</td></tr>
+          <tr><td>Bolivia 2-0 Perú</td><td class="n">0.478</td><td class="n">+15.6</td><td>Bolivia 1500.6, Perú 1484.4</td></tr>
+          <tr><td>Brasil 0-1 Argentina</td><td class="n">0.478</td><td class="n">-14.4</td><td>Brasil 1485.6, Argentina 1529.4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fuente">Calculado con el código de arriba y tres partidos de la tabla de tu regla.</p>
+    <p>Ganar como favorito da poco. Ganar como sorpresa da mucho. Bolivia le ganó a Perú siendo un poco más débil, por eso sube 15.6, más que 15.</p>
+    <div class="pregunta" id="q-suma">
+      <p class="enunciado">Los puntos que gana un equipo, ¿de dónde salen?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Del rival. El cambio se suma a uno y se resta al otro.</button><span class="porque" hidden>Por eso la suma de los ratings no cambia. Al final de los tres partidos los cuatro suman 6000, como al inicio.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">De la nada. Cada victoria crea puntos nuevos.</button><span class="porque" hidden>Si fuera así, todos los ratings subirían con el tiempo. La última línea del for resta al rival lo que suma el ganador.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">De todos los equipos de la lista, un poco de cada uno.</button><span class="porque" hidden>Solo se mueven los dos equipos que jugaron. Los demás no cambian.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+  <p><a class="bloque-sig" href="#bloque-4">Siguiente: bloque 4 de 6</a></p></article>
+</section>
+
+<section class="parte" id="ejemplo" data-toc="Ejemplo">
+  <h2>De tres partidos a 49&nbsp;316</h2>
+  <article class="bloque" id="bloque-4"><p class="bloque-n"><span>Bloque 4 de 6</span><span class="bloque-barra" style="--p:66.7%" aria-hidden="true"></span></p>
+    <h3>Elo para 336 selecciones</h3>
+    <p>El archivo de selecciones tiene 50&nbsp;093 partidos desde 1872. Hacemos la misma cuenta para cada uno, en orden.</p>
+    <p>Usamos solo los 49&nbsp;316 partidos anteriores al 1 de junio de 2026. Así el Mundial 2026 queda como examen. La máquina no vio sus resultados.</p>
+    <p>Si la máquina aprendiera con los partidos del Mundial, acertarlos después no probaría nada. Sería como estudiar con el solucionario del examen.</p>
+    <p>Hay una cosa nueva. Si la cancha no es neutral, el local suma 100 puntos antes de entrar a la máquina. Es la ventaja de local de la sesión 4, ahora en puntos de rating.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>calcular_elo</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: calcular_elo"><code><span class="ln">VENTAJA_LOCAL = <span class="t-n">100</span></span><span class="ln"></span><span class="ln"><span class="t-k">def</span> <span class="t-f">calcular_elo</span>(tabla, k, ventaja):</span><span class="ln">    ratings = {}</span><span class="ln m tn">    <span class="t-k">for</span> i, fila <span class="t-k">in</span> tabla.iterrows():</span><span class="ln">        local = fila[<span class="t-s">&quot;home_team&quot;</span>]</span><span class="ln">        visita = fila[<span class="t-s">&quot;away_team&quot;</span>]</span><span class="ln tn">        r_l = ratings.get(local, <span class="t-n">1500</span>)</span><span class="ln">        r_v = ratings.get(visita, <span class="t-n">1500</span>)</span><span class="ln">        extra = ventaja</span><span class="ln">        <span class="t-k">if</span> fila[<span class="t-s">&quot;neutral&quot;</span>]:</span><span class="ln tn">            extra = <span class="t-n">0</span></span><span class="ln">        e_l = esperanza(r_l + extra, r_v)</span><span class="ln">        res = resultado(fila[<span class="t-s">&quot;home_score&quot;</span>],</span><span class="ln">                        fila[<span class="t-s">&quot;away_score&quot;</span>])</span><span class="ln">        cambio = k * (PUNTAJE[res] - e_l)</span><span class="ln">        ratings[local] = r_l + cambio</span><span class="ln">        ratings[visita] = r_v - cambio</span><span class="ln">    <span class="t-k">return</span> ratings</span></code></pre><ol class="codigo-notas"><li style="--l:5"><span class="nl">Línea 5</span><span>Una vuelta por partido. i es el número de fila.</span></li><li style="--l:8"><span class="nl">Línea 8</span><span>Si el equipo es nuevo, get le da 1500.</span></li><li style="--l:12"><span class="nl">Línea 12</span><span>En cancha neutral nadie suma.</span></li></ol></div></figure>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Entrenar antes del Mundial</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Entrenar antes del Mundial"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos</span></span><span class="ln">partidos = pd.read_csv(URL_SELECCIONES)</span><span class="ln"><span class="t-sg"># 2. Filtrar: solo antes del Mundial</span></span><span class="ln">entreno = partidos[partidos[<span class="t-s">&quot;date&quot;</span>] &lt; <span class="t-s">&quot;2026-06-01&quot;</span>]</span><span class="ln"><span class="t-sg"># 3. Calcular</span></span><span class="ln">ratings = calcular_elo(entreno, K, VENTAJA_LOCAL)</span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln tn">ranking = pd.Series(ratings).sort_values(ascending=<span class="t-k">False</span>)</span><span class="ln"><span class="t-b">print</span>(ranking.head(<span class="t-n">5</span>).<span class="t-b">round</span>())</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">&quot;Perú:&quot;</span>, <span class="t-b">round</span>(ratings[<span class="t-s">&quot;Peru&quot;</span>]))</span></code></pre><ol class="codigo-notas"><li style="--l:8"><span class="nl">Línea 8</span><span>Series hace una columna. sort_values la ordena.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-top" data-opciones="*Argentina|España|Francia|Brasil"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Qué selección está primera antes del Mundial? Apuesta antes de mirar.</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-top-op" id="p-top-op1" value="Argentina" data-ok="1"><label for="p-top-op1">Argentina</label><input type="radio" name="p-top-op" id="p-top-op2" value="España"><label for="p-top-op2">España</label><input type="radio" name="p-top-op" id="p-top-op3" value="Francia"><label for="p-top-op3">Francia</label><input type="radio" name="p-top-op" id="p-top-op4" value="Brasil"><label for="p-top-op4">Brasil</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Argentina    2068.0
+Spain        2051.0
+France       2008.0
+Brazil       1966.0
+Colombia     1942.0
+dtype: float64
+Perú: 1703</pre><p class="porque">Argentina tiene 2068 y España queda a 17 puntos. Perú está en el puesto 54 de 336.</p></div></div>
+    <p class="fuente">Fuente: results.csv de martj42 en GitHub, licencia CC0. Partidos del 30 de noviembre de 1872 al 31 de mayo de 2026.</p>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>La máquina de la sesión 0 usaba otras perillas. Tenía K = 40 y decía empate si la diferencia era menor que 70. La de hoy usa K = 30 y nunca dice empate. Por eso sus números no son iguales.</p></aside>
+    <div class="pregunta" id="q-get">
+      <p class="enunciado">¿Por qué el código usa <code>ratings.get(local, 1500)</code> y no <code>ratings[local]</code>?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">La primera vez que aparece un equipo no está en el diccionario. get le da 1500 en vez de un error.</button><span class="porque" hidden>El diccionario empieza vacío. Con ratings[local], el primer partido del archivo da KeyError: 'Scotland'.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque get es más rápido.</button><span class="porque" hidden>La velocidad es casi la misma. La diferencia es qué pasa cuando el equipo no está todavía.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque get vuelve a poner a todos en 1500 en cada partido.</button><span class="porque" hidden>get solo usa 1500 si el equipo no está. Si ya tiene rating, devuelve ese rating.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+  <p><a class="bloque-sig" href="#bloque-5">Siguiente: bloque 5 de 6</a></p></article>
+
+  <h3>Ejemplo resuelto: el ranking de la Copa América</h3>
+  <p>La misma receta en cuatro pasos, con solo los partidos de la Copa América.</p>
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ejemplo resuelto</p>
+<figure class="codigo"><figcaption class="codigo-bar"><span>Ejemplo resuelto</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Ejemplo resuelto"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos</span></span><span class="ln">partidos = pd.read_csv(URL_SELECCIONES)</span><span class="ln"><span class="t-sg"># 2. Filtrar la Copa América</span></span><span class="ln">copa = partidos[partidos[<span class="t-s">&quot;tournament&quot;</span>] == <span class="t-s">&quot;Copa América&quot;</span>]</span><span class="ln"><span class="t-sg"># 3. Calcular</span></span><span class="ln">r_copa = calcular_elo(copa, <span class="t-n">30</span>, <span class="t-n">100</span>)</span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln">top_copa = pd.Series(r_copa).sort_values(ascending=<span class="t-k">False</span>)</span><span class="ln"><span class="t-b">print</span>(top_copa.head(<span class="t-n">5</span>).<span class="t-b">round</span>())</span></code></pre></div></figure>
+<pre class="salida">Argentina    1742.0
+Brazil       1655.0
+Colombia     1634.0
+Uruguay      1588.0
+Honduras     1529.0
+dtype: float64</pre>
+    <p>Honduras sale quinta con solo 6 partidos de Copa América. Argentina tiene 208. Con pocos partidos, el rating casi no se mueve de 1500. Elo necesita muchos partidos para separar a los equipos.</p>
+  </div>
+
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ahora tú: un paso en blanco</p>
+<figure class="codigo" id="hueco-copa" data-huecos><figcaption class="codigo-bar"><span>Con un hueco</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Con un hueco"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos</span></span><span class="ln">partidos = pd.read_csv(URL_SELECCIONES)</span><span class="ln"><span class="t-sg"># 2. Filtrar la Copa América</span></span><span class="ln">copa = partidos[partidos[<span class="t-s">&quot;tournament&quot;</span>] == <span class="t-s">&quot;Copa América&quot;</span>]</span><span class="ln"><span class="t-sg"># 3. Calcular</span></span><span class="ln">r_copa = <input type="text" class="hueco" id="hueco-copa-h1" aria-label="Hueco 1" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="calcular_elo(copa, 30, 100)|calcular_elo(copa, 30, VENTAJA_LOCAL)|calcular_elo(copa, K, VENTAJA_LOCAL)" style="--w:37"></span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln">top_copa = pd.Series(r_copa).sort_values(ascending=<span class="t-k">False</span>)</span><span class="ln"><span class="t-b">print</span>(top_copa.head(<span class="t-n">5</span>).<span class="t-b">round</span>())</span></code></pre></div><div class="huecos-acc acciones"><button type="button" class="huecos-ok">Comprobar huecos</button></div><p class="fb huecos-fb" aria-live="polite"></p></figure>
+  </div>
+
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ahora tú: dos pasos en blanco, con la Eurocopa</p>
+<figure class="codigo" id="hueco-euro" data-huecos><figcaption class="codigo-bar"><span>Con dos huecos</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Con dos huecos"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos</span></span><span class="ln">partidos = pd.read_csv(URL_SELECCIONES)</span><span class="ln"><span class="t-sg"># 2. Filtrar la Eurocopa</span></span><span class="ln">es_euro = <input type="text" class="hueco" id="hueco-euro-h1" aria-label="Hueco 1" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="partidos[&quot;tournament&quot;] == &quot;UEFA Euro&quot;|partidos[&#x27;tournament&#x27;] == &#x27;UEFA Euro&#x27;" style="--w:37"></span><span class="ln">euro = partidos[es_euro]</span><span class="ln"><span class="t-sg"># 3. Calcular</span></span><span class="ln">r_euro = calcular_elo(euro, <span class="t-n">30</span>, <span class="t-n">100</span>)</span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln">top_euro = <input type="text" class="hueco" id="hueco-euro-h2" aria-label="Hueco 2" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="pd.Series(r_euro).sort_values(ascending=False)" style="--w:46"></span><span class="ln"><span class="t-b">print</span>(top_euro.head(<span class="t-n">5</span>).<span class="t-b">round</span>())</span></code></pre></div><div class="huecos-acc acciones"><button type="button" class="huecos-ok">Comprobar huecos</button></div><p class="fb huecos-fb" aria-live="polite"></p></figure>
+    <div class="prediccion" id="p-euro" data-opciones="*España|Alemania|Francia"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">El archivo llama a la Eurocopa "UEFA Euro". ¿Qué selección sale primera?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-euro-op" id="p-euro-op1" value="España" data-ok="1"><label for="p-euro-op1">España</label><input type="radio" name="p-euro-op" id="p-euro-op2" value="Alemania"><label for="p-euro-op2">Alemania</label><input type="radio" name="p-euro-op" id="p-euro-op3" value="Francia"><label for="p-euro-op3">Francia</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Spain       1697.0
+Italy       1606.0
+England     1588.0
+Portugal    1581.0
+France      1577.0
+dtype: float64</pre><p class="porque">España tiene 1697 e Italia, segunda, 1606. Alemania jugó 58 partidos de Eurocopa y no entra al top 5.</p></div></div>
+  </div>
+
+  <div class="parsons" id="pz-maquina" data-solucion="[[&quot;def esperanza(rating_a, rating_b):&quot;], [&quot;    diferencia = rating_b - rating_a&quot;], [&quot;    potencia = 10 ** (diferencia / 400)&quot;], [&quot;    return 1 / (1 + potencia)&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena la máquina. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-maquina-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-maquina-tb"><li data-d="1"><button type="button" class="pz-l" data-t="    potencia = 10 ^ (diferencia / 400)">    potencia = 10 ^ (diferencia / 400)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="def esperanza(rating_a, rating_b):">def esperanza(rating_a, rating_b):</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    return 1 / (1 + potencia)">    return 1 / (1 + potencia)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    diferencia = rating_b - rating_a">    diferencia = rating_b - rating_a</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    potencia = 10 ** (diferencia / 400)">    potencia = 10 ** (diferencia / 400)</button></li></ol></div><div><p class="pz-t" id="pz-maquina-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-maquina-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>Primero la diferencia, después la potencia y al final la división. En Python ^ no es potencia y da TypeError. La potencia es **.</p></div>
+
+  <div class="parsons" id="pz-partido" data-solucion="[[&quot;r_l = ratings.get(local, 1500)&quot;, &quot;r_v = ratings.get(visita, 1500)&quot;], [&quot;e_l = esperanza(r_l, r_v)&quot;], [&quot;cambio = K * (PUNTAJE[res] - e_l)&quot;], [&quot;ratings[local] = r_l + cambio&quot;, &quot;ratings[visita] = r_v - cambio&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena la actualización de un partido. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-partido-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-partido-tb"><li data-d="0"><button type="button" class="pz-l" data-t="r_l = ratings.get(local, 1500)">r_l = ratings.get(local, 1500)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="cambio = K * (PUNTAJE[res] - e_l)">cambio = K * (PUNTAJE[res] - e_l)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="ratings[local] = r_l + cambio">ratings[local] = r_l + cambio</button></li><li data-d="0"><button type="button" class="pz-l" data-t="e_l = esperanza(r_l, r_v)">e_l = esperanza(r_l, r_v)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="ratings[visita] = r_v - cambio">ratings[visita] = r_v - cambio</button></li><li data-d="1"><button type="button" class="pz-l" data-t="ratings[visita] = r_v + cambio">ratings[visita] = r_v + cambio</button></li><li data-d="0"><button type="button" class="pz-l" data-t="r_v = ratings.get(visita, 1500)">r_v = ratings.get(visita, 1500)</button></li></ol></div><div><p class="pz-t" id="pz-partido-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-partido-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>Primero lees los dos ratings, después calculas E y el cambio, y al final mueves los dos. Si los dos sumaran el cambio, los puntos aparecerían de la nada.</p></div>
+</section>
+
+<section class="parte" id="practica" data-toc="Cuaderno">
+  <h2>El Mundial 2026 como examen</h2>
+  <p class="entrada">En el cuaderno haces todo lo de arriba con los datos reales y después pronosticas los 104 partidos del Mundial.</p>
+  <div class="colab"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-05.ipynb">Abrir el cuaderno en Colab</a><p class="colab-nota">Se abre con tu cuenta de Google. Antes de escribir, guarda una copia: Archivo, luego Guardar una copia en Drive.</p></div>
+  <p>La celda que calcula Elo recorre casi 50 mil partidos. En Colab tarda unos segundos, a veces medio minuto. Espera a que termine.</p>
+
+  <article class="bloque" id="bloque-5"><p class="bloque-n"><span>Bloque 5 de 6</span><span class="bloque-barra" style="--p:83.3%" aria-hidden="true"></span></p>
+    <h3>Pronosticar el Mundial 2026</h3>
+    <p>Para cada partido, Elo elige al que tiene más rating, con los 100 puntos del local si la cancha no es neutral. Elo nunca dice empate.</p>
+    <p>El rival de esta semana es "gana el primero de la lista". En el Mundial, 91 de los 104 partidos fueron en cancha neutral. Ahí el local es solo el que el archivo pone primero.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>El pronóstico de Elo</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: El pronóstico de Elo"><code><span class="ln"><span class="t-k">def</span> <span class="t-f">pronostico_elo</span>(ratings, fila, ventaja):</span><span class="ln">    r_l = ratings.get(fila[<span class="t-s">&quot;home_team&quot;</span>], <span class="t-n">1500</span>)</span><span class="ln">    r_v = ratings.get(fila[<span class="t-s">&quot;away_team&quot;</span>], <span class="t-n">1500</span>)</span><span class="ln">    extra = ventaja</span><span class="ln">    <span class="t-k">if</span> fila[<span class="t-s">&quot;neutral&quot;</span>]:</span><span class="ln">        extra = <span class="t-n">0</span></span><span class="ln m tn">    <span class="t-k">if</span> r_l + extra &gt; r_v:</span><span class="ln">        <span class="t-k">return</span> <span class="t-s">&quot;L&quot;</span></span><span class="ln">    <span class="t-k">else</span>:</span><span class="ln">        <span class="t-k">return</span> <span class="t-s">&quot;V&quot;</span></span><span class="ln"></span><span class="ln">es_mundial = partidos[<span class="t-s">&quot;tournament&quot;</span>] == <span class="t-s">&quot;FIFA World Cup&quot;</span></span><span class="ln">mundial = partidos[es_mundial]</span><span class="ln tn">mundial = mundial[mundial[<span class="t-s">&quot;date&quot;</span>] &gt;= <span class="t-s">&quot;2026-06-01&quot;</span>]</span></code></pre><ol class="codigo-notas"><li style="--l:7"><span class="nl">Línea 7</span><span>Gana el de más rating. No hay empate.</span></li><li style="--l:14"><span class="nl">Línea 14</span><span>Dos filtros, uno por línea.</span></li></ol></div></figure>
+    <div class="parsons" id="pz-aciertos" data-solucion="[[&quot;aciertos = 0&quot;], [&quot;for i, fila in mundial.iterrows():&quot;], [&quot;    real = resultado(fila[\&quot;home_score\&quot;],&quot;], [&quot;                     fila[\&quot;away_score\&quot;])&quot;], [&quot;    if pronostico_elo(ratings, fila, 100) == real:&quot;], [&quot;        aciertos = aciertos + 1&quot;], [&quot;print(aciertos / len(mundial))&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena el conteo de aciertos. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-aciertos-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-aciertos-tb"><li data-d="0"><button type="button" class="pz-l" data-t="print(aciertos / len(mundial))">print(aciertos / len(mundial))</button></li><li data-d="0"><button type="button" class="pz-l" data-t="                     fila[&quot;away_score&quot;])">                     fila[&quot;away_score&quot;])</button></li><li data-d="0"><button type="button" class="pz-l" data-t="        aciertos = aciertos + 1">        aciertos = aciertos + 1</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    if pronostico_elo(ratings, fila, 100) == real:">    if pronostico_elo(ratings, fila, 100) == real:</button></li><li data-d="1"><button type="button" class="pz-l" data-t="    aciertos = 0">    aciertos = 0</button></li><li data-d="0"><button type="button" class="pz-l" data-t="aciertos = 0">aciertos = 0</button></li><li data-d="0"><button type="button" class="pz-l" data-t="for i, fila in mundial.iterrows():">for i, fila in mundial.iterrows():</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    real = resultado(fila[&quot;home_score&quot;],">    real = resultado(fila[&quot;home_score&quot;],</button></li></ol></div><div><p class="pz-t" id="pz-aciertos-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-aciertos-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>El contador empieza en 0 antes del for. Si lo pones dentro, vuelve a 0 en cada partido y al final solo cuenta el último.</p></div>
+    <div class="prediccion" id="p-mundial" data-opciones="Menos de la mitad|*Más de la mitad"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Elo acierta más o menos de la mitad del Mundial?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-mundial-op" id="p-mundial-op1" value="Menos de la mitad"><label for="p-mundial-op1">Menos de la mitad</label><input type="radio" name="p-mundial-op" id="p-mundial-op2" value="Más de la mitad" data-ok="1"><label for="p-mundial-op2">Más de la mitad</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">0.6442307692307693</pre><p class="porque">67 aciertos en 104 partidos. Es 64.4 %.</p></div></div>
+    <div class="tablero">
+      <div class="eq tu"><span class="nom">Elo</span><b>67</b></div>
+      <div class="eq"><span class="nom">Gana el primero</span><b>49</b></div>
+      <div class="eq"><span class="nom">Empates</span><b>24</b></div>
+      <p class="estado">Aciertos de Elo y del rival en los 104 partidos. Hubo 24 empates, y ninguno de los dos dice empate.</p>
+    </div>
+    <div class="barras" role="img" aria-label="Exactitud en el Mundial 2026: Elo 64.4 por ciento, gana el primero 47.1 por ciento, techo de un modelo sin empates 76.9 por ciento">
+      <div class="fila acento"><span>Elo</span><span class="b" style="--v:64.4"></span><b>64.4 %</b></div>
+      <div class="fila"><span>Gana el primero</span><span class="b" style="--v:47.1"></span><b>47.1 %</b></div>
+      <div class="fila pred"><span>Techo sin empates</span><span class="b" style="--v:76.9"></span><b>76.9 %</b></div>
+    </div>
+    <p class="fuente">Fuente: results.csv de martj42, licencia CC0. Entrenado con partidos anteriores al 1 de junio de 2026.</p>
+    <p>Hubo 24 empates, y Elo nunca dice empate. Como máximo podía acertar 80 de 104, o sea 76.9 %. Con ese techo, 64.4 % es un buen resultado.</p>
+    <p>Cuatro de esos empates fueron en eliminación directa y se definieron por penales. El archivo guarda el marcador de los 120 minutos, sin los penales. Por eso cuentan como empate, aunque uno de los dos pasó de ronda.</p>
+    <div class="pregunta" id="q-final">
+      <p class="enunciado">En la final, España le ganó 1-0 a Argentina en cancha neutral. ¿Qué dijo Elo?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Argentina, porque tenía 17 puntos más. E de España era 0.48.</button><span class="porque" hidden>Elo falló la final, pero por poco. Con 0.48 contra 0.52 era casi una moneda.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">España, porque ganó la final.</button><span class="porque" hidden>Elo pronostica con los ratings de antes del Mundial. No sabe quién ganó.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Empate, porque estaban muy parejos.</button><span class="porque" hidden>El Elo de hoy nunca dice empate. Elige al de más rating, aunque sea por un punto.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+  <p><a class="bloque-sig" href="#bloque-6">Siguiente: bloque 6 de 6</a></p></article>
+
+  <article class="bloque" id="bloque-6"><p class="bloque-n"><span>Bloque 6 de 6</span><span class="bloque-barra" style="--p:100.0%" aria-hidden="true"></span></p>
+    <h3>Las sorpresas del Mundial</h3>
+    <p>E también mide la sorpresa. Mira la E que Elo le daba al equipo que ganó. Cuanto más baja, más grande la sorpresa.</p>
+    <p>Para juntar los partidos en una tabla usamos una lista vacía. En cada vuelta, <code>append</code> le agrega un diccionario. Al final, <code>pd.DataFrame</code> convierte la lista en tabla.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Las sorpresas</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Las sorpresas"><code><span class="ln"><span class="t-sg"># 1. Preparar una lista vacía</span></span><span class="ln">filas = []</span><span class="ln"><span class="t-sg"># 2. Recorrer el Mundial</span></span><span class="ln"><span class="t-k">for</span> i, fila <span class="t-k">in</span> mundial.iterrows():</span><span class="ln">    r_l = ratings.get(fila[<span class="t-s">&quot;home_team&quot;</span>], <span class="t-n">1500</span>)</span><span class="ln">    r_v = ratings.get(fila[<span class="t-s">&quot;away_team&quot;</span>], <span class="t-n">1500</span>)</span><span class="ln">    extra = VENTAJA_LOCAL</span><span class="ln">    <span class="t-k">if</span> fila[<span class="t-s">&quot;neutral&quot;</span>]:</span><span class="ln">        extra = <span class="t-n">0</span></span><span class="ln">    <span class="t-sg"># 3. Calcular la E del ganador</span></span><span class="ln">    e_l = esperanza(r_l + extra, r_v)</span><span class="ln">    real = resultado(fila[<span class="t-s">&quot;home_score&quot;</span>],</span><span class="ln">                     fila[<span class="t-s">&quot;away_score&quot;</span>])</span><span class="ln">    <span class="t-k">if</span> real == <span class="t-s">&quot;L&quot;</span>:</span><span class="ln m tn">        filas.append({<span class="t-s">&quot;ganador&quot;</span>: fila[<span class="t-s">&quot;home_team&quot;</span>],</span><span class="ln">                      <span class="t-s">&quot;perdedor&quot;</span>: fila[<span class="t-s">&quot;away_team&quot;</span>],</span><span class="ln">                      <span class="t-s">&quot;e_ganador&quot;</span>: <span class="t-b">round</span>(e_l, <span class="t-n">2</span>)})</span><span class="ln">    <span class="t-k">if</span> real == <span class="t-s">&quot;V&quot;</span>:</span><span class="ln">        filas.append({<span class="t-s">&quot;ganador&quot;</span>: fila[<span class="t-s">&quot;away_team&quot;</span>],</span><span class="ln">                      <span class="t-s">&quot;perdedor&quot;</span>: fila[<span class="t-s">&quot;home_team&quot;</span>],</span><span class="ln tn">                      <span class="t-s">&quot;e_ganador&quot;</span>: <span class="t-b">round</span>(<span class="t-n">1</span> - e_l, <span class="t-n">2</span>)})</span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln">sorpresas = pd.DataFrame(filas).sort_values(<span class="t-s">&quot;e_ganador&quot;</span>)</span><span class="ln"><span class="t-b">print</span>(sorpresas.head(<span class="t-n">5</span>))</span></code></pre><ol class="codigo-notas"><li style="--l:15"><span class="nl">Línea 15</span><span>Agrega una fila al final de la lista.</span></li><li style="--l:21"><span class="nl">Línea 21</span><span>La E de la visita es 1 menos la del local.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-sorpresa" data-opciones="Brasil 1-2 Noruega|*Sudáfrica 1-0 Corea del Sur|Francia 4-6 Inglaterra"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Cuál fue la sorpresa más grande del Mundial?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-sorpresa-op" id="p-sorpresa-op1" value="Brasil 1-2 Noruega"><label for="p-sorpresa-op1">Brasil 1-2 Noruega</label><input type="radio" name="p-sorpresa-op" id="p-sorpresa-op2" value="Sudáfrica 1-0 Corea del Sur" data-ok="1"><label for="p-sorpresa-op2">Sudáfrica 1-0 Corea del Sur</label><input type="radio" name="p-sorpresa-op" id="p-sorpresa-op3" value="Francia 4-6 Inglaterra"><label for="p-sorpresa-op3">Francia 4-6 Inglaterra</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">         ganador     perdedor  e_ganador
+35  South Africa  South Korea       0.24
+14         Ghana       Panama       0.26
+6    Ivory Coast      Ecuador       0.27
+67        Norway       Brazil       0.28
+78       England       France       0.36</pre><p class="porque">Elo le daba a Sudáfrica 0.24 contra Corea del Sur. Ghana contra Panamá y Costa de Marfil contra Ecuador vienen cerca.</p></div></div>
+    <p class="fuente">Fuente: results.csv de martj42, licencia CC0. Los números de la izquierda son el orden de la fila en la lista.</p>
+    <p>Llamar sorpresa a todo lo que Elo falló es un error. En la final, Elo le daba 0.48 a España. Perder con 0.48 es casi perder una moneda.</p>
+    <div class="respuesta" id="r-sube" data-acepta="22.8" data-tipo="numero" data-tolerancia="0.05" data-pista="Usa la regla: K * (resultado - E), con resultado 1 porque ganó.">
+      <label class="enunciado" for="r-sube-in">Sudáfrica tenía E = 0.24 y ganó. Con K = 30, ¿cuántos puntos sube?</label><div class="resp-fila"><input type="text" id="r-sube-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>30 * (1 - 0.24) = 30 * 0.76 = 22.8. Una sorpresa grande mueve mucho el rating.</p>
+    </div>
+  </article>
+</section>
+
+<section class="parte campo" id="mision" data-toc="Misión">
+  <h2>Misión para el sábado 13 de febrero</h2>
+  <p class="entrada">Esta semana construyes tu propio Mundial con Elo: 104 partidos, tu pronóstico y si acertaste.</p>
+  <div class="niveles">
+    <div class="nivel" data-nivel="calentamiento"><header class="nivel-cab"><h3>Calentamiento</h3><p>1 hora. Obligatorio</p></header>
+      <div class="ejercicio" data-donde="papel" data-ia="sin">
+        <h4>C1. Tres partidos más a mano</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-sin">Sin IA</span></p>
+        <p>25 minutos. Sirve para que la regla te salga sin pensar.</p>
+        <p>Sigue desde los ratings del bloque 3: Argentina 1529.4, Bolivia 1500.6, Perú 1484.4, Brasil 1485.6. Colombia entra con 1500. Usa K = 30, sin ventaja de local.</p>
+        <p>Para leer E, escribe la diferencia del local menos la visita en la balanza del bloque 2. Usa E con tres decimales y redondea cada rating a un decimal. Calcula todos los ratings después de estos partidos, en este orden:</p>
+        <ol class="pasos">
+          <li><span>Colombia 2-1 Brasil</span></li>
+          <li><span>Perú 1-1 Colombia</span></li>
+          <li><span>Bolivia 1-0 Brasil</span></li>
+        </ol>
+        <div class="respuesta" id="r-c1" data-acepta="1457.5" data-tipo="numero" data-tolerancia="0.5" data-pista="Brasil juega dos veces. Usa su rating nuevo en el segundo partido.">
+          <label class="enunciado" for="r-c1-in">Comprueba al final. ¿Con cuánto termina Brasil? Un decimal.</label><div class="resp-fila"><input type="text" id="r-c1-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>Brasil pierde 14.4 con Colombia y baja a 1471.2. Después pierde 13.7 con Bolivia y termina en 1457.5. Los demás terminan así: Argentina 1529.4, Bolivia 1514.3, Colombia 1513.1 y Perú 1485.7. Si redondeaste distinto, puede salirte una décima de diferencia.</p>
+        </div>
+      </div>
+      <div class="ejercicio" data-donde="papel" data-ia="sin">
+        <h4>C2. La ecuación de Elo al revés</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-sin">Sin IA</span></p>
+        <p>15 minutos. Es una ecuación de primer grado, como las del colegio, con fútbol adentro.</p>
+        <p>Perú le ganó a un rival y subió 21 puntos. K es 30.</p>
+        <ol class="pasos">
+          <li><span>Escribe la ecuación y despeja E.</span></li>
+          <li><span>Con la balanza, ¿cuántos puntos de rating tenía Perú menos que su rival?</span></li>
+          <li><span>Si ese partido hubiera sido empate, ¿cuánto habría subido Perú?</span></li>
+        </ol>
+        <div class="respuesta" id="r-c2" data-acepta="0.3" data-tipo="numero" data-tolerancia="0.005" data-pista="21 = 30 * (1 - E). Divide los dos lados entre 30.">
+          <label class="enunciado" for="r-c2-in">Comprueba el paso 1. ¿Cuánto vale E?</label><div class="resp-fila"><input type="text" id="r-c2-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>21 / 30 = 0.7 = 1 - E, así que E = 0.3. Eso pasa con unos 150 puntos menos. Con empate habría subido 30 * (0.5 - 0.3) = 6.</p>
+        </div>
+        <p>Toma una foto de tus hojas de C1 y C2 y pégala en el cuaderno.</p>
+      </div>
+      <div class="ejercicio" data-donde="codigo" data-ia="sin">
+        <h4>C3. Mover las perillas</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-sin">Sin IA</span></p>
+        <p>20 minutos. Vas a ver cuánto cambia el pronóstico si cambias las reglas.</p>
+        <p>En el cuaderno, prueba K = 10, 20, 40 y 60 con ventaja de local 100. Después prueba los cinco valores de K, también 30, con ventaja 0. Son nueve pruebas. Anota la exactitud en el Mundial en la tabla del cuaderno.</p>
+        <p>¿Cuál combinación es la mejor? ¿Crees que sería la mejor también en otro Mundial? Escribe tu respuesta en una línea.</p>
+      </div>
+    </div>
+
+    <div class="nivel" data-nivel="partido"><header class="nivel-cab"><h3>Partido</h3><p>1.5 horas. Obligatorio</p></header>
+      <div class="ejercicio" data-donde="codigo" data-ia="pistas">
+        <h4>P1. Mi Mundial 2026 con Elo</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-pistas">IA para pistas</span></p>
+        <p>Es el entregable de la semana. Con él vas a mostrar a quién le gana tu modelo.</p>
+        <p>Construye una tabla con los 104 partidos del Mundial 2026. Cada fila tiene fecha, local, visita, marcador, E del local, tu pronóstico, el resultado real y si acertaste.</p>
+        <p>Usa el patrón de las sorpresas: <code>filas = []</code>, un <code>filas.append({...})</code> en cada vuelta y <code>pd.DataFrame(filas)</code> al final. El cuaderno trae el esqueleto.</p>
+        <p>Después responde con código:</p>
+        <ol class="pasos">
+          <li><span>¿Cuántos partidos acertó tu Elo? ¿Le gana a "gana el primero de la lista"?</span></li>
+          <li><span>¿Cuáles fueron las cinco sorpresas más grandes?</span></li>
+          <li><span>¿Qué dijo tu Elo sobre la final?</span></li>
+          <li><span>Haz un gráfico de barras con el top 10 antes del Mundial.</span></li>
+          <li><span>¿En qué puesto está Perú?</span></li>
+        </ol>
+        <p>Si tu tabla tiene 104 filas y la columna de acierto suma 67, vas bien.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 1, la tabla de 104 partidos</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 5, &quot;Elo para selecciones&quot;. Esta semana aprendo Elo, un rating que mide la fuerza de cada selección y cambia después de cada partido según la sorpresa. Ya sé variables, listas, diccionarios, if, for, funciones con return y lo básico de pandas: leer un CSV, filtrar filas, ordenar y contar. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo un DataFrame mundial con los 104 partidos del Mundial 2026. Sus columnas son date, home_team, away_team, home_score, away_score y neutral, que es True o False. También tengo un diccionario ratings con el rating de cada selección antes del Mundial, y VENTAJA_LOCAL = 100, que se suma al local si la cancha no es neutral. Ya existen estas funciones:
+esperanza(rating_a, rating_b) devuelve la E de A, un número entre 0 y 1.
+pronostico_elo(ratings, fila, ventaja) devuelve &quot;L&quot; o &quot;V&quot;.
+resultado(goles_local, goles_visita) devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;.
+El cuaderno trae un for i, fila in mundial.iterrows() que guarda cada partido con filas.append({...}) y al final hace pd.DataFrame(filas). Me faltan cinco huecos: la E del local, mi pronóstico, el resultado real, la E del ganador cuando gana la visita y la columna acierto, que debe decir si acerté. No entiendo qué E le toca al ganador cuando gana la visita, si la que calculo es la del local.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Tengo un DataFrame mundial con los 104 partidos del Mundial 2026. Sus columnas son date, home_team, away_team, home_score, away_score y neutral, que es True o False. También tengo un diccionario ratings con el rating de cada selección antes del Mundial, y VENTAJA_LOCAL = 100, que se suma al local si la cancha no es neutral. Ya existen estas funciones:
+esperanza(rating_a, rating_b) devuelve la E de A, un número entre 0 y 1.
+pronostico_elo(ratings, fila, ventaja) devuelve &quot;L&quot; o &quot;V&quot;.
+resultado(goles_local, goles_visita) devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;.
+El cuaderno trae un for i, fila in mundial.iterrows() que guarda cada partido con filas.append({...}) y al final hace pd.DataFrame(filas). Me faltan cinco huecos: la E del local, mi pronóstico, el resultado real, la E del ganador cuando gana la visita y la columna acierto, que debe decir si acerté. No entiendo qué E le toca al ganador cuando gana la visita, si la que calculo es la del local.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 2, las cinco preguntas</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 5, &quot;Elo para selecciones&quot;. Esta semana aprendo Elo, un rating que mide la fuerza de cada selección y cambia después de cada partido según la sorpresa. Ya sé variables, listas, diccionarios, if, for, funciones con return y lo básico de pandas: leer un CSV, filtrar filas, ordenar y contar. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Ya tengo una tabla mi_mundial con 104 filas y las columnas fecha, local, visita, marcador, E_local, pronostico, real, acierto y e_ganador. La columna acierto tiene True o False y e_ganador es la E que Elo le daba al que ganó. También tengo ranking, una Series de pandas con los ratings ordenados de mayor a menor y los nombres de las selecciones en inglés, y la variable primero con los aciertos del rival &quot;gana el primero de la lista&quot;. Tengo que responder con código cuántos partidos acerté, cuáles fueron las cinco sorpresas más grandes, qué pronosticó Elo en la final del 19 de julio de 2026, un gráfico de barras del top 10 y el puesto de Perú. El cuaderno trae una función barras(nombres, valores, titulo) para el gráfico. No sé cómo contar los True de una columna ni cómo ordenar la tabla para que las sorpresas más grandes salgan primero.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Ya tengo una tabla mi_mundial con 104 filas y las columnas fecha, local, visita, marcador, E_local, pronostico, real, acierto y e_ganador. La columna acierto tiene True o False y e_ganador es la E que Elo le daba al que ganó. También tengo ranking, una Series de pandas con los ratings ordenados de mayor a menor y los nombres de las selecciones en inglés, y la variable primero con los aciertos del rival &quot;gana el primero de la lista&quot;. Tengo que responder con código cuántos partidos acerté, cuáles fueron las cinco sorpresas más grandes, qué pronosticó Elo en la final del 19 de julio de 2026, un gráfico de barras del top 10 y el puesto de Perú. El cuaderno trae una función barras(nombres, valores, titulo) para el gráfico. No sé cómo contar los True de una columna ni cómo ordenar la tabla para que las sorpresas más grandes salgan primero.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+    </div>
+
+    <div class="nivel" data-nivel="extra"><header class="nivel-cab"><h3>Tiempo extra</h3><p>1 hora. Opcional, elige uno</p></header>
+      <p>Elige una. La opción C es la tarea con IA de esta semana.</p>
+      <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción A</p>
+        <h4>Elo que aprende durante el Mundial</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
+        <p>Tu Elo se congeló el 1 de junio. Ahora haz que aprenda. Después de pronosticar cada partido, actualiza los ratings con su resultado.</p>
+        <p>¿Mejora la exactitud? ¿Quién queda primero después de la final?</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 5, &quot;Elo para selecciones&quot;. Esta semana aprendo Elo, un rating que mide la fuerza de cada selección y cambia después de cada partido según la sorpresa. Ya sé variables, listas, diccionarios, if, for, funciones con return y lo básico de pandas: leer un CSV, filtrar filas, ordenar y contar. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo un diccionario r_vivo con el rating de cada selección antes del Mundial 2026. Recorro un DataFrame mundial con los 104 partidos y las columnas home_team, away_team, home_score, away_score y neutral, que es True o False. Lo recorro con for i, fila in mundial.iterrows(), y en cada vuelta ya pronostico con pronostico_elo(r_vivo, fila, VENTAJA_LOCAL) y cuento si acerté. Ahora quiero que, después de pronosticar, los ratings aprendan del resultado con la regla de Elo:
+nuevo = viejo + K * (resultado - E)
+K es 30, VENTAJA_LOCAL es 100 y se suma al local si la cancha no es neutral. Tengo esperanza(rating_a, rating_b), que devuelve la E de A, resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;, y PUNTAJE = {&quot;L&quot;: 1, &quot;E&quot;: 0.5, &quot;V&quot;: 0}. Quiero ver si sube la exactitud y quién queda primero después de la final. No sé qué líneas tengo que copiar de mi función calcular_elo, que ya hace esta cuenta para todos los partidos de la historia.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Tengo un diccionario r_vivo con el rating de cada selección antes del Mundial 2026. Recorro un DataFrame mundial con los 104 partidos y las columnas home_team, away_team, home_score, away_score y neutral, que es True o False. Lo recorro con for i, fila in mundial.iterrows(), y en cada vuelta ya pronostico con pronostico_elo(r_vivo, fila, VENTAJA_LOCAL) y cuento si acerté. Ahora quiero que, después de pronosticar, los ratings aprendan del resultado con la regla de Elo:
+nuevo = viejo + K * (resultado - E)
+K es 30, VENTAJA_LOCAL es 100 y se suma al local si la cancha no es neutral. Tengo esperanza(rating_a, rating_b), que devuelve la E de A, resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;, y PUNTAJE = {&quot;L&quot;: 1, &quot;E&quot;: 0.5, &quot;V&quot;: 0}. Quiero ver si sube la exactitud y quién queda primero después de la final. No sé qué líneas tengo que copiar de mi función calcular_elo, que ya hace esta cuenta para todos los partidos de la historia.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+      <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción B</p>
+        <h4>La zona de empate</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
+        <p>La máquina de la sesión 0 decía empate si la diferencia era chica. Prueba esa idea. Si la diferencia es menor que un umbral, pronostica empate.</p>
+        <p>Elige el umbral con el Mundial 2022 y pruébalo en el de 2026. ¿El mejor umbral es el mismo en los dos?</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 5, &quot;Elo para selecciones&quot;. Esta semana aprendo Elo, un rating que mide la fuerza de cada selección y cambia después de cada partido según la sorpresa. Ya sé variables, listas, diccionarios, if, for, funciones con return y lo básico de pandas: leer un CSV, filtrar filas, ordenar y contar. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Mi pronóstico de Elo elige al que tiene más rating y nunca dice empate. Quiero una función pronostico_con_empate(ratings, fila, umbral) que diga empate cuando la diferencia de rating es menor que un umbral. El cuaderno ya calcula dif, que es el rating del local más la ventaja de local menos el rating de la visita, y ya trae el primer caso:
+if dif &gt; umbral:
+return &quot;L&quot;
+Me falta la condición del elif que devuelve &quot;E&quot;. No sé cómo escribirla si dif puede ser positiva o negativa. Después tengo exactitud_empate(r, tabla, umbral), que da el porcentaje de aciertos, un Elo entrenado antes del Mundial 2022 y otro antes del 2026. Quiero probar los umbrales 0, 25, 50, 75 y 100, elegir el mejor con 2022 y ver si también gana en 2026.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Mi pronóstico de Elo elige al que tiene más rating y nunca dice empate. Quiero una función pronostico_con_empate(ratings, fila, umbral) que diga empate cuando la diferencia de rating es menor que un umbral. El cuaderno ya calcula dif, que es el rating del local más la ventaja de local menos el rating de la visita, y ya trae el primer caso:
+if dif &gt; umbral:
+return &quot;L&quot;
+Me falta la condición del elif que devuelve &quot;E&quot;. No sé cómo escribirla si dif puede ser positiva o negativa. Después tengo exactitud_empate(r, tabla, umbral), que da el porcentaje de aciertos, un Elo entrenado antes del Mundial 2022 y otro antes del 2026. Quiero probar los umbrales 0, 25, 50, 75 y 100, elegir el mejor con 2022 y ver si también gana en 2026.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+      <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción C</p>
+        <h4>La historia de Perú en Elo</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
+        <p>Calcula Elo con todos los partidos y guarda el rating de Perú después de cada partido suyo desde el año 2000. Pide ayuda a tu asistente de IA solo para el gráfico de línea.</p>
+        <p>Después hazlo tú solo. Encuentra la fecha del rating más alto y del más bajo. Busca qué pasó en esas fechas y escríbelo en dos líneas. En la reunión vas a explicar por qué el rating subió o bajó.</p>
+        <p>La IA hace el gráfico. Leerlo y explicarlo es tu trabajo.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 5, &quot;Elo para selecciones&quot;. Esta semana aprendo Elo, un rating que mide la fuerza de cada selección y cambia después de cada partido según la sorpresa. Ya sé variables, listas, diccionarios, if, for, funciones con return y lo básico de pandas: leer un CSV, filtrar filas, ordenar y contar. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo dos listas del mismo largo. fechas_peru tiene la fecha de cada partido de Perú desde el año 2000, como texto con el formato año-mes-día, por ejemplo &quot;2000-01-15&quot;. rating_peru tiene el rating Elo de Perú después de ese partido, un número decimal. Quiero un gráfico de línea con las fechas en el eje horizontal, el rating en el eje vertical, un título y el nombre del eje del rating. Ya usé plt.plot para unir puntos con una línea, pero con números. No sé cómo hacer que tantas fechas escritas como texto se vean bien en el eje. Solo quiero ayuda con el gráfico. Encontrar el rating más alto y el más bajo y explicar qué pasó lo hago yo solo.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Tengo dos listas del mismo largo. fechas_peru tiene la fecha de cada partido de Perú desde el año 2000, como texto con el formato año-mes-día, por ejemplo &quot;2000-01-15&quot;. rating_peru tiene el rating Elo de Perú después de ese partido, un número decimal. Quiero un gráfico de línea con las fechas en el eje horizontal, el rating en el eje vertical, un título y el nombre del eje del rating. Ya usé plt.plot para unir puntos con una línea, pero con números. No sé cómo hacer que tantas fechas escritas como texto se vean bien en el eje. Solo quiero ayuda con el gráfico. Encontrar el rating más alto y el más bajo y explicar qué pasó lo hago yo solo.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+    </div>
+  </div>
+
+  <aside class="marcador" id="marcador"><p class="tarjeta">El Marcador</p><p>En febrero casi no hay partidos de selecciones, así que tu Elo de hoy no sirve para los clubes. Pronostica a ojo al menos cinco partidos del fin de semana. En la columna modelo pon lo que diría "siempre gana el local", salvo que Alen te proponga otra cosa. En la sesión 7 vas a calcular Elo para clubes.</p><ul class="marcador-cols" aria-label="Columnas del Marcador"><li><code>fecha</code></li><li><code>partido</code></li><li><code>lean</code></li><li><code>alen</code></li><li><code>modelo</code></li><li><code>resultado</code></li><li><code>confianza</code></li></ul><p class="marcador-como">Los nombres de las columnas van así, en minúsculas. El partido se escribe <code>Local - Visita</code>. En <code>lean</code>, <code>alen</code>, <code>modelo</code> y <code>resultado</code> va una sola letra: <code>L</code> si gana el local, <code>E</code> si empatan, <code>V</code> si gana la visita. En <code>confianza</code> escribes dudo, más o menos o seguro.</p><p>Alen te compartió el Marcador, una hoja de Google. Búscalo en tu Google Drive, en Compartidos conmigo.</p></aside>
+</section>
+
+<section class="parte" id="ayuda" data-toc="Ayuda">
+  <h2>Ayuda</h2>
+  <aside class="reglas" id="reglas-ia"><h3>Cómo usar tu asistente de IA</h3><p>Sirve cualquier asistente que puedas usar con tu cuenta. Estas siete reglas valen para todos.</p><ol><li><span><b>Primero tú.</b> Intenta 10 minutos y anota qué crees que pasa antes de preguntar.</span></li><li><span><b>Pide pistas y no soluciones.</b> Pega tu intento y el error, y pregunta dónde mirar.</span></li><li><span><b>La regla de explicar.</b> No te quedes con una línea que no puedas explicar en voz alta. Alen elegirá dos líneas al azar en la próxima reunión.</span></li><li><span><b>Escribe, no pegues.</b> En la parte de código tecleas tú. Copiar y pegar solo vale en la parte con IA libre.</span></li><li><span><b>La IA se equivoca.</b> Ejecuta el código y comprueba un resultado a mano.</span></li><li><span><b>Hazte preguntar.</b> Termina cada conversación pidiendo tres preguntas de repaso.</span></li><li><span><b>Bitácora.</b> Anota en el cuaderno una línea por conversación: qué preguntaste y qué aprendiste.</span></li></ol><p class="prompt-t">Cada ejercicio con IA de la misión trae su propio prompt, listo para copiar. Para cualquier otra duda, pega este mensaje al empezar la conversación y completa las dos últimas partes:</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 5, &quot;Elo para selecciones&quot;. Esta semana aprendo Elo, un rating que mide la fuerza de cada selección y cambia después de cada partido según la sorpresa. Ya sé variables, listas, diccionarios, if, for, funciones con return y lo básico de pandas: leer un CSV, filtrar filas, ordenar y contar. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+[Escribe aquí tu problema con tus palabras]
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>El mensaje le pide a tu asistente que haga de tutor socrático: te enseña con preguntas en lugar de darte la respuesta. Puedes escribirle "muestra mi progreso", "más fácil" o "más difícil". Con "guarda el estado" te da un bloque de texto para seguir otro día en una conversación nueva.</p></aside>
+  <aside class="atasco" id="atasco"><h3>Si te atascas</h3><ol><li><span><b>La regla de los 15 minutos.</b> Si llevas 15 minutos en lo mismo, para. Lee otra vez el error, despacio.</span></li><li><span><b>Busca tu error aquí.</b> Estos son los tres más probables esta semana.<dl class="errores">
+      <dt>KeyError: 'Scotland'</dt>
+      <dd>Pediste un equipo que todavía no está en el diccionario. El primer partido del archivo es Escocia contra Inglaterra, de 1872. Escribe ratings.get(local, 1500) en vez de ratings[local].</dd>
+      <dt>TypeError: unsupported operand type(s) for ^: 'int' and 'float'</dt>
+      <dd>Usaste ^ para la potencia. En Python la potencia se escribe **, como en 10 ** (diferencia / 400).</dd>
+      <dt>TypeError: tuple indices must be integers or slices, not str</dt>
+      <dd>Escribiste for fila in tabla.iterrows(). iterrows entrega dos cosas por vuelta, el número de fila y la fila. Escribe for i, fila in tabla.iterrows().</dd>
+    </dl></span></li><li><span><b>Pide una pista a tu asistente de IA.</b> Pega el mensaje inicial, tu código y el error. Pregunta dónde mirar, no pidas la solución.</span></li><li><span><b>Escríbele a Alen.</b> Mándale una captura de la celda con el error. Dile qué intentaste.</span></li></ol></aside>
+
+  <h3>Palabras en inglés de hoy</h3>
+  <dl class="glosario">
+    <dt><code>iterrows</code></dt><dd>recorrer filas. Entrega el número de fila y la fila, una por vuelta.</dd>
+    <dt><code>get</code></dt><dd>obtener. Lee un diccionario y devuelve un valor por defecto si la clave no está.</dd>
+    <dt><code>append</code></dt><dd>agregar. Pone un elemento al final de una lista.</dd>
+    <dt><code>range</code></dt><dd>rango. range(-800, 801, 20) cuenta de -800 a 800 de 20 en 20.</dd>
+    <dt><code>DataFrame</code></dt><dd>marco de datos. Una tabla de pandas, con filas y columnas.</dd>
+    <dt><code>Series</code></dt><dd>serie. Una columna con nombres, que se puede ordenar.</dd>
+    <dt><code>plot</code></dt><dd>dibujar. plt.plot une puntos con una línea.</dd>
+    <dt><code>home_team</code>, <code>away_team</code></dt><dd>equipo local, equipo visitante.</dd>
+    <dt><code>home_score</code>, <code>away_score</code></dt><dd>goles del local, goles de la visita.</dd>
+    <dt><code>neutral</code></dt><dd>neutral. True si nadie jugó en casa.</dd>
+    <dt><code>tournament</code></dt><dd>torneo. Por ejemplo "FIFA World Cup" o "Copa América".</dd>
+    <dt>rating</dt><dd>calificación. El número que mide la fuerza de un equipo.</dd>
+  </dl>
+
+  <h3>Lo nuevo de hoy</h3>
+  <div class="tabla">
+    <table class="stack">
+      <thead><tr><th>Escribes</th><th>Qué hace</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td><code>a ** b</code></td><td>Potencia: a elevado a b.</td><td><code>10 ** -1</code> da <code>0.1</code></td></tr>
+        <tr><td><code>dic.get(clave, defecto)</code></td><td>Lee el diccionario. Si la clave no está, devuelve el defecto.</td><td><code>ratings.get("Peru", 1500)</code></td></tr>
+        <tr><td><code>for i, fila in tabla.iterrows():</code></td><td>Recorre una tabla fila por fila.</td><td><code>fila["home_team"]</code></td></tr>
+        <tr><td><code>lista.append(x)</code></td><td>Agrega x al final de la lista.</td><td><code>filas.append({"ganador": "Ghana"})</code></td></tr>
+        <tr><td><code>range(inicio, fin, paso)</code></td><td>Cuenta de paso en paso, sin llegar a fin.</td><td><code>range(-800, 801, 20)</code> da 81 números</td></tr>
+        <tr><td><code>pd.DataFrame(filas)</code></td><td>Convierte una lista de diccionarios en tabla.</td><td><code>pd.DataFrame(filas)</code></td></tr>
+        <tr><td><code>pd.Series(dic).sort_values(ascending=False)</code></td><td>Convierte un diccionario en columna y la ordena de mayor a menor.</td><td><code>pd.Series(ratings)</code></td></tr>
+        <tr><td><code>plt.plot(x, y)</code></td><td>Dibuja una línea que une los puntos.</td><td><code>plt.plot(eje_x, eje_y)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="parte noche" id="entregables-parte" data-toc="Entregables">
+  <h2>Para el sábado 13 de febrero</h2>
+  <p class="entregables-cuenta" data-cuenta="entregables" aria-live="polite"></p><ul class="entregables" id="entregables">
+    <li><input type="checkbox" id="e-papel"><label for="e-papel">C1 y C2 resueltos en papel, con una foto pegada en el cuaderno.</label></li>
+    <li><input type="checkbox" id="e-perillas"><label for="e-perillas">La tabla de C3 con la exactitud para cada K y cada ventaja.</label></li>
+    <li><input type="checkbox" id="e-mundial"><label for="e-mundial">Tu tabla de los 104 partidos con su columna de acierto, y la exactitud de Elo contra "gana el primero".</label></li>
+    <li><input type="checkbox" id="e-sorpresas"><label for="e-sorpresas">Las cinco sorpresas, lo que dijo Elo de la final y el gráfico del top 10 con el puesto de Perú.</label></li>
+    <li><input type="checkbox" id="e-explica"><label for="e-explica">Puedes explicar en voz alta cualquier línea del for de calcular_elo.</label></li>
+    <li><input type="checkbox" id="e-marcador"><label for="e-marcador">Tus pronósticos del fin de semana en el Marcador y una línea de bitácora por cada conversación con tu asistente de IA.</label></li>
+  </ul>
+</section>
+</main>
+<footer class="pie">
+<div class="pie-in">
+<p>Taller de fútbol y datos, verano 2027. Sesión 5 de 12.</p>
+<p>Esta página guarda tus respuestas y tus marcas solo en este navegador. Nadie más las ve.</p>
+</div>
+</footer>
+<script>
+/* Taller de fútbol y datos. Comportamiento común a las 13 páginas.
+   Cada componente arranca dentro de su propio try, así un error en uno
+   no apaga los demás. La página funciona sin localStorage. */
+{
+const doc = document, raiz = doc.documentElement;
+raiz.classList.add('js');
+const SES = doc.body.dataset.sesion || 'xx';
+const PRE = 'taller-lean:s' + SES + ':';
+
+/* Memoria del navegador, siempre dentro de try */
+let hayMemoria = false;
+try {
+  const k = PRE + '__prueba';
+  localStorage.setItem(k, '1'); localStorage.removeItem(k); hayMemoria = true;
+} catch (e) { hayMemoria = false; }
+const get = (id, def) => {
+  if (!hayMemoria) return def;
+  try { const v = localStorage.getItem(PRE + id); return v === null ? def : JSON.parse(v); }
+  catch (e) { return def; }
+};
+const set = (id, v) => {
+  if (!hayMemoria) return;
+  try { localStorage.setItem(PRE + id, JSON.stringify(v)); } catch (e) {}
+};
+const del = (id) => {
+  if (!hayMemoria) return;
+  try { localStorage.removeItem(PRE + id); } catch (e) {}
+};
+
+/* Normaliza texto para comparar respuestas */
+const norm = s => String(s).toLowerCase().normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '').replace(/[\u201c\u201d]/g, '"')
+  .replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+const sinEspacios = s => norm(s).replace(/\s+/g, '');
+const numero = s => {
+  const t = String(s).trim().replace(/\s|%/g, '').replace(',', '.');
+  return t === '' || isNaN(+t) ? null : +t;
+};
+
+/* Copiar con plan B: si el portapapeles falla, selecciona el texto */
+const copiar = (texto, nodo, aviso) => {
+  const plan = () => {
+    try {
+      const r = doc.createRange(); r.selectNodeContents(nodo);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch (e) {}
+    if (aviso) aviso('Texto seleccionado. Cópialo con Ctrl+C o con el menú de tu celular.');
+  };
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { plan(); return; }
+    navigator.clipboard.writeText(texto).then(
+      () => { if (aviso) aviso('Copiado.'); }, plan);
+  } catch (e) { plan(); }
+};
+
+const textoDeCodigo = pre => [...pre.querySelectorAll('.ln')].map(l => {
+  const c = l.cloneNode(true);
+  c.querySelectorAll('input.hueco').forEach(i => i.replaceWith(i.value || '____'));
+  return c.textContent;
+}).join('\n');
+
+const avisador = (cont, cls) => {
+  let p = cont.querySelector('.' + cls);
+  return msg => {
+    if (!p) { p = doc.createElement('p'); p.className = cls; p.setAttribute('aria-live', 'polite'); cont.appendChild(p); }
+    p.textContent = msg;
+  };
+};
+
+const arranca = (nombre, fn) => { try { fn(); } catch (e) { console.error('Componente ' + nombre, e); } };
+
+/* 1. Campos que se guardan solos: todo input, textarea o select con id */
+arranca('campos', () => {
+  doc.querySelectorAll('main input[id], main textarea[id], main select[id]').forEach(el => {
+    if (el.hasAttribute('data-no-guardar')) return;
+    const v = get('campo:' + el.id);
+    if (v !== undefined) {
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!v;
+      else el.value = v;
+    }
+    const guarda = () => {
+      if (el.type === 'radio') {
+        doc.querySelectorAll('input[type=radio][name="' + el.name + '"]').forEach(r => { if (r.id) set('campo:' + r.id, r.checked); });
+      } else set('campo:' + el.id, el.type === 'checkbox' ? el.checked : el.value);
+    };
+    el.addEventListener('change', guarda);
+    if (el.type !== 'checkbox' && el.type !== 'radio') el.addEventListener('input', guarda);
+  });
+});
+
+/* 2. Botones de copiar en código y en el mensaje inicial de IA */
+arranca('copiar', () => {
+  doc.querySelectorAll('[data-copiar]').forEach(b => {
+    const caja = b.closest('.codigo, .prompt');
+    if (!caja) return;
+    const pre = caja.querySelector('pre');
+    const aviso = avisador(caja, 'copiado-aviso');
+    b.addEventListener('click', () => {
+      const t = caja.classList.contains('codigo') ? textoDeCodigo(pre) : pre.textContent;
+      copiar(t, pre, aviso);
+    });
+  });
+});
+
+/* 3. Cajas de predicción: primero comprometerse, después ver la salida */
+arranca('prediccion', () => {
+  doc.querySelectorAll('.prediccion[id]').forEach(box => {
+    const btn = box.querySelector('.pred-ver');
+    const real = box.querySelector('.pred-real');
+    const tu = box.querySelector('.pred-tu');
+    const fb = box.querySelector('.pred-fb');
+    const campo = () => {
+      const t = box.querySelector('textarea, input[type=text]');
+      if (t) return t.value.trim();
+      const r = box.querySelector('input[type=radio]:checked');
+      return r ? r.value : '';
+    };
+    const muestra = () => {
+      const v = campo();
+      box.classList.add('vista');
+      if (real) real.hidden = false;
+      if (tu) tu.textContent = 'Tú dijiste: ' + v;
+      const salida = box.querySelector('.salida');
+      if (fb && salida) {
+        const r = box.querySelector('input[type=radio]:checked');
+        const igual = r ? r.dataset.ok === '1'
+          : sinEspacios(v) === sinEspacios(salida.textContent);
+        fb.className = 'fb pred-fb ' + (igual ? 'ok' : '');
+        fb.textContent = igual ? 'Coincide con tu predicción.'
+          : 'Compara tu predicción con la salida. Busca la línea que hace la diferencia.';
+      }
+      btn.textContent = 'Salida a la vista';
+      btn.disabled = true;
+    };
+    if (get('pred:' + box.id) && campo()) muestra();
+    btn.addEventListener('click', () => {
+      if (!campo()) {
+        fb.className = 'fb pred-fb no';
+        fb.textContent = 'Primero escribe o elige lo que crees. Equivocarte aquí no cuenta para nada.';
+        const f = box.querySelector('textarea, input'); if (f) f.focus();
+        return;
+      }
+      set('pred:' + box.id, 1);
+      muestra();
+    });
+  });
+});
+
+/* 4. Opción múltiple: respuesta inmediata con la razón, sin puntaje */
+arranca('pregunta', () => {
+  doc.querySelectorAll('.pregunta').forEach(q => {
+    const fb = q.querySelector('.fb');
+    q.querySelectorAll('.op').forEach(op => {
+      op.addEventListener('click', () => {
+        const bien = op.dataset.ok === '1';
+        q.querySelectorAll('.op').forEach(o => { o.removeAttribute('data-r'); o.setAttribute('aria-pressed', 'false'); });
+        op.dataset.r = bien ? 'ok' : 'no';
+        op.setAttribute('aria-pressed', 'true');
+        const porque = op.parentElement.querySelector('.porque');
+        fb.className = 'fb ' + (bien ? 'ok' : 'no');
+        fb.innerHTML = '';
+        const b = doc.createElement('b');
+        b.textContent = bien ? 'Sí. ' : 'Todavía no. ';
+        fb.appendChild(b);
+        fb.appendChild(doc.createTextNode(porque ? porque.textContent : ''));
+      });
+    });
+  });
+});
+
+/* 5. Respuesta corta: texto o número, con tolerancia */
+arranca('respuesta', () => {
+  doc.querySelectorAll('.respuesta[id]').forEach(r => {
+    const inp = r.querySelector('input');
+    const fb = r.querySelector('.fb');
+    const ver = r.querySelector('.resp-ver');
+    const porque = r.querySelector('.porque');
+    const acepta = (r.dataset.acepta || '').split('|');
+    const tol = +(r.dataset.tolerancia || 0);
+    let intentos = 0;
+    const revisa = () => {
+      const v = inp.value;
+      if (!v.trim()) { fb.className = 'fb no'; fb.textContent = 'Escribe tu respuesta primero.'; return; }
+      let bien;
+      if (r.dataset.tipo === 'numero') {
+        const n = numero(v);
+        bien = n !== null && acepta.some(a => Math.abs(n - numero(a)) <= tol + 1e-9);
+      } else bien = acepta.some(a => sinEspacios(a) === sinEspacios(v));
+      intentos++;
+      fb.className = 'fb ' + (bien ? 'ok' : 'no');
+      fb.textContent = bien ? 'Sí. ' + (porque ? porque.textContent : '')
+        : (r.dataset.pista && intentos === 1 ? 'Todavía no. Pista: ' + r.dataset.pista : 'Todavía no. Revisa la cuenta paso a paso.');
+      if (!bien && intentos >= 2 && ver) ver.hidden = false;
+    };
+    r.querySelector('.resp-ok').addEventListener('click', revisa);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); revisa(); } });
+    if (ver) ver.addEventListener('click', () => {
+      fb.className = 'fb';
+      fb.textContent = 'Respuesta: ' + acepta[0] + '. ' + (porque ? porque.textContent : '');
+    });
+  });
+});
+
+/* 6. Huecos en ejemplos incompletos */
+arranca('huecos', () => {
+  doc.querySelectorAll('.codigo[data-huecos]').forEach(c => {
+    const btn = c.querySelector('.huecos-ok');
+    const fb = c.querySelector('.huecos-fb');
+    btn.addEventListener('click', () => {
+      const hs = [...c.querySelectorAll('input.hueco')];
+      let buenos = 0, vacios = 0;
+      hs.forEach(h => {
+        h.classList.remove('ok', 'no');
+        if (!h.value.trim()) { vacios++; return; }
+        const ok = h.dataset.acepta.split('|').some(a => sinEspacios(a) === sinEspacios(h.value));
+        h.classList.add(ok ? 'ok' : 'no'); if (ok) buenos++;
+      });
+      const malos = hs.length - buenos;
+      fb.textContent = vacios ? (vacios === 1 ? 'Te falta llenar 1 hueco.' : 'Te faltan llenar ' + vacios + ' huecos.')
+        : !malos ? 'Todos los huecos están bien. Ahora escríbelo ' + (window.TL_EDITOR || 'en Colab') + ' y ejecútalo.'
+        : malos === 1 ? 'Hay 1 hueco que no coincide. Está marcado en rojo.'
+        : 'Hay ' + malos + ' huecos que no coinciden. Están marcados en rojo.';
+    });
+  });
+});
+
+/* 7. Problemas de Parsons: tocar para mover, teclado para ordenar */
+arranca('parsons', () => {
+  doc.querySelectorAll('.parsons[id]').forEach(pz => {
+    const banco = pz.querySelector('.pz-banco');
+    const prog = pz.querySelector('.pz-prog');
+    const fb = pz.querySelector('.pz-fb');
+    const mover = pz.querySelector('.pz-mover');
+    const lineas = [...banco.querySelectorAll('li')];
+    const original = lineas.slice();
+    let sel = null;
+    const vacio = (ol, txt) => {
+      const v = ol.querySelector('.pz-vacio');
+      const hay = ol.querySelectorAll('li:not(.pz-vacio)').length > 0;
+      if (!hay && !v) { const p = doc.createElement('li'); p.className = 'pz-vacio'; p.textContent = txt; ol.appendChild(p); }
+      if (hay && v) v.remove();
+    };
+    const refresca = () => {
+      vacio(banco, 'Ya usaste todas las líneas.');
+      vacio(prog, 'Toca una línea de arriba para ponerla aquí.');
+      prog.querySelectorAll('.pz-l').forEach(b => b.setAttribute('aria-pressed', b === sel ? 'true' : 'false'));
+      mover.hidden = !sel;
+      prog.querySelectorAll('li').forEach(li => li.classList.remove('mal'));
+    };
+    const elegir = b => { sel = b; refresca(); if (b) b.focus(); };
+    const mueve = d => {
+      if (!sel) return;
+      const li = sel.parentElement;
+      if (d < 0 && li.previousElementSibling) prog.insertBefore(li, li.previousElementSibling);
+      if (d > 0 && li.nextElementSibling) prog.insertBefore(li.nextElementSibling, li);
+      sel.focus(); fb.textContent = ''; refresca();
+    };
+    const quita = () => {
+      if (!sel) return;
+      const li = sel.parentElement;
+      const i = original.indexOf(li);
+      const despues = original.slice(i + 1).find(x => x.parentElement === banco);
+      banco.insertBefore(li, despues || null);
+      const b = sel; sel = null; refresca(); b.focus(); fb.textContent = '';
+    };
+    lineas.forEach(li => {
+      const b = li.querySelector('.pz-l');
+      b.addEventListener('click', () => {
+        if (li.parentElement === banco) {
+          prog.appendChild(li); fb.textContent = ''; elegir(b);
+        } else elegir(sel === b ? null : b);
+      });
+      b.addEventListener('keydown', e => {
+        if (li.parentElement !== prog) return;
+        if (e.key === 'ArrowUp') { e.preventDefault(); sel = b; mueve(-1); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); sel = b; mueve(1); }
+        else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); sel = b; quita(); }
+      });
+    });
+    pz.querySelector('.pz-sube').addEventListener('click', () => mueve(-1));
+    pz.querySelector('.pz-baja').addEventListener('click', () => mueve(1));
+    pz.querySelector('.pz-quita').addEventListener('click', quita);
+    pz.querySelector('.pz-reset').addEventListener('click', () => {
+      original.forEach(li => banco.appendChild(li)); sel = null; fb.textContent = ''; fb.className = 'fb pz-fb'; refresca();
+    });
+    pz.querySelector('.pz-check').addEventListener('click', () => {
+      const r = revisarParsons(pz, [...prog.querySelectorAll('li:not(.pz-vacio)')]);
+      fb.className = 'fb pz-fb ' + (r.ok ? 'ok' : 'no');
+      fb.textContent = r.msg;
+      if (r.mal) r.mal.classList.add('mal');
+    });
+    refresca();
+  });
+});
+
+/* Revisión de Parsons. Compara el texto de cada línea, así dos líneas
+   iguales valen lo mismo. Las líneas con el mismo grupo (data-g)
+   pueden ir en cualquier orden entre ellas. */
+function revisarParsons(pz, usadas) {
+  const sol = JSON.parse(pz.dataset.solucion);
+  const total = sol.length;
+  const txt = li => li.querySelector('.pz-l').dataset.t;
+  if (usadas.some(li => li.dataset.d === '1'))
+    return { ok: false, msg: 'Una de tus líneas sobra. Hay una que no debe estar en el programa.', mal: usadas.find(li => li.dataset.d === '1') };
+  if (usadas.length < total)
+    return { ok: false, msg: 'Faltan líneas. Usaste ' + usadas.length + ' de ' + total + '.' };
+  let i = 0;
+  for (const grupo of sol) {
+    const tramo = usadas.slice(i, i + grupo.length);
+    const a = tramo.map(txt).sort().join('\n'), b = grupo.slice().sort().join('\n');
+    if (a !== b) {
+      const k = tramo.findIndex((li, j) => !grupo.includes(txt(li)));
+      const mal = tramo[k < 0 ? 0 : k];
+      return { ok: false, msg: 'El orden no da todavía. Revisa la línea ' + (usadas.indexOf(mal) + 1) + ' de tu programa: ¿puede ir ahí si Python lee de arriba hacia abajo?', mal };
+    }
+    i += grupo.length;
+  }
+  const extra = pz.querySelector('.pz-porque');
+  return { ok: true, msg: 'Correcto. ' + (extra ? extra.textContent : '') };
+}
+
+/* 8. Lista de entregables: cuenta lo marcado */
+arranca('entregables', () => {
+  doc.querySelectorAll('.entregables').forEach(ul => {
+    const cuenta = doc.querySelector('[data-cuenta="' + ul.id + '"]');
+    const act = () => {
+      const cs = ul.querySelectorAll('input[type=checkbox]');
+      const n = [...cs].filter(c => c.checked).length;
+      if (cuenta) cuenta.textContent = n + ' de ' + cs.length + ' listos';
+    };
+    ul.addEventListener('change', act); act();
+  });
+});
+
+/* 9. Notas al costado del código en pantallas anchas: evita que se monten */
+arranca('notas', () => {
+  const notas = [...doc.querySelectorAll('.codigo.con-notas .codigo-notas')];
+  if (!notas.length) return;
+  const acomoda = () => notas.forEach(ol => {
+    let fondo = 0;
+    ol.querySelectorAll('li').forEach(li => {
+      li.style.marginTop = '0px';
+      if (getComputedStyle(li).position !== 'absolute') return;
+      const top = li.offsetTop;
+      if (top < fondo + 8) li.style.marginTop = (fondo + 8 - top) + 'px';
+      fondo = li.offsetTop + li.offsetHeight;
+    });
+    if (getComputedStyle(ol).display === 'block') ol.style.minHeight = (fondo + 12) + 'px';
+    else ol.style.minHeight = '';
+  });
+  const roNotas = new ResizeObserver(acomoda);
+  roNotas.observe(doc.body);
+});
+
+/* 10. Tablas .stack: en el celular cada celda muestra el nombre de su columna */
+const etiquetaTablas = () => {
+  doc.querySelectorAll('table.stack td:not([data-l])').forEach(c => {
+    let i = 0, p = c;
+    while ((p = p.previousElementSibling)) i += p.colSpan;
+    const h = c.closest('table').rows[0].cells[i];
+    c.dataset.l = h ? h.textContent : '';
+  });
+};
+arranca('tablas', etiquetaTablas);
+
+/* API pequeña para el JavaScript propio de cada página */
+window.TL = {
+  sesion: SES, memoria: hayMemoria, get, set, del, copiar, norm,
+  etiquetarTablas: etiquetaTablas,
+  /* Dibuja un gráfico al ancho de su contenedor y lo vuelve a dibujar si cambia */
+  dibujar(el, fn) {
+    const ro = new ResizeObserver(() => { try { fn(el.clientWidth); } catch (e) { console.error(e); } });
+    ro.observe(el);
+  },
+  esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+};
+}
+
+</script>
+<script>
+{
+
+const EQ = {
+  arg: ["Argentina", 2068], esp: ["España", 2051], fra: ["Francia", 2008],
+  bra: ["Brasil", 1966], col: ["Colombia", 1942], por: ["Portugal", 1942],
+  ecu: ["Ecuador", 1915], ing: ["Inglaterra", 1910], hol: ["Países Bajos", 1909],
+  ale: ["Alemania", 1904], jap: ["Japón", 1892], uru: ["Uruguay", 1883],
+  mex: ["México", 1867], per: ["Perú", 1703], bol: ["Bolivia", 1648]
+};
+const TABLA = [0, 15, 50, 100, 200, 300, 400, 800];
+const K = 30;
+const $ = id => document.getElementById(id);
+const E = d => 1 / (1 + Math.pow(10, -d / 400));
+const signo = x => (x > 0 ? "+" : "") + x.toFixed(1);
+const svg = $("bz-curva");
+const rango = $("bz-dif");
+const num = $("bz-num");
+let aMano = false;
+let ultimo = null;
+
+const cancha = () => document.querySelector('input[name="bz-cancha"]:checked').value;
+const equipos = () => [EQ[$("bz-a").value], EQ[$("bz-b").value]];
+const difEquipos = () => {
+  const [a, b] = equipos(), c = cancha();
+  return a[1] + (c === "a" ? 100 : 0) - (b[1] + (c === "b" ? 100 : 0));
+};
+
+let ancho = 600;
+const dibuja = () => {
+  const w = ancho, h = Math.round(Math.max(200, Math.min(320, w * 0.5)));
+  const izq = 40, der = 12, arr = 14, aba = 34;
+  const x = d => izq + (d + 800) / 1600 * (w - izq - der);
+  const y = e => arr + (1 - e) * (h - arr - aba);
+  const d = +rango.value, e = E(d);
+  let camino = "";
+  for (let v = -800; v <= 800; v += 10) camino += (v === -800 ? "M" : "L") + x(v).toFixed(1) + " " + y(E(v)).toFixed(1);
+  const ticksX = [-800, -400, 0, 400, 800].map(v =>
+    `<line class="eje" x1="${x(v)}" y1="${y(0)}" x2="${x(v)}" y2="${y(0) + 5}"></line>` +
+    `<text x="${x(v)}" y="${y(0) + 20}" text-anchor="${v === -800 ? "start" : v === 800 ? "end" : "middle"}">${v}</text>`).join("");
+  const ticksY = [0, 0.5, 1].map(v =>
+    `<text x="${izq - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join("");
+  const puntos = TABLA.map(v => `<circle class="serie" cx="${x(v)}" cy="${y(E(v))}" r="3.5"></circle>`).join("");
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.innerHTML =
+    `<line class="eje" x1="${izq}" y1="${y(0)}" x2="${w - der}" y2="${y(0)}"></line>` +
+    `<line class="eje" x1="${izq}" y1="${y(1)}" x2="${w - der}" y2="${y(1)}"></line>` +
+    `<line class="medio" x1="${izq}" y1="${y(0.5)}" x2="${w - der}" y2="${y(0.5)}"></line>` +
+    `<line class="medio" x1="${x(0)}" y1="${y(0)}" x2="${x(0)}" y2="${y(1)}"></line>` +
+    ticksX + ticksY + puntos +
+    `<path class="linea" d="${camino}"></path>` +
+    `<line class="guia" x1="${x(d)}" y1="${y(0)}" x2="${x(d)}" y2="${y(e)}"></line>` +
+    `<line class="guia" x1="${izq}" y1="${y(e)}" x2="${x(d)}" y2="${y(e)}"></line>` +
+    `<circle class="punto" cx="${x(d)}" cy="${y(e)}" r="9"></circle>`;
+  svg.setAttribute("aria-label", `Curva de la máquina de Elo. Con diferencia ${d}, E de A es ${e.toFixed(3)}.`);
+};
+
+const muestraCambio = () => {
+  const out = $("bz-cambio");
+  if (!ultimo) { out.textContent = "Elige un resultado para ver cuánto se mueve cada rating."; return; }
+  const [a, b] = aMano ? [["A"], ["B"]] : equipos();
+  const eA = +E(+rango.value).toFixed(3);
+  const s = ultimo === "a" ? 1 : ultimo === "e" ? 0.5 : 0;
+  const c = K * (s - eA);
+  const que = ultimo === "a" ? "Gana " + a[0] : ultimo === "b" ? "Gana " + b[0] : "Empate";
+  out.textContent = `${que}. Cambio de ${a[0]}: 30 * (${s} - ${eA.toFixed(3)}) = ${signo(c)}. ` +
+    `${b[0]} se mueve lo mismo al revés: ${signo(-c)}.`;
+};
+
+const pinta = () => {
+  const d = +rango.value, eA = E(d);
+  const [a, b] = equipos();
+  $("bz-dif-t").textContent = "Diferencia que entra a la máquina: " + d;
+  if (document.activeElement !== num) num.value = d;
+  $("bz-d").textContent = d;
+  $("bz-ea").textContent = eA.toFixed(3);
+  $("bz-eb").textContent = (1 - eA).toFixed(3);
+  $("bz-na").textContent = aMano ? "Equipo A" : a[0];
+  $("bz-nb").textContent = aMano ? "Equipo B" : b[0];
+  const c = cancha();
+  let txt;
+  if (aMano) {
+    txt = d === 0 ? "Moviste la diferencia a mano. A y B son iguales." :
+      `Moviste la diferencia a mano. A tiene ${Math.abs(d)} puntos ${d > 0 ? "más" : "menos"} que B. Elige un equipo para volver a un partido real.`;
+  } else if (a === b) {
+    txt = `${a[0]} contra sí mismo. La diferencia es ${d}.`;
+  } else {
+    const ladoA = c === "a" ? `${a[0]} ${a[1]} + 100 por jugar en casa = ${a[1] + 100}` : `${a[0]} ${a[1]}`;
+    const ladoB = c === "b" ? `${b[0]} ${b[1]} + 100 por jugar en casa = ${b[1] + 100}` : `${b[0]} ${b[1]}`;
+    txt = `${ladoA} contra ${ladoB}${c === "n" ? " en cancha neutral" : ""}.`;
+  }
+  $("bz-estado").textContent = txt;
+  dibuja();
+  muestraCambio();
+};
+
+const desdeEquipos = () => {
+  aMano = false;
+  rango.value = Math.max(-800, Math.min(800, difEquipos()));
+  pinta();
+};
+
+$("bz-a").addEventListener("change", desdeEquipos);
+$("bz-b").addEventListener("change", desdeEquipos);
+document.querySelectorAll('input[name="bz-cancha"]').forEach(r => r.addEventListener("change", desdeEquipos));
+rango.addEventListener("input", () => { aMano = true; pinta(); });
+num.addEventListener("input", () => {
+  if (num.value.trim() === "" || isNaN(+num.value)) return;
+  rango.value = Math.max(-800, Math.min(800, Math.round(+num.value)));
+  aMano = true;
+  pinta();
+});
+num.addEventListener("change", () => { num.value = rango.value; });
+[["bz-gana-a", "a"], ["bz-empate", "e"], ["bz-gana-b", "b"]].forEach(([id, v]) =>
+  $(id).addEventListener("click", () => { ultimo = v; muestraCambio(); }));
+
+svg.addEventListener("click", ev => {
+  const caja = svg.getBoundingClientRect();
+  if (!caja.width) return;
+  const px = (ev.clientX - caja.left) / caja.width * ancho;
+  const d = Math.round(((px - 40) / (ancho - 52)) * 1600 - 800);
+  rango.value = Math.max(-800, Math.min(800, d));
+  aMano = true;
+  pinta();
+});
+
+TL.dibujar(svg, w => { ancho = Math.max(280, w); dibuja(); });
+desdeEquipos();
+
+}
+</script>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

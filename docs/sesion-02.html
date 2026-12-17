@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sesión 2. Decidir y repetir</title>
+<meta name="claude:search" content="Página de la sesión 2 de un taller de programación con fútbol para un estudiante de secundaria. Enseña comparaciones, if, funciones, for y diccionarios para calcular la tabla del Apertura 2026 de la Liga 1 con 153 partidos reales. Tiene una tabla que se arma partido a partido, problemas para ordenar código y una misión en tres niveles. Diseño de camiseta blanca con banda roja y tablero de estadio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap">
+<style>
+/* Taller de fútbol y datos. Sistema de diseño común a las 13 páginas.
+   Dirección: la camiseta blanquirroja. Fondo blanco, banda roja en
+   diagonal, amarilla de tarjeta para predecir, roja de tarjeta para
+   errores, tablero de estadio para el código. De noche, partido nocturno. */
+
+:root{
+  --bg:#ffffff; --ink:#16110f; --ink-2:#5b524c;
+  --panel:#f3f0ec; --panel-2:#e7e1da; --line:#d8d1ca;
+  --rojo:#c8102e; --rojo-t:#b20d28; --sobre-rojo:#ffffff;
+  --amarilla:#ffd100; --amarilla-f:#fff6c9; --sobre-amarilla:#16110f;
+  --error:#cf0a1f; --error-f:#fde9eb;
+  --ok:#0f6b37; --ok-f:#e3f3e8;
+  --code-bg:#1b1416; --code-ink:#f4eee8; --code-2:#b3a69f; --code-line:#3a2c31;
+  --foco:#16110f;
+  --f-disp:"Big Shoulders Display","Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;
+  --f-txt:"Atkinson Hyperlegible Next","Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-mono:"Atkinson Hyperlegible Mono",ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --r:6px; --arriba:0px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#130b0e; --ink:#f4ede6; --ink-2:#bcafa7;
+    --panel:#1f1418; --panel-2:#2b1c22; --line:#3f2d34;
+    --rojo:#d01d38; --rojo-t:#ff7a87; --sobre-rojo:#ffffff;
+    --amarilla:#ffd84a; --amarilla-f:#2d2511; --sobre-amarilla:#16110f;
+    --error:#ff6474; --error-f:#3b131a;
+    --ok:#62d08d; --ok-f:#12291b;
+    --code-bg:#0b0608; --code-ink:#f4eee8; --code-2:#a99b94; --code-line:#2e2025;
+    --foco:#ffd84a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#130b0e; --ink:#f4ede6; --ink-2:#bcafa7;
+  --panel:#1f1418; --panel-2:#2b1c22; --line:#3f2d34;
+  --rojo:#d01d38; --rojo-t:#ff7a87; --sobre-rojo:#ffffff;
+  --amarilla:#ffd84a; --amarilla-f:#2d2511; --sobre-amarilla:#16110f;
+  --error:#ff6474; --error-f:#3b131a;
+  --ok:#62d08d; --ok-f:#12291b;
+  --code-bg:#0b0608; --code-ink:#f4eee8; --code-2:#a99b94; --code-line:#2e2025;
+  --foco:#ffd84a;
+  color-scheme:dark;
+}
+
+/* Base */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--arriba) + 16px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--f-txt);overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,pre,table,blockquote,fieldset{margin:0}
+h1,h2,h3{font-family:var(--f-disp);font-weight:800;line-height:1.05;letter-spacing:0}
+h1{font-size:clamp(36px,7vw,56px)}
+h2{font-size:clamp(32px,5vw,46px)}
+h3{font-size:clamp(25px,3.4vw,30px)}
+h4{font:700 18px/1.3 var(--f-txt)}
+ul,ol{padding-left:1.3em}
+li+li{margin-top:6px}
+a{color:var(--rojo-t);text-underline-offset:3px;text-decoration-thickness:2px}
+code,kbd{font-family:var(--f-mono);font-size:.92em}
+:not(pre)>code{background:var(--panel-2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:4px;padding:0 6px;background:var(--bg)}
+b,strong{font-weight:700}
+img,svg{max-width:100%}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.saltar{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 14px;z-index:20;border-radius:var(--r)}
+.saltar:focus{top:12px}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Espaciado vertical dentro de cada contenedor */
+:is(.parte,.bloque,.nota,.nivel,.ejercicio,.prediccion,.pregunta,.respuesta,.parsons,.atasco,.reglas,.marcador,.pred-real,.ejemplo)>*+*{margin-top:14px}
+:is(.parte)>h2+*{margin-top:18px}
+.parte>p,.bloque>p,.ejercicio>p,.nota>p{max-width:66ch}
+
+/* Botones */
+button,.btn{font:700 16px/1.2 var(--f-txt);min-height:44px;padding:10px 18px;border-radius:4px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button.sec,.btn.sec{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:not(:disabled):active{transform:translateY(1px)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text],input[type=number],textarea,select{font:16px/1.4 var(--f-mono);min-height:44px;width:100%;padding:9px 11px;border:2px solid var(--ink-2);border-radius:4px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}
+input[type=text]:focus,textarea:focus{border-color:var(--ink)}
+
+/* Cabecera: la banda roja en diagonal */
+.cab-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(5vw,16px) 0;font:700 15px/1.3 var(--f-txt);color:var(--ink-2)}
+.cab{--s:clamp(26px,6vw,80px);background:var(--rojo);color:var(--sobre-rojo);clip-path:polygon(0 0,100% var(--s),100% 100%,0 calc(100% - var(--s)));margin-top:10px;padding:calc(var(--s) + 18px) max(5vw,16px) calc(var(--s) + 22px)}
+.cab-in{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 28px;align-items:end}
+.cab-kick{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:700 16px/1.2 var(--f-txt)}
+.cab-ses{background:var(--sobre-rojo);color:#9e0b24;padding:5px 10px;border-radius:3px}
+.cab h1{grid-column:1;margin-top:14px;max-width:18ch;color:var(--sobre-rojo)}
+.cab-fin{grid-column:1;margin-top:16px;max-width:60ch;font-size:18px}
+.cab-fin b{display:block;font:800 20px/1.1 var(--f-disp)}
+.cab-num{grid-column:2;grid-row:1/span 3;font:900 clamp(110px,20vw,230px)/.78 var(--f-disp);color:transparent;-webkit-text-stroke:3px var(--sobre-rojo);align-self:center;user-select:none}
+@media (max-width:600px){
+  .cab-in{grid-template-columns:minmax(0,1fr) auto}
+  .cab-num{grid-row:1;font-size:72px;-webkit-text-stroke-width:2px}
+  .cab h1{grid-column:1/-1}
+  .cab-fin{grid-column:1/-1}
+}
+
+/* Franja bajo la cabecera: mapa, índice y Colab */
+.franja{padding:6px max(5vw,16px) 0}
+.franja-in{max-width:1160px;margin:0 auto;display:grid;gap:18px}
+
+/* Mapa del proyecto */
+.mapa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr) minmax(0,4fr) minmax(0,4fr);gap:10px}
+.fase-t{font:700 14px/1.2 var(--f-txt);color:var(--ink-2);margin-bottom:6px}
+.fase-t .largo{display:none}
+.fase ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:4px}
+.fase li{margin:0;aspect-ratio:1;max-height:52px;display:grid;place-items:center;border:2px solid var(--line);border-radius:3px;font:800 clamp(16px,3vw,24px)/1 var(--f-disp);color:var(--ink-2)}
+.fase li.hecha{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fase li.hoy{background:var(--amarilla);border-color:var(--ink);color:var(--sobre-amarilla);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.mapa-pie{grid-column:1/-1;font-size:15px;color:var(--ink-2)}
+@media (min-width:760px){.fase-t .largo{display:inline}.fase-t .corto{display:none}}
+
+/* Mapa detallado */
+.mapa-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.mapa-det section{border-top:6px solid var(--ink);padding-top:10px}
+.mapa-det section.f0{border-color:var(--amarilla)}
+.mapa-det section.f3{border-color:var(--rojo)}
+.mapa-det h3{font-size:24px}
+.mapa-det ol{list-style:none;padding:0;margin-top:10px}
+.mapa-det li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);margin:0;font-size:16px;line-height:1.35}
+.mapa-det li .n{font:800 26px/1 var(--f-disp)}
+.mapa-det li .f{display:block;font-size:14px;color:var(--ink-2)}
+.mapa-det li.hoy{background:var(--amarilla-f);box-shadow:inset 4px 0 var(--amarilla);padding-left:6px}
+
+/* Índice */
+.indice{background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.indice ol{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.indice li{margin:0;flex:none}
+.indice a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.indice a:hover,.indice a:focus-visible{border-bottom-color:var(--rojo)}
+@media (min-width:900px){:root{--arriba:48px}.indice{position:sticky;top:0}}
+
+/* Partes de la página */
+.parte{display:grid;grid-template-columns:minmax(16px,1fr) minmax(0,760px) minmax(16px,1fr);padding-block:clamp(36px,6vw,72px);align-content:start}
+.parte>*{grid-column:2}
+.parte>.ancho{grid-column:1/-1;width:min(1160px,100% - 32px);justify-self:center}
+.parte+.parte{border-top:1px solid var(--line)}
+.parte.campo{background:var(--panel);border-top-color:transparent}
+.parte.noche{--bg:#1b1416;--ink:#f4eee8;--ink-2:#c0b3ab;--panel:#271c20;--panel-2:#33262b;--line:#46353b;--foco:#ffd84a;--rojo-t:#ff8a95;background:var(--bg);color:var(--ink);border-top-color:transparent}
+.entrada{font-size:19px;max-width:60ch}
+.parte>h3{margin-top:40px}
+.parte>h2+h3{margin-top:18px}
+
+/* Bloque de lección */
+.bloque{border-top:3px solid var(--ink);padding-top:16px}
+.bloque+.bloque{margin-top:44px}
+.bloque-n{display:flex;align-items:center;gap:12px;font:700 15px/1.2 var(--f-txt);color:var(--ink-2)}
+.bloque-barra{flex:1;max-width:160px;height:6px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.bloque-barra::before{content:"";display:block;height:100%;width:var(--p);background:var(--rojo)}
+.bloque-sig{display:inline-flex;min-height:44px;align-items:center;font-weight:700}
+
+/* Notas: idea clave, cuidado, dato de fútbol */
+.nota{border-left:6px solid var(--ink);background:var(--panel);padding:14px 16px;border-radius:0 var(--r) var(--r) 0}
+.nota-t{font:800 20px/1.1 var(--f-disp)}
+.nota.cuidado{border-left-color:var(--error);background:var(--error-f)}
+.nota.dato{border-left-color:var(--rojo);background:var(--panel)}
+.nota.dato .nota-t{color:var(--rojo-t)}
+.fuente{font-size:14px;color:var(--ink-2);line-height:1.4}
+.parte>.fuente,.bloque>.fuente{margin-top:6px}
+
+/* Código */
+.codigo{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);overflow:hidden;--foco:#ffd84a}
+.codigo-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 14px;border-bottom:1px solid var(--code-line);font:700 14px/1.2 var(--f-txt);color:var(--code-2)}
+.codigo-bar button,.copiar{min-height:40px;padding:6px 14px;font-size:14px;background:transparent;color:var(--code-ink);border:1px solid var(--code-line)}
+.codigo-cuerpo{position:relative}
+.codigo pre{margin:0;padding:12px 0;overflow-x:auto;font:15px/1.6 var(--f-mono);tab-size:4}
+.codigo code{display:block;width:max-content;min-width:100%;counter-reset:ln;font-size:inherit}
+.ln{display:block;padding-right:18px;counter-increment:ln;white-space:pre;min-height:1.6em}
+.ln::before{content:counter(ln);display:inline-block;width:2.2em;margin-right:1em;text-align:right;color:var(--code-2);opacity:.75;user-select:none;-webkit-user-select:none}
+.ln.m{background:rgba(255,209,0,.15);box-shadow:inset 4px 0 #ffd100}
+.ln.tn::before{opacity:1;color:#16110f;background:#ffd100;border-radius:0 3px 3px 0;padding-right:4px;font-weight:700}
+.t-k{color:#ff8e9a;font-weight:700}
+.t-s{color:#ffd84a}
+.t-c{color:#ad9f98;font-style:italic}
+.t-n{color:#93d2ff}
+.t-b{color:#ffb878}
+.t-f{color:#ffffff;font-weight:700}
+.t-sg{color:#16110f;background:#ffd100;font-weight:700;font-style:normal;padding:1px 6px;border-radius:3px}
+.codigo-notas{list-style:none;margin:0;padding:12px 14px 14px;display:grid;gap:10px;border-top:1px solid var(--code-line);font:15px/1.45 var(--f-txt)}
+.codigo-notas li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;margin:0}
+.codigo-notas .nl{background:#ffd100;color:#16110f;font:700 13px/1 var(--f-txt);padding:4px 6px;border-radius:3px;white-space:nowrap}
+@media (min-width:1000px){
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas{width:min(1060px,100vw - 48px);margin-left:calc(50% - min(530px,50vw - 24px))}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 17rem}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-notas{position:relative;display:block;border-top:0;border-left:1px solid var(--code-line);padding:0}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-notas li{position:absolute;left:12px;right:12px;top:calc(12px + (var(--l) - 1) * 24px)}
+}
+input.hueco{font:inherit;color:#16110f;background:#fff6c9;border:0;border-bottom:3px solid #ffd100;border-radius:3px;padding:0 4px;min-height:0;height:1.5em;width:calc(var(--w,6) * 1ch + 14px);line-height:1.4;vertical-align:baseline}
+input.hueco.ok{background:#d9f2e1;border-bottom-color:#0f6b37}
+input.hueco.no{background:#ffd9dd;border-bottom-color:#cf0a1f}
+.huecos-acc{padding:0 14px 14px}
+.huecos-acc .fb{color:var(--code-ink)}
+.codigo .fb{padding:0 14px 14px;margin:0}
+.copiado-aviso{font:14px/1.3 var(--f-txt);color:var(--code-2);padding:0 14px 10px}
+.ejemplo-t{font:700 15px/1.2 var(--f-txt);color:var(--ink-2)}
+
+/* Salida de una celda */
+.salida{font:15px/1.5 var(--f-mono);background:var(--panel);border:2px solid var(--panel-2);border-left:6px solid var(--ink);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;overflow-x:auto;white-space:pre}
+.texto{font:15px/1.5 var(--f-mono);background:var(--panel);padding:12px 14px;border-radius:var(--r);overflow-x:auto;white-space:pre-wrap}
+
+/* Caja de predicción: tarjeta amarilla */
+.prediccion{background:var(--amarilla-f);border:2px solid var(--amarilla);border-radius:var(--r);padding:16px}
+.tarjeta{display:flex;align-items:center;gap:10px;font:800 21px/1.1 var(--f-disp)}
+.tarjeta::before{content:"";flex:none;width:15px;height:21px;border-radius:2px;background:var(--amarilla);border:1px solid rgba(0,0,0,.25);transform:rotate(-8deg)}
+.tarjeta.roja::before{background:var(--error)}
+.prediccion .enunciado{font-weight:700}
+.pred-real[hidden]{display:none}
+.js .prediccion:not(.vista) .pred-real{display:none}
+.pred-tu{font-size:15px;color:var(--ink-2)}
+.fb{font-size:16px;line-height:1.45}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok)}
+.fb.no{color:var(--error)}
+.fb b{font-weight:700}
+
+/* Opciones en píldora: radio oculto y etiqueta visible */
+.elige{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.elige legend{font:700 15px/1.3 var(--f-txt);color:var(--ink-2);padding:0;margin-bottom:8px;width:100%}
+.elige input{position:absolute;opacity:0;width:1px;height:1px}
+.elige label{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid var(--ink-2);border-radius:4px;font-weight:700;cursor:pointer;background:var(--bg);color:var(--ink);text-align:center;line-height:1.2}
+.elige input:checked+label{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.elige input:focus-visible+label{outline:3px solid var(--foco);outline-offset:2px}
+.elige input:disabled+label{cursor:default;opacity:.8}
+
+/* Preguntas de opción múltiple y respuesta corta */
+.pregunta,.respuesta{border:2px solid var(--line);border-radius:var(--r);padding:16px;background:var(--bg)}
+.pregunta .de,.respuesta .de{font:700 14px/1.2 var(--f-txt);color:var(--ink-2)}
+.pregunta .enunciado,.respuesta .enunciado{display:block;font-weight:700}
+.ops{list-style:none;padding:0;display:grid;gap:8px}
+.ops li{margin:0}
+.op{width:100%;justify-content:flex-start;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:400;padding:10px 14px}
+.op:hover{border-color:var(--ink-2)}
+.op[data-r=ok]{border-color:var(--ok);background:var(--ok-f);font-weight:700}
+.op[data-r=no]{border-color:var(--error);background:var(--error-f)}
+.porque[hidden]{display:none}
+.repaso-lista{display:grid;gap:14px}
+.resp-fila{display:flex;gap:10px;flex-wrap:wrap}
+.resp-fila input{flex:1 1 12em;width:auto}
+
+/* Problema de Parsons */
+.parsons{border:2px solid var(--ink);border-radius:var(--r);padding:16px;background:var(--bg)}
+.pz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.pz-t{font:700 15px/1.2 var(--f-txt);color:var(--ink-2);margin-bottom:8px}
+.pz ol{list-style:none;margin:0;padding:8px;min-height:64px;border-radius:var(--r);display:grid;gap:6px;align-content:start}
+.pz-banco{background:var(--panel)}
+.pz-prog{background:var(--code-bg);counter-reset:pz}
+.pz li{margin:0;display:flex;gap:6px;align-items:stretch}
+.pz-prog li{counter-increment:pz}
+.pz-prog li::before{content:counter(pz);flex:none;width:1.6em;display:grid;place-items:center;color:var(--code-2);font:700 14px var(--f-mono)}
+.pz-l{flex:1;justify-content:flex-start;text-align:left;font:15px/1.35 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:4px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.pz-prog .pz-l{background:#2a1f23;color:#f4eee8;border-color:#46353b}
+.pz-prog .pz-l[aria-pressed=true]{border-color:#ffd100;box-shadow:0 0 0 2px #ffd100}
+.pz-prog li.mal .pz-l{border-color:#ff6474;box-shadow:inset 5px 0 #ff6474}
+.pz-vacio{color:var(--code-2);font-size:15px;padding:10px}
+.pz-banco .pz-vacio{color:var(--ink-2)}
+.pz-mover{display:flex;flex-wrap:wrap;gap:8px}
+.pz-mover button{min-width:44px}
+
+/* Ejemplo resuelto y versiones con huecos */
+.ejemplo{border-left:6px solid var(--amarilla);padding-left:14px}
+
+/* Misión de la semana */
+.niveles{display:grid;gap:20px}
+.nivel{background:var(--bg);border-radius:var(--r);padding:0 16px 18px;border:2px solid var(--ink);overflow:hidden}
+.nivel-cab{margin:0 -16px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;background:var(--amarilla);color:var(--sobre-amarilla)}
+.nivel[data-nivel=partido] .nivel-cab{background:var(--rojo);color:var(--sobre-rojo)}
+.nivel[data-nivel=extra] .nivel-cab{background:var(--ink);color:var(--bg)}
+.nivel-cab h3{font-size:30px}
+.nivel-cab p{font-weight:700}
+.nivel>.nivel-cab+*{margin-top:16px}
+.ejercicio{border-top:1px solid var(--line);padding-top:14px}
+.nivel-cab+.ejercicio,.nivel-cab+p+.ejercicio{border-top:0;padding-top:0}
+.opcion-t{font:800 18px/1 var(--f-disp);color:var(--ink-2)}
+.etiquetas{display:flex;flex-wrap:wrap;gap:6px}
+.et{font:700 14px/1 var(--f-txt);padding:6px 9px;border-radius:3px;border:2px solid var(--ink-2);color:var(--ink)}
+.et.ia-sin{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.et.ia-pistas{background:var(--amarilla);border-color:var(--amarilla);color:var(--sobre-amarilla)}
+.et.ia-libre{border-color:var(--rojo);color:var(--rojo-t)}
+
+/* Reglas de IA, si te atascas, marcador, colab */
+.reglas,.atasco,.marcador{border:2px solid var(--ink);border-radius:var(--r);padding:18px}
+.reglas ol,.atasco>ol{padding-left:0;list-style:none;counter-reset:r;display:grid;gap:10px}
+.reglas ol>li,.atasco>ol>li{counter-increment:r;display:grid;grid-template-columns:2em minmax(0,1fr);gap:4px;margin:0}
+.reglas ol>li::before,.atasco>ol>li::before{content:counter(r);font:800 24px/1.1 var(--f-disp);color:var(--rojo-t)}
+.prompt-t{font-weight:700}
+.prompt{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);overflow:hidden;--foco:#ffd84a}
+.prompt pre{font:15px/1.5 var(--f-mono);padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.prompt pre.texto,.prompt .texto{background:transparent;color:inherit;border-radius:0;border:0}
+.errores{display:grid;gap:10px;margin-top:8px}
+.errores dt{font:700 15px/1.3 var(--f-mono);color:var(--error);overflow-wrap:anywhere}
+.errores dd{margin:2px 0 0}
+.marcador{border-color:var(--amarilla);border-width:3px}
+.marcador-cols{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
+.marcador-cols li{margin:0;font:700 14px/1 var(--f-txt);padding:7px 9px;background:var(--panel);border-radius:3px}
+.colab{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.colab .btn{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-rojo);font-size:18px;min-height:52px;padding:12px 22px}
+.colab-pend{border:2px dashed var(--ink-2);border-radius:var(--r);padding:12px 14px;font-weight:700}
+.colab-nota{font-size:15px;color:var(--ink-2)}
+.colab.mini .btn{font-size:16px;min-height:44px;padding:8px 16px}
+.colab.mini .colab-pend{border:0;padding:0;font-weight:400;font-size:15px;color:var(--ink-2)}
+
+/* Entregables */
+.entregables{list-style:none;padding:0;display:grid;gap:4px}
+.entregables li{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.entregables input,.casilla{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--ink);border-radius:4px;background:var(--bg);display:grid;place-items:center;cursor:pointer}
+.entregables input:checked{background:var(--ink)}
+.entregables input:checked::after{content:"";width:8px;height:15px;border:solid var(--bg);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.entregables label{cursor:pointer;padding-top:1px}
+.entregables input:checked+label{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:1px}
+.entregables-cuenta{font:800 24px/1 var(--f-disp)}
+
+/* Glosario y comandos */
+.glosario{display:grid;grid-template-columns:minmax(4.5em,max-content) minmax(0,1fr);gap:10px 16px;align-items:baseline}
+.glosario dt{font:700 16px/1.3 var(--f-mono)}
+.glosario dt code{background:none;padding:0}
+
+/* Tablas */
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:left;font-weight:700;border-bottom:3px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+.n,td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.marca td{background:var(--amarilla-f)}
+@media (max-width:600px){
+  table{font-size:15px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--ink-2);font-weight:700}
+  .stack td:empty{display:none}
+}
+caption{caption-side:bottom;text-align:left;font-size:14px;color:var(--ink-2);padding-top:6px}
+
+/* Barras y gráficos */
+.barras{display:grid;gap:8px}
+.barras .fila{display:grid;grid-template-columns:minmax(5em,9em) minmax(0,1fr) auto;gap:10px;align-items:center}
+.barras .b{height:26px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.barras .b::before{content:"";display:block;height:100%;width:calc(var(--v) * 1%);background:var(--ink)}
+.barras .acento .b::before{background:var(--rojo)}
+.barras .pred .b::before{background:var(--amarilla)}
+.barras .fila b{font-variant-numeric:tabular-nums;font-weight:700}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico .eje{stroke:var(--line);stroke-width:1}
+.grafico .serie{fill:var(--ink)}
+.grafico .serie-2{fill:var(--rojo)}
+.grafico .linea{fill:none;stroke:var(--rojo);stroke-width:3}
+.grafico text{font:13px var(--f-txt);fill:var(--ink-2)}
+.grafico .etq{fill:var(--ink);font-weight:700}
+
+/* Tablero de estadio */
+.tablero{background:var(--code-bg);color:#f4eee8;border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;align-items:end}
+.tablero .eq{display:grid;justify-items:center;text-align:center}
+.tablero .nom{font:700 14px/1.2 var(--f-txt);color:#c9bdb5}
+.tablero .eq b{font:900 clamp(44px,9vw,72px)/.95 var(--f-disp);color:#ffd84a;font-variant-numeric:tabular-nums}
+.tablero .eq.tu b{color:#ffffff}
+.tablero .estado{grid-column:1/-1;text-align:center;font:700 15px/1.3 var(--f-txt);color:#c9bdb5;margin:0}
+
+/* Lado a lado y bloques de colores tipo Scratch, dibujo propio */
+.lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:start}
+.lado>*{margin:0}
+.bloques{display:flex;flex-direction:column;align-items:flex-start;padding:16px;background:#f3f0ec;border-radius:var(--r);font:700 16px/1.25 var(--f-txt);gap:0}
+.bk{--c:#2b2326;position:relative;background:var(--c);color:#fff;padding:9px 14px;border-radius:5px;margin-bottom:3px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bk::after{content:"";position:absolute;left:16px;bottom:-6px;width:20px;height:6px;background:var(--c);border-radius:0 0 4px 4px;z-index:1}
+.bk.ev{--c:#c8102e;border-radius:20px 20px 5px 5px;padding-top:14px}
+.bk.var{--c:#6b4f3a}
+.bk.ctl{--c:#ffd100;color:#16110f}
+.bk.c{padding:0;background:transparent;display:block}
+.bk.c::after{display:none}
+.bk.c>.bk-cab,.bk.c>.bk-medio{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--c);padding:9px 14px;border-radius:5px 5px 0 0}
+.bk.c>.bk-medio{border-radius:0}
+.bk-boca{border-left:16px solid var(--c);padding:3px 0 3px 0;display:flex;flex-direction:column;align-items:flex-start}
+.bk-pie{display:block;height:14px;width:90px;background:var(--c);border-radius:0 0 5px 5px}
+.slot{font-style:normal;background:#fff;color:#16110f;border-radius:12px;padding:1px 9px;font-weight:700}
+.bk.ctl .slot{background:#fff}
+
+/* Pasos numerados */
+.pasos{list-style:none;padding:0;counter-reset:p;display:grid;gap:12px}
+.pasos>li{counter-increment:p;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;margin:0;align-items:start}
+.pasos>li::before{content:counter(p);display:grid;place-items:center;height:44px;background:var(--ink);color:var(--bg);font:800 26px/1 var(--f-disp);border-radius:4px}
+
+/* Pie de página */
+.pie{padding:28px max(5vw,16px) 40px;border-top:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.pie-in{max-width:1160px;margin:0 auto;display:grid;gap:6px}
+
+/* Prompt de IA por ejercicio */
+.prompt-ej{border-top:1px solid var(--line);padding-top:4px}
+.prompt-ej>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--rojo-t)}
+.prompt-ej>summary::before{content:"+";font:800 22px/1 var(--f-disp)}
+.prompt-ej[open]>summary::before{content:"-"}
+.prompt-ej>summary::-webkit-details-marker{display:none}
+.prompt-ej>*+*{margin-top:10px}
+.prompt-ej>p{font-size:15px}
+.prompt-ej .prompt pre{max-height:340px;overflow:auto}
+
+</style>
+<style>
+.lucha{background:var(--amarilla-f);border-left:8px solid var(--amarilla);border-radius:var(--r);padding:18px}
+.lucha>*+*{margin-top:14px}
+.lucha-t{font:800 15px/1.2 var(--f-txt);text-transform:uppercase;letter-spacing:.04em}
+.partiditos{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px}
+.partiditos li{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:8px 12px;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font:800 18px/1.1 var(--f-disp)}
+.partiditos li span:last-child{text-align:right}
+.partiditos b{font:900 26px/1 var(--f-disp);color:#ffd84a;white-space:nowrap}
+
+.armar{border:3px solid var(--ink);border-radius:var(--r);padding:16px;display:grid;gap:16px}
+.ar-cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.ar-cont{font:800 24px/1.1 var(--f-disp)}
+.ar-grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:880px){.ar-grid{grid-template-columns:1.15fr .85fr}}
+@media (max-width:879px){.ar-der{order:-1}}
+.ar-vars:empty{display:none}
+.ar-izq,.ar-der{display:grid;gap:12px;align-content:start}
+.ar-score{background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:10px 14px;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font:800 20px/1.1 var(--f-disp)}
+.ar-score span:last-child{text-align:right}
+.ar-score b{font:900 34px/1 var(--f-disp);color:#ffd84a;white-space:nowrap}
+.ar-vars{display:flex;flex-wrap:wrap;gap:6px;font:14px/1.4 var(--f-mono)}
+.ar-vars span{background:var(--panel-2);border-radius:4px;padding:3px 8px}
+.ar-cod{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);padding:8px 0 10px;font:14px/1.55 var(--f-mono);overflow-x:auto}
+.ar-cod-t{display:block;padding:0 12px 6px;color:var(--code-2);font:700 13px/1.3 var(--f-txt)}
+.ar-ln{display:block;white-space:pre;padding:1px 12px 1px 8px;border-left:4px solid transparent}
+.ar-ln.si{background:rgba(255,216,74,.2);border-left-color:#ffd84a}
+.ar-ln.no{color:#a99b94}
+.ar-v{font:700 12px/1 var(--f-txt);margin-left:10px;padding:2px 6px;border-radius:3px;vertical-align:1px}
+.ar-v:empty{display:none}
+.ar-ln.si .ar-v{background:#ffd84a;color:#16110f}
+.ar-ln.no .ar-v{background:#5b524c;color:#f4eee8}
+.ar-paso{font-weight:700;min-height:2.6em}
+.ar-tabla td,.ar-tabla th{padding:6px 10px}
+.ar-tabla tr.suma td{background:var(--amarilla-f)}
+.ar-tabla tr.suma td:first-child{box-shadow:inset 5px 0 var(--amarilla)}
+@keyframes ar-luz{0%{transform:scale(1.8)}100%{transform:scale(1)}}
+.ar-mas{display:inline-block;animation:ar-luz .6s ease-out;margin-left:8px;font:800 14px/1 var(--f-txt);color:var(--ok)}
+.ar-dic-t{font:700 14px/1.3 var(--f-txt);color:var(--ink-2)}
+.ar-dic{background:var(--panel);border-radius:var(--r);padding:10px 12px;font:14px/1.6 var(--f-mono);overflow-wrap:anywhere}
+.ar-dic b{background:var(--amarilla);color:var(--sobre-amarilla);border-radius:3px;padding:0 3px;font-weight:700}
+.prompt .texto{background:transparent;color:inherit;border-radius:0}
+.ar-final{border-top:3px solid var(--ink);padding-top:12px;font-weight:700}
+@media (max-width:600px){
+  .armar{padding:10px}
+  .ar-cod{font-size:11px}
+  .ar-ln{padding:1px 6px 1px 5px}
+  .ar-cod-t{padding:0 8px 6px}
+  .ar-v{margin-left:6px;font-size:11px}
+  .ar-score{font-size:17px;padding:8px 10px}
+  .ar-score b{font-size:28px}
+  .partiditos li{font-size:16px}
+}
+</style>
+
+</head>
+<body data-sesion="02">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="cab-top"><span>Taller de fútbol y datos</span><span>Fase 1. Python con datos de fútbol</span></div><header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 2</span><span>sábado 16 de enero de 2027</span></p><h1>¿Quién sale campeón?</h1><p class="cab-fin"><b>Al final tendrás</b>la tabla del Apertura 2026 calculada por tu propio código y comparada con una tabla publicada.</p><p class="cab-num" aria-hidden="true">2</p></div></header><div class="franja"><div class="franja-in"><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hoy" aria-current="step">2</li><li class="">3</li><li class="">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="">5</li><li class="">6</li><li class="">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 2 de 12. Fase 1. Python con datos de fútbol.</p></nav><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-02.ipynb">Abrir el cuaderno en Colab</a></div></div></div>
+<nav class="indice" aria-label="En esta página"><ol><li><a href="#repaso">Repaso</a></li><li><a href="#datos">Cuaderno</a></li><li><a href="#decidir">Decidir</a></li><li><a href="#repetir">Repetir</a></li><li><a href="#tabla">La tabla</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#ordena">Ordena</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
+<main id="contenido">
+<section class="parte" id="repaso" data-toc="Repaso">
+  <h2>Repaso sin mirar</h2>
+  <p>No cuenta para nada. Responde sin mirar tus apuntes. Si fallas, lee el porqué.</p>
+  <div class="repaso-lista">
+    <div class="pregunta" id="rq-puntos">
+      <p class="de">De la sesión 1</p>
+      <p class="enunciado">Alianza Lima ganó 12, empató 4 y perdió 1 en el Apertura 2026. ¿Qué línea calcula sus puntos?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false"><code>puntos = 3 * ganados + empatados</code></button><span class="porque" hidden>Cada victoria vale 3 y cada empate 1. Da 36 más 4, o sea 40.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false"><code>puntos = ganados + empatados</code></button><span class="porque" hidden>Así cada victoria valdría 1 punto y no 3. Daría 16.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false"><code>puntos = 3 * (ganados + empatados)</code></button><span class="porque" hidden>El paréntesis suma primero. Así cada empate valdría 3 puntos y daría 48.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="respuesta" id="rq-posicion" data-acepta="0" data-tipo="numero" data-pista="Las posiciones empiezan en 0. goles[0] es el primer número.">
+      <p class="de">De la sesión 1</p>
+      <label class="enunciado" for="rq-posicion-in">Con <code>goles = [1, 0, 8]</code>, ¿qué imprime <code>print(goles[1])</code>?</label><div class="resp-fila"><input type="text" id="rq-posicion-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>goles[0] es 1 y goles[1] es 0. Python cuenta las posiciones desde 0.</p>
+    </div>
+    <div class="pregunta" id="rq-fstring">
+      <p class="de">De la sesión 1</p>
+      <p class="enunciado">Con <code>equipo = "Alianza Lima"</code>, ¿qué imprime <code>print("{equipo} campeón")</code>, sin la f antes de las comillas?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false"><code>{equipo} campeón</code></button><span class="porque" hidden>Sin la f, las llaves son texto normal. Python no las llena.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false"><code>Alianza Lima campeón</code></button><span class="porque" hidden>Eso sale con f"{equipo} campeón". La f es la que hace que Python llene las llaves.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Un error</button><span class="porque" hidden>No hay error. Es un texto válido que lleva llaves adentro.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="pregunta" id="rq-promedio">
+      <p class="de">De la sesión 1</p>
+      <p class="enunciado">El promedio de goles de Alianza baja de 1.76 a 1.38 si quitas un solo partido. ¿Por qué?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Ese partido fue el 8-0 contra Cusco. Un valor muy grande sube el promedio de todos.</button><span class="porque" hidden>Sin esos 8 goles quedan 22 en 16 partidos, que da 1.38.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque al quitar un partido el promedio siempre baja.</button><span class="porque" hidden>Depende del partido. Si quitas uno con 1 gol, quedan 29 en 16 y el promedio sube a 1.81.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque round redondea hacia abajo.</button><span class="porque" hidden>round solo redondea el resultado. 1.76 y 1.38 salen de dos cuentas distintas.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="pregunta" id="rq-if">
+      <p class="de">De la sesión 0</p>
+      <p class="enunciado">Con <code>goles_local = 2</code> y <code>goles_visita = 3</code>, ¿qué hace <code>if goles_local &gt; goles_visita:</code> seguido de <code>print("Gana el local")</code> y un <code>else</code> con <code>print("No gana el local")</code>?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Imprime No gana el local.</button><span class="porque" hidden>2 &gt; 3 es falso, así que Python salta al else.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Imprime Gana el local.</button><span class="porque" hidden>Eso pasaría si el local tuviera más goles. Aquí tiene 2 contra 3.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Imprime las dos frases.</button><span class="porque" hidden>if y else nunca corren juntos. Python elige uno de los dos caminos.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+  </div>
+</section>
+
+<section class="parte" id="datos" data-toc="Cuaderno">
+  <h2>Hoy: 153 partidos</h2>
+  <p class="entrada">Hoy tu código va a calcular la tabla completa del Apertura 2026. Son 153 partidos. A mano te tomaría una tarde. Con dos ideas nuevas, decidir y repetir, Python lo hace en menos de un segundo.</p>
+  <div class="colab"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-02.ipynb">Abrir el cuaderno en Colab</a><p class="colab-nota">Se abre con tu cuenta de Google. Antes de escribir, guarda una copia: Archivo, luego Guardar una copia en Drive.</p></div>
+  <p>Abre el cuaderno y ejecuta las tres celdas de preparación. La última arma tres listas para ti:</p>
+  <ul>
+    <li><code>apertura</code>: los 153 partidos del Apertura.</li>
+    <li><code>clausura</code>: los 153 partidos del Clausura.</li>
+    <li><code>equipos</code>: los 18 equipos en orden alfabético.</li>
+  </ul>
+  <p>Cada partido es una lista de cuatro cosas: local, visita, goles del local y goles de la visita.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Mira los datos</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Mira los datos"><code><span class="ln"><span class="t-b">print</span>(<span class="t-b">len</span>(apertura), <span class="t-b">len</span>(clausura), <span class="t-b">len</span>(equipos))</span><span class="ln tn"><span class="t-b">print</span>(apertura[<span class="t-n">0</span>])</span><span class="ln"><span class="t-b">print</span>(apertura[<span class="t-n">18</span>])</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>El partido en la posición 0.</span></li></ol></div></figure>
+<pre class="salida">153 153 18
+[&#x27;ADT&#x27;, &#x27;Alianza Lima&#x27;, 0, 1]
+[&#x27;Alianza Lima&#x27;, &#x27;Cusco&#x27;, 8, 0]</pre>
+  <p class="fuente">Fuente: datos/liga1_2026.csv, 306 partidos de la Liga 1 2026, armado desde Wikipedia, licencia CC BY-SA.</p>
+  <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>El archivo está ordenado por equipo local, no por fecha. apertura[0] no es el primer partido del torneo. Es el primero de ADT, que va primero en orden alfabético.</p></aside>
+</section>
+
+<section class="parte" id="decidir" data-toc="Decidir">
+  <h2>Python decide un partido</h2>
+
+  <article class="bloque" id="bloque-1"><p class="bloque-n"><span>Bloque 1 de 6</span><span class="bloque-barra" style="--p:16.7%" aria-hidden="true"></span></p>
+    <h3>Comparar da verdadero o falso</h3>
+    <p>Una comparación es una pregunta de sí o no. Python responde <code>True</code>, verdadero, o <code>False</code>, falso.</p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Escribes</th><th>Pregunta</th></tr></thead>
+        <tbody>
+          <tr><td><code>a &gt; b</code></td><td>¿a es mayor que b?</td></tr>
+          <tr><td><code>a &lt; b</code></td><td>¿a es menor que b?</td></tr>
+          <tr><td><code>a == b</code></td><td>¿a es igual a b?</td></tr>
+          <tr><td><code>a != b</code></td><td>¿a es distinto de b?</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Un partido real del Apertura: Alianza Lima 8, Cusco 0.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Comparar goles</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Comparar goles"><code><span class="ln tn">goles_local = <span class="t-n">8</span></span><span class="ln tn">goles_visita = <span class="t-n">0</span></span><span class="ln"><span class="t-b">print</span>(goles_local &gt; goles_visita)</span><span class="ln m tn"><span class="t-b">print</span>(goles_local == goles_visita)</span><span class="ln"><span class="t-b">print</span>(goles_local &lt; goles_visita)</span><span class="ln"><span class="t-b">print</span>(goles_local != goles_visita)</span></code></pre><ol class="codigo-notas"><li style="--l:1"><span class="nl">Línea 1</span><span>Alianza Lima, de local.</span></li><li style="--l:2"><span class="nl">Línea 2</span><span>Cusco.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>Dos = preguntan si son iguales.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-comparar"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-comparar-tu">¿Qué imprimen las cuatro líneas? Escribe True o False para cada una.</label><textarea id="p-comparar-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">True
+False
+False
+True</pre><p class="porque">8 es mayor que 0, no es igual, no es menor y sí es distinto.</p></div></div>
+    <p class="fuente">Fuente: datos/liga1_2026.csv, Apertura 2026.</p>
+    <div class="pregunta" id="q-igual">
+      <p class="enunciado">¿Qué diferencia hay entre <code>goles = 8</code> y <code>goles == 8</code>?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">El primero guarda 8 en la caja goles. El segundo pregunta si goles vale 8.</button><span class="porque" hidden>Un = guarda, como en la sesión 1. Dos == preguntan y la respuesta es True o False.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Son lo mismo, el segundo es más formal.</button><span class="porque" hidden>goles = 8 cambia el valor de goles. goles == 8 no cambia nada, solo pregunta.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">El segundo da error.</button><span class="porque" hidden>goles == 8 es válido si goles ya existe. Responde True o False.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Si escribes <code>if goles = 8:</code> con un solo igual, Python te avisa con un SyntaxError que dice Maybe you meant '=='.</p></aside>
+  <p><a class="bloque-sig" href="#bloque-2">Siguiente: bloque 2 de 6</a></p></article>
+
+  <article class="bloque" id="bloque-2"><p class="bloque-n"><span>Bloque 2 de 6</span><span class="bloque-barra" style="--p:33.3%" aria-hidden="true"></span></p>
+    <h3>if, elif y else: decidir un partido</h3>
+    <p><code>if</code> hace algo solo si la comparación da True. <code>elif</code> prueba otra condición si la primera falló. <code>else</code> cubre todo lo que queda.</p>
+    <p>Es el bloque "si, si no" de Scratch. En Scratch el bloque abraza a los de adentro. En Python lo hacen los cuatro espacios al inicio de la línea.</p>
+    <div class="lado">
+      <div class="bloques" role="img" aria-label="Bloques: si goles local mayor que goles visita entonces decir Gana el local. Si no, si goles local igual a goles visita entonces decir Empate, si no decir Gana la visita.">
+        <div class="bk c ctl"><span class="bk-cab">si <i class="slot">goles_local &gt; goles_visita</i> entonces</span><div class="bk-boca"><div class="bk">decir <i class="slot">Gana el local</i></div></div><span class="bk-medio">si no</span><div class="bk-boca"><div class="bk c ctl"><span class="bk-cab">si <i class="slot">goles_local = goles_visita</i> entonces</span><div class="bk-boca"><div class="bk">decir <i class="slot">Empate</i></div></div><span class="bk-medio">si no</span><div class="bk-boca"><div class="bk">decir <i class="slot">Gana la visita</i></div></div><span class="bk-pie"></span></div></div><span class="bk-pie"></span></div>
+      </div>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Decidir un partido</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Decidir un partido"><code><span class="ln"><span class="t-c"># Alianza Lima 8, Cusco 0</span></span><span class="ln">goles_local = <span class="t-n">8</span></span><span class="ln">goles_visita = <span class="t-n">0</span></span><span class="ln"><span class="t-k">if</span> goles_local &gt; goles_visita:</span><span class="ln tn">    <span class="t-b">print</span>(<span class="t-s">&quot;Gana el local&quot;</span>)</span><span class="ln m tn"><span class="t-k">elif</span> goles_local == goles_visita:</span><span class="ln">    <span class="t-b">print</span>(<span class="t-s">&quot;Empate&quot;</span>)</span><span class="ln"><span class="t-k">else</span>:</span><span class="ln">    <span class="t-b">print</span>(<span class="t-s">&quot;Gana la visita&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:5"><span class="nl">Línea 5</span><span>Cuatro espacios: va dentro del if.</span></li><li style="--l:6"><span class="nl">Línea 6</span><span>Solo se revisa si el if dio False.</span></li></ol></div></figure>
+    </div>
+<pre class="salida">Gana el local</pre>
+    <p>Universitario 1, Alianza Lima 0 también imprime <code>Gana el local</code>, porque Universitario jugó en casa. El código no sabe quién es Alianza. Solo mira los números.</p>
+    <p class="fuente">Fuente: datos/liga1_2026.csv, Apertura 2026.</p>
+    <div class="prediccion" id="p-empate" data-opciones="Gana el local|*Empate|Gana la visita"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">Cambia las dos primeras líneas por <code>goles_local = 1</code> y <code>goles_visita = 1</code>. ¿Qué imprime?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-empate-op" id="p-empate-op1" value="Gana el local"><label for="p-empate-op1">Gana el local</label><input type="radio" name="p-empate-op" id="p-empate-op2" value="Empate" data-ok="1"><label for="p-empate-op2">Empate</label><input type="radio" name="p-empate-op" id="p-empate-op3" value="Gana la visita"><label for="p-empate-op3">Gana la visita</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Empate</pre><p class="porque">1 &gt; 1 da False, así que Python pasa al elif. 1 == 1 da True y entra ahí.</p></div></div>
+    <div class="respuesta" id="r-revisa" data-acepta="2" data-tipo="numero" data-pista="Cuenta las líneas con una condición que Python tiene que mirar. else no tiene condición.">
+      <label class="enunciado" for="r-revisa-in">Un partido termina 0 a 2. ¿Cuántas condiciones revisa Python antes de imprimir?</label><div class="resp-fila"><input type="text" id="r-revisa-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>Dos. Revisa el if, que da False, y el elif, que también da False. Entonces entra al else sin preguntar nada más.</p>
+    </div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Sin la sangría debajo del if, Python responde IndentationError: expected an indented block. En Colab, la tecla Tab pone la sangría. Todas las líneas de un mismo bloque deben tener la misma.</p></aside>
+  <p><a class="bloque-sig" href="#bloque-3">Siguiente: bloque 3 de 6</a></p></article>
+
+  <article class="bloque" id="bloque-3"><p class="bloque-n"><span>Bloque 3 de 6</span><span class="bloque-barra" style="--p:50.0%" aria-hidden="true"></span></p>
+    <h3>Una función: la máquina de resultados</h3>
+    <p>Una función es una máquina con nombre. Le das dos números y te devuelve una respuesta con <code>return</code>. La escribes una vez y la usas cientos de veces.</p>
+    <p>Esta máquina recibe los goles y devuelve una letra: "L" si gana el local, "E" si empatan y "V" si gana la visita.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>La función resultado</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: La función resultado"><code><span class="ln tn"><span class="t-k">def</span> <span class="t-f">resultado</span>(goles_local, goles_visita):</span><span class="ln">    <span class="t-k">if</span> goles_local &gt; goles_visita:</span><span class="ln m tn">        <span class="t-k">return</span> <span class="t-s">&quot;L&quot;</span></span><span class="ln">    <span class="t-k">elif</span> goles_local == goles_visita:</span><span class="ln">        <span class="t-k">return</span> <span class="t-s">&quot;E&quot;</span></span><span class="ln">    <span class="t-k">else</span>:</span><span class="ln">        <span class="t-k">return</span> <span class="t-s">&quot;V&quot;</span></span><span class="ln"></span><span class="ln"></span><span class="ln tn"><span class="t-b">print</span>(resultado(<span class="t-n">8</span>, <span class="t-n">0</span>))</span><span class="ln"><span class="t-b">print</span>(resultado(<span class="t-n">1</span>, <span class="t-n">1</span>))</span><span class="ln"><span class="t-b">print</span>(resultado(<span class="t-n">0</span>, <span class="t-n">1</span>))</span></code></pre><ol class="codigo-notas"><li style="--l:1"><span class="nl">Línea 1</span><span>def crea la máquina. Entran dos números.</span></li><li style="--l:3"><span class="nl">Línea 3</span><span>return entrega la letra y la función termina.</span></li><li style="--l:10"><span class="nl">Línea 10</span><span>Alianza Lima 8, Cusco 0.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-funcion"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-funcion-tu">¿Qué imprimen las tres últimas líneas?</label><textarea id="p-funcion-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">L
+E
+V</pre><p class="porque">8 contra 0 gana el local. 1 contra 1 es empate. 0 contra 1 gana la visita.</p></div></div>
+    <p>Ahora la misma máquina, pero con <code>print</code> en lugar de <code>return</code>.</p>
+<figure class="codigo"><figcaption class="codigo-bar"><span>Con print en vez de return</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Con print en vez de return"><code><span class="ln"><span class="t-k">def</span> <span class="t-f">resultado_con_print</span>(goles_local, goles_visita):</span><span class="ln">    <span class="t-k">if</span> goles_local &gt; goles_visita:</span><span class="ln">        <span class="t-b">print</span>(<span class="t-s">&quot;L&quot;</span>)</span><span class="ln">    <span class="t-k">elif</span> goles_local == goles_visita:</span><span class="ln">        <span class="t-b">print</span>(<span class="t-s">&quot;E&quot;</span>)</span><span class="ln">    <span class="t-k">else</span>:</span><span class="ln">        <span class="t-b">print</span>(<span class="t-s">&quot;V&quot;</span>)</span><span class="ln"></span><span class="ln"></span><span class="ln">r = resultado_con_print(<span class="t-n">2</span>, <span class="t-n">0</span>)</span><span class="ln"><span class="t-b">print</span>(r)</span></code></pre></div></figure>
+    <div class="pregunta" id="q-return">
+      <p class="enunciado">¿Qué sale debajo de la celda?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false"><code>L</code> y después <code>None</code></button><span class="porque" hidden>print muestra la L en pantalla, pero la función no devuelve nada. r guarda None, que en Python significa ningún valor.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false"><code>L</code> y después <code>L</code></button><span class="porque" hidden>Para que r guarde la L, la función tendría que usar return. print solo muestra.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Solo <code>L</code></button><span class="porque" hidden>print(r) siempre imprime algo. Aquí imprime None, porque r no recibió ninguna letra.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota idea"><p class="nota-t">Idea clave</p><p>print es para que tú lo veas. return es para que el resto del programa lo use. Desde hoy, todas las sesiones usan esta función con el nombre exacto resultado(goles_local, goles_visita).</p></aside>
+  <p><a class="bloque-sig" href="#bloque-4">Siguiente: bloque 4 de 6</a></p></article>
+</section>
+
+<section class="parte" id="repetir" data-toc="Repetir">
+  <h2>Python repite 153 veces</h2>
+
+  <article class="bloque" id="bloque-4"><p class="bloque-n"><span>Bloque 4 de 6</span><span class="bloque-barra" style="--p:66.7%" aria-hidden="true"></span></p>
+    <h3>for: repetir para cada partido</h3>
+    <p><code>for goles in goles_favor:</code> repite las líneas de adentro una vez por cada número de la lista. En cada vuelta, <code>goles</code> es el siguiente número.</p>
+    <p>Primero rehacemos <code>sum</code> a mano con los goles de Alianza en el Apertura, los mismos de la sesión 1.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Sumar a mano</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Sumar a mano"><code><span class="ln">goles_favor = [<span class="t-n">1</span>, <span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">8</span>, <span class="t-n">1</span>, <span class="t-n">2</span>,</span><span class="ln">               <span class="t-n">2</span>, <span class="t-n">3</span>, <span class="t-n">3</span>, <span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">0</span>]</span><span class="ln tn">total = <span class="t-n">0</span></span><span class="ln"><span class="t-k">for</span> goles <span class="t-k">in</span> goles_favor:</span><span class="ln m tn">    total = total + goles</span><span class="ln tn"><span class="t-b">print</span>(total)</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>El contador empieza en 0, antes del for.</span></li><li style="--l:5"><span class="nl">Línea 5</span><span>Cada vuelta suma el partido de turno.</span></li><li style="--l:6"><span class="nl">Línea 6</span><span>Sin sangría: corre una vez, al final.</span></li></ol></div></figure>
+<pre class="salida">30</pre>
+    <p>Así cambia <code>total</code> en algunas de las 17 vueltas:</p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th class="n">Vuelta</th><th class="n">goles</th><th class="n">total</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td class="n">1</td><td class="n">1</td></tr>
+          <tr><td class="n">2</td><td class="n">0</td><td class="n">1</td></tr>
+          <tr><td class="n">3</td><td class="n">1</td><td class="n">2</td></tr>
+          <tr><td class="n">6</td><td class="n">2</td><td class="n">6</td></tr>
+          <tr class="marca"><td class="n">7</td><td class="n">8</td><td class="n">14</td></tr>
+          <tr><td class="n">17</td><td class="n">0</td><td class="n">30</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fuente">Fuente: datos/liga1_2026.csv, partidos de Alianza Lima en el Apertura 2026, rivales en orden alfabético. La vuelta 7 es el 8-0 contra Cusco.</p>
+    <p>Ahora con los partidos. En cada vuelta, <code>p</code> es un partido: <code>p[2]</code> son los goles del local y <code>p[3]</code> los de la visita. El contador sube solo cuando gana el local.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Contar victorias del local</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Contar victorias del local"><code><span class="ln">victorias_local = <span class="t-n">0</span></span><span class="ln"><span class="t-k">for</span> p <span class="t-k">in</span> apertura:</span><span class="ln tn">    <span class="t-k">if</span> resultado(p[<span class="t-n">2</span>], p[<span class="t-n">3</span>]) == <span class="t-s">&quot;L&quot;</span>:</span><span class="ln m tn">        victorias_local += <span class="t-n">1</span></span><span class="ln"><span class="t-b">print</span>(victorias_local)</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>La máquina decide cada partido.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>+= 1 suma uno a lo que ya había.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-locales"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-locales-tu">¿Cuántos de los 153 partidos crees que ganó el local? Escribe un número.</label><textarea id="p-locales-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">82</pre><p class="porque">82 de 153 es un poco más de la mitad. En la sesión 4 vas a medir cuánto pesa jugar de local.</p></div></div>
+    <p class="fuente">Fuente: datos/liga1_2026.csv, Apertura 2026.</p>
+    <div class="pregunta" id="q-p2">
+      <p class="enunciado">Dentro del for, ¿qué es <code>p[2]</code>?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Los goles del local en ese partido.</button><span class="porque" hidden>Cada partido es [local, visita, goles_local, goles_visita]. Contando desde 0, la posición 2 es goles_local.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Los goles de la visita.</button><span class="porque" hidden>Esos están en p[3], la cuarta cosa de la lista.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">El nombre de la visita.</button><span class="porque" hidden>El nombre de la visita está en p[1]. Las posiciones empiezan en 0.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Si pones victorias_local = 0 dentro del for, el contador vuelve a 0 en cada vuelta. Al final vale 0 o 1. El contador se prepara una sola vez, antes del for.</p></aside>
+  <p><a class="bloque-sig" href="#bloque-5">Siguiente: bloque 5 de 6</a></p></article>
+
+  <article class="bloque" id="bloque-5"><p class="bloque-n"><span>Bloque 5 de 6</span><span class="bloque-barra" style="--p:83.3%" aria-hidden="true"></span></p>
+    <h3>Diccionarios: una etiqueta para cada número</h3>
+    <p>Un diccionario guarda pares de etiqueta y valor, entre llaves. La etiqueta es el nombre del equipo. El valor son sus puntos. Es una tabla de posiciones con una fila por equipo.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Un diccionario de puntos</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Un diccionario de puntos"><code><span class="ln">puntos = {<span class="t-s">&quot;Alianza Lima&quot;</span>: <span class="t-n">0</span>, <span class="t-s">&quot;Universitario&quot;</span>: <span class="t-n">0</span>}</span><span class="ln tn"><span class="t-b">print</span>(puntos[<span class="t-s">&quot;Alianza Lima&quot;</span>])</span><span class="ln m tn">puntos[<span class="t-s">&quot;Alianza Lima&quot;</span>] += <span class="t-n">3</span></span><span class="ln">puntos[<span class="t-s">&quot;Universitario&quot;</span>] += <span class="t-n">1</span></span><span class="ln"><span class="t-b">print</span>(puntos)</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>Para leer, el nombre va entre corchetes.</span></li><li style="--l:3"><span class="nl">Línea 3</span><span>Alianza gana y suma 3 a lo que tenía.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-dic"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-dic-tu">¿Qué imprime el programa? Fíjate en las dos líneas con print.</label><textarea id="p-dic-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">0
+{&#x27;Alianza Lima&#x27;: 3, &#x27;Universitario&#x27;: 1}</pre><p class="porque">Primero lee el 0 de Alianza. Después Alianza suma 3 y Universitario 1, y print muestra el diccionario entero.</p></div></div>
+    <p><code>puntos["Alianza Lima"] += 3</code> es una forma corta de escribir <code>puntos["Alianza Lima"] = puntos["Alianza Lima"] + 3</code>.</p>
+    <p>Para los 18 equipos no escribes 18 nombres. Un for los pone en cero:</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>18 equipos en cero</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: 18 equipos en cero"><code><span class="ln tn">puntos = {}</span><span class="ln"><span class="t-k">for</span> equipo <span class="t-k">in</span> equipos:</span><span class="ln m tn">    puntos[equipo] = <span class="t-n">0</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-b">len</span>(puntos))</span><span class="ln"><span class="t-b">print</span>(puntos[<span class="t-s">&quot;Cienciano&quot;</span>])</span></code></pre><ol class="codigo-notas"><li style="--l:1"><span class="nl">Línea 1</span><span>Un diccionario vacío.</span></li><li style="--l:3"><span class="nl">Línea 3</span><span>Crea la etiqueta del equipo con valor 0.</span></li></ol></div></figure>
+<pre class="salida">18
+0</pre>
+    <div class="pregunta" id="q-keyerror">
+      <p class="enunciado">¿Qué pasa con <code>puntos["Alianza lima"]</code>, con l minúscula?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Sale KeyError: 'Alianza lima'.</button><span class="porque" hidden>Para Python es otra etiqueta, y esa no existe en el diccionario. Copia el nombre exacto de la lista equipos.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Da 0, porque es el mismo equipo.</button><span class="porque" hidden>Python no sabe de fútbol. Compara letra por letra, y L no es l.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Crea un equipo nuevo con 0.</button><span class="porque" hidden>Leer una etiqueta que no existe da error. Solo puntos["Alianza lima"] = 0, con un =, crearía una etiqueta nueva.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota idea"><p class="nota-t">Idea clave</p><p>El diccionario no se ordena solo. Guarda los equipos en el orden en que los agregaste. Para ver la tabla de mayor a menor, el cuaderno trae el ayudante mostrar_tabla.</p></aside>
+  <p><a class="bloque-sig" href="#bloque-6">Siguiente: bloque 6 de 6</a></p></article>
+</section>
+
+<section class="parte" id="tabla" data-toc="La tabla">
+  <h2>La tabla del Apertura</h2>
+  <div class="lucha" id="lucha">
+    <p class="lucha-t">Para pensar en papel, 10 minutos, sin código</p>
+    <p>Estos son los seis partidos del Apertura 2026 entre Alianza Lima, Universitario, Sporting Cristal y Cienciano.</p>
+    <ul class="partiditos">
+      <li><span>Alianza Lima</span><b>1 - 1</b><span>Sporting Cristal</span></li>
+      <li><span>Cienciano</span><b>0 - 1</b><span>Alianza Lima</span></li>
+      <li><span>Cienciano</span><b>3 - 2</b><span>Sporting Cristal</span></li>
+      <li><span>Sporting Cristal</span><b>2 - 2</b><span>Universitario</span></li>
+      <li><span>Universitario</span><b>1 - 0</b><span>Alianza Lima</span></li>
+      <li><span>Universitario</span><b>2 - 1</b><span>Cienciano</span></li>
+    </ul>
+    <p class="fuente">Fuente: datos/liga1_2026.csv, Apertura 2026. El primer nombre es el local.</p>
+    <p>Arma la tabla de estos cuatro equipos. Después escribe en pasos lo que hiciste con cada partido. Imagina que se lo explicas a alguien que tiene que hacerlo con 153 partidos.</p>
+    <label for="lucha-pasos"><b>Mis pasos</b></label>
+    <textarea id="lucha-pasos" rows="4" placeholder="1. Empiezo..."></textarea>
+    <div class="respuesta" id="r-lucha" data-acepta="7" data-tipo="numero" data-pista="Universitario jugó tres partidos: empató uno y ganó dos.">
+      <label class="enunciado" for="r-lucha-in">¿Cuántos puntos tiene Universitario en tu mini tabla?</label><div class="resp-fila"><input type="text" id="r-lucha-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>Empató 2 a 2 con Cristal y les ganó a Alianza y a Cienciano: 1 + 3 + 3 = 7. La tabla queda Universitario 7, Alianza Lima 4, Cienciano 3 y Sporting Cristal 2.</p>
+    </div>
+  </div>
+
+  <h3>La tabla que se arma sola</h3>
+  <p>Los mismos seis partidos, ahora como los ve Python. En cada paso se ilumina la rama de <code>resultado</code> que se cumple y la línea que suma los puntos. Compáralo con tus pasos.</p>
+  <div class="armar ancho" id="armar">
+    <div class="ar-cab">
+      <p class="ar-cont" id="ar-cont">Antes del primer partido</p>
+      <div class="acciones">
+        <button type="button" id="ar-sig">Siguiente partido</button>
+        <button type="button" class="sec" id="ar-ant">Anterior</button>
+        <button type="button" class="sec" id="ar-reset">Empezar de nuevo</button>
+      </div>
+    </div>
+    <p class="ar-score" id="ar-score" hidden><span id="ar-loc"></span><b id="ar-gol"></b><span id="ar-vis"></span></p>
+    <p class="ar-vars" id="ar-vars" aria-label="Variables de esta vuelta"></p>
+    <p class="ar-paso" id="ar-paso" aria-live="polite"></p>
+    <div class="ar-grid">
+      <div class="ar-izq">
+        <div class="ar-cod" role="group" aria-label="La función resultado">
+          <span class="ar-cod-t">La máquina resultado</span>
+          <span class="ar-ln" id="a1">def resultado(goles_local, goles_visita):</span>
+          <span class="ar-ln" id="a2">    if goles_local &gt; goles_visita:<span class="ar-v"></span></span>
+          <span class="ar-ln" id="a3">        return "L"</span>
+          <span class="ar-ln" id="a4">    elif goles_local == goles_visita:<span class="ar-v"></span></span>
+          <span class="ar-ln" id="a5">        return "E"</span>
+          <span class="ar-ln" id="a6">    else:</span>
+          <span class="ar-ln" id="a7">        return "V"</span>
+        </div>
+        <div class="ar-cod" role="group" aria-label="Sumar los puntos">
+          <span class="ar-cod-t">Dentro del for, sumar los puntos</span>
+          <span class="ar-ln" id="b1">r = resultado(gl, gv)</span>
+          <span class="ar-ln" id="b2">if r == "L":<span class="ar-v"></span></span>
+          <span class="ar-ln" id="b3">    puntos[local] += 3</span>
+          <span class="ar-ln" id="b4">elif r == "E":<span class="ar-v"></span></span>
+          <span class="ar-ln" id="b5">    puntos[local] += 1</span>
+          <span class="ar-ln" id="b6">    puntos[visita] += 1</span>
+          <span class="ar-ln" id="b7">else:</span>
+          <span class="ar-ln" id="b8">    puntos[visita] += 3</span>
+        </div>
+      </div>
+      <div class="ar-der">
+        <div class="tabla">
+          <table class="ar-tabla">
+            <thead><tr><th class="n">#</th><th>Equipo</th><th class="n">PJ</th><th class="n">Pts</th></tr></thead>
+            <tbody id="ar-filas"></tbody>
+          </table>
+        </div>
+        <p class="ar-dic-t">El diccionario puntos, en el orden en que se crearon las etiquetas</p>
+        <p class="ar-dic" id="ar-dic"></p>
+        <p class="ar-final" id="ar-final" hidden></p>
+      </div>
+    </div>
+  </div>
+  <p class="fuente">Fuente: datos/liga1_2026.csv, Apertura 2026.</p>
+
+  <article class="bloque" id="bloque-6"><p class="bloque-n"><span>Bloque 6 de 6</span><span class="bloque-barra" style="--p:100.0%" aria-hidden="true"></span></p>
+    <h3>La tabla del Apertura y el campeón</h3>
+    <p>Ahora juntas todo. Un for recorre los 153 partidos, <code>resultado</code> decide cada uno y el diccionario suma los puntos. Son los mismos pasos que escribiste en papel.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>La tabla del Apertura</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: La tabla del Apertura"><code><span class="ln"><span class="t-sg"># 1. Preparar el diccionario</span></span><span class="ln">puntos = {}</span><span class="ln"><span class="t-k">for</span> equipo <span class="t-k">in</span> equipos:</span><span class="ln">    puntos[equipo] = <span class="t-n">0</span></span><span class="ln"></span><span class="ln"><span class="t-sg"># 2. Recorrer los partidos</span></span><span class="ln"><span class="t-k">for</span> p <span class="t-k">in</span> apertura:</span><span class="ln">    local = p[<span class="t-n">0</span>]</span><span class="ln">    visita = p[<span class="t-n">1</span>]</span><span class="ln">    r = resultado(p[<span class="t-n">2</span>], p[<span class="t-n">3</span>])</span><span class="ln">    <span class="t-sg"># 3. Calcular los puntos</span></span><span class="ln">    <span class="t-k">if</span> r == <span class="t-s">&quot;L&quot;</span>:</span><span class="ln">        puntos[local] += <span class="t-n">3</span></span><span class="ln">    <span class="t-k">elif</span> r == <span class="t-s">&quot;E&quot;</span>:</span><span class="ln m tn">        puntos[local] += <span class="t-n">1</span></span><span class="ln">        puntos[visita] += <span class="t-n">1</span></span><span class="ln">    <span class="t-k">else</span>:</span><span class="ln">        puntos[visita] += <span class="t-n">3</span></span><span class="ln"></span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln tn">mostrar_tabla(puntos)</span></code></pre><ol class="codigo-notas"><li style="--l:15"><span class="nl">Línea 15</span><span>En un empate suman los dos.</span></li><li style="--l:21"><span class="nl">Línea 21</span><span>El ayudante ordena de mayor a menor.</span></li></ol></div></figure>
+<pre class="salida"> 1. Alianza Lima           40
+ 2. Los Chankas            34
+ 3. Cienciano              33
+ 4. Universitario          29
+ 5. Melgar                 28
+ 6. Cusco                  27
+ 7. Deportivo Garcilaso    26
+ 8. Alianza Atlético       21
+ 9. Comerciantes Unidos    21
+10. ADT                    20
+11. Sport Boys             20
+12. Sporting Cristal       19
+13. Deportivo Moquegua     18
+14. UTC                    18
+15. Cajamarca              17
+16. Atlético Grau          16
+17. Juan Pablo II College  16
+18. Sport Huancayo         16</pre>
+    <p class="fuente">Fuente: datos/liga1_2026.csv, los 153 partidos del Apertura 2026.</p>
+    <div class="pregunta" id="q-empate">
+      <p class="enunciado">En el caso del empate hay dos líneas con <code>+= 1</code>. ¿Por qué?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">En un empate los dos equipos suman un punto.</button><span class="porque" hidden>Una línea es para el local y la otra para la visita. Si faltara una, la tabla tendría menos puntos de los reales.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Para que el local sume 2.</button><span class="porque" hidden>Las dos líneas usan etiquetas distintas: local y visita. Cada equipo recibe 1.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Es un error, sobra una.</button><span class="porque" hidden>Si borras una, uno de los dos equipos pierde el punto de cada empate.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <p>Mirar la tabla no es programar. Este for encuentra al campeón solo, revisando a los 18 equipos:</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Buscar al campeón</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Buscar al campeón"><code><span class="ln">campeon = <span class="t-s">&quot;&quot;</span></span><span class="ln tn">mas_puntos = -<span class="t-n">1</span></span><span class="ln"><span class="t-k">for</span> equipo <span class="t-k">in</span> puntos:</span><span class="ln m tn">    <span class="t-k">if</span> puntos[equipo] &gt; mas_puntos:</span><span class="ln">        mas_puntos = puntos[equipo]</span><span class="ln">        campeon = equipo</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Campeón del Apertura: {campeon}, &quot;</span></span><span class="ln">      <span class="t-s">f&quot;{mas_puntos} puntos&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>Menos que cualquier equipo real.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>¿Este tiene más que el mejor hasta ahora?</span></li></ol></div></figure>
+    <div class="prediccion" id="p-campeon"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-campeon-tu">¿Quién sale campeón y con cuántos puntos?</label><textarea id="p-campeon-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Campeón del Apertura: Alianza Lima, 40 puntos</pre><p class="porque">El for guarda al primer equipo que supera la marca. Nadie supera los 40 de Alianza, así que queda Alianza.</p></div></div>
+    <p>Ahora la prueba de fuego. Pon tu tabla al lado de la tabla del Apertura que publica la Wikipedia en inglés. En el cuaderno se llama <code>oficial</code>.</p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Equipo</th><th class="n">Tu código</th><th class="n">Wikipedia en inglés</th></tr></thead>
+        <tbody>
+          <tr><td>Alianza Lima</td><td class="n">40</td><td class="n">40</td></tr>
+          <tr><td>Los Chankas</td><td class="n">34</td><td class="n">34</td></tr>
+          <tr><td>Cienciano</td><td class="n">33</td><td class="n">33</td></tr>
+          <tr><td>Universitario</td><td class="n">29</td><td class="n">29</td></tr>
+          <tr><td>Melgar</td><td class="n">28</td><td class="n">28</td></tr>
+          <tr><td>Cusco</td><td class="n">27</td><td class="n">27</td></tr>
+          <tr><td>Deportivo Garcilaso</td><td class="n">26</td><td class="n">26</td></tr>
+          <tr><td>Alianza Atlético</td><td class="n">21</td><td class="n">21</td></tr>
+          <tr><td>Comerciantes Unidos</td><td class="n">21</td><td class="n">21</td></tr>
+          <tr><td>ADT</td><td class="n">20</td><td class="n">20</td></tr>
+          <tr><td>Sport Boys</td><td class="n">20</td><td class="n">20</td></tr>
+          <tr><td>Sporting Cristal</td><td class="n">19</td><td class="n">19</td></tr>
+          <tr><td>Deportivo Moquegua</td><td class="n">18</td><td class="n">18</td></tr>
+          <tr><td>Cajamarca</td><td class="n">17</td><td class="n">17</td></tr>
+          <tr><td>Atlético Grau</td><td class="n">16</td><td class="n">16</td></tr>
+          <tr><td>Sport Huancayo</td><td class="n">16</td><td class="n">16</td></tr>
+          <tr><td>Juan Pablo II College</td><td class="n">16</td><td class="n">16</td></tr>
+          <tr class="marca"><td>UTC</td><td class="n">18</td><td class="n">13</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fuente">Tu código: datos/liga1_2026.csv. Columna de la derecha: artículo 2026 Liga 1 (Peru) de la Wikipedia en inglés, consultado en diciembre de 2026, licencia CC BY-SA.</p>
+    <div class="pregunta" id="q-utc">
+      <p class="enunciado">17 equipos coinciden. UTC tiene 18 en tu código y 13 en esa tabla. ¿Qué crees que pasó?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Esa tabla cuenta algo que no está en los partidos.</button><span class="porque" hidden>Tu código solo cuenta goles de partidos jugados. Una tabla publicada también puede restar puntos por una sanción. Mira la nota de abajo.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Mi código tiene un error.</button><span class="porque" hidden>Si la regla de puntos fallara, fallaría en muchos equipos. Los otros 17 coinciden exacto.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Falta un partido de UTC en los datos.</button><span class="porque" hidden>Si faltara un partido, tu código le daría menos puntos a UTC, no más. Le da 5 de más.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota dato"><p class="nota-t">Dato de fútbol</p>
+      <p>En la cancha, UTC hizo 18 puntos. Eso es lo que cuentan los 153 resultados.</p>
+      <p>La Wikipedia en inglés le resta 5 puntos por no pagar deudas y lo deja con 13. Depor informó que la Cámara de Resolución de Disputas de la FPF le quitó 2 puntos y después 3. Las dos sanciones fueron por deudas con exjugadores.</p>
+      <p>La Wikipedia en español muestra a UTC con 18 y sin ninguna nota. Las fuentes no coinciden. Antes de confiar en una tabla, pregúntate qué cuenta cada una.</p>
+      <p class="fuente">Fuentes: Wikipedia en inglés y en español, consultadas en diciembre de 2026. Depor, nota del 3 de junio de 2026.</p>
+    </aside>
+  </article>
+</section>
+
+<section class="parte" id="ejemplo" data-toc="Ejemplo">
+  <h2>El patrón del contador</h2>
+  <p class="entrada">Contar cosas en 153 partidos siempre tiene la misma forma. Desde hoy usas cuatro rótulos: preparar, recorrer, calcular y mostrar.</p>
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ejemplo resuelto</p>
+<figure class="codigo"><figcaption class="codigo-bar"><span>Ejemplo resuelto</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Ejemplo resuelto"><code><span class="ln"><span class="t-sg"># 1. Preparar el contador</span></span><span class="ln">victorias_local = <span class="t-n">0</span></span><span class="ln"><span class="t-sg"># 2. Recorrer los partidos</span></span><span class="ln"><span class="t-k">for</span> p <span class="t-k">in</span> apertura:</span><span class="ln">    <span class="t-sg"># 3. Calcular el resultado y contar</span></span><span class="ln">    <span class="t-k">if</span> resultado(p[<span class="t-n">2</span>], p[<span class="t-n">3</span>]) == <span class="t-s">&quot;L&quot;</span>:</span><span class="ln">        victorias_local += <span class="t-n">1</span></span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;El local ganó {victorias_local} de &quot;</span></span><span class="ln">      <span class="t-s">f&quot;{len(apertura)} partidos&quot;</span>)</span></code></pre></div></figure>
+<pre class="salida">El local ganó 82 de 153 partidos</pre>
+  </div>
+
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ahora tú: un paso en blanco</p>
+    <p>Cuenta los empates del Apertura. Escribe la condición del if.</p>
+<figure class="codigo" id="hueco-empates" data-huecos><figcaption class="codigo-bar"><span>Con un hueco</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Con un hueco"><code><span class="ln"><span class="t-sg"># 1. Preparar el contador</span></span><span class="ln">empates = <span class="t-n">0</span></span><span class="ln"><span class="t-sg"># 2. Recorrer los partidos</span></span><span class="ln"><span class="t-k">for</span> p <span class="t-k">in</span> apertura:</span><span class="ln">    <span class="t-sg"># 3. Calcular el resultado y contar</span></span><span class="ln">    <span class="t-k">if</span> <input type="text" class="hueco" id="hueco-empates-h1" aria-label="Hueco 1" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="resultado(p[2], p[3]) == &quot;E&quot;|resultado(p[2], p[3]) == &#x27;E&#x27;|p[2] == p[3]|p[3] == p[2]|&quot;E&quot; == resultado(p[2], p[3])" style="--w:28">:</span><span class="ln">        empates += <span class="t-n">1</span></span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Hubo {empates} empates&quot;</span>)</span></code></pre></div><div class="huecos-acc acciones"><button type="button" class="huecos-ok">Comprobar huecos</button></div><p class="fb huecos-fb" aria-live="polite"></p></figure>
+  </div>
+
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ahora tú: dos pasos en blanco</p>
+    <p>Cuenta las victorias de la visita. La última línea comprueba que todo suma 153.</p>
+<figure class="codigo" id="hueco-visita" data-huecos><figcaption class="codigo-bar"><span>Con dos huecos</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Con dos huecos"><code><span class="ln"><span class="t-sg"># 1. Preparar el contador</span></span><span class="ln">victorias_visita = <span class="t-n">0</span></span><span class="ln"><span class="t-sg"># 2. Recorrer los partidos</span></span><span class="ln"><span class="t-k">for</span> p <span class="t-k">in</span> apertura:</span><span class="ln">    <span class="t-sg"># 3. Calcular el resultado y contar</span></span><span class="ln">    <span class="t-k">if</span> <input type="text" class="hueco" id="hueco-visita-h1" aria-label="Hueco 1" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="p[2] &lt; p[3]|p[3] &gt; p[2]|resultado(p[2], p[3]) == &#x27;V&#x27;|resultado(p[2], p[3]) == &quot;V&quot;" style="--w:28">:</span><span class="ln">        <input type="text" class="hueco" id="hueco-visita-h2" aria-label="Hueco 2" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="victorias_visita += 1|victorias_visita = victorias_visita + 1" style="--w:39"></span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;La visita ganó {victorias_visita} partidos&quot;</span>)</span><span class="ln"><span class="t-b">print</span>(victorias_local + empates + victorias_visita)</span></code></pre></div><div class="huecos-acc acciones"><button type="button" class="huecos-ok">Comprobar huecos</button></div><p class="fb huecos-fb" aria-live="polite"></p></figure>
+    <div class="prediccion" id="p-visita"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-visita-tu">Si el local ganó 82 y hubo 40 empates, ¿qué imprimen las dos últimas líneas?</label><textarea id="p-visita-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">La visita ganó 31 partidos
+153</pre><p class="porque">82 + 40 + 31 = 153. Cada partido termina de una de las tres formas, así que los tres contadores suman todos los partidos.</p></div></div>
+    <p class="fuente">Fuente: datos/liga1_2026.csv, Apertura 2026.</p>
+  </div>
+</section>
+
+<section class="parte" id="ordena" data-toc="Ordena">
+  <h2>Ordena el código</h2>
+  <p class="entrada">Las líneas ya tienen su sangría. Tú decides el orden. En cada problema sobra una línea. Si no alcanza el tiempo en la reunión, hazlos en casa antes del Calentamiento.</p>
+
+  <div class="parsons" id="pz-resultado" data-solucion="[[&quot;def resultado(goles_local, goles_visita):&quot;], [&quot;    if goles_local &gt; goles_visita:&quot;], [&quot;        return \&quot;L\&quot;&quot;], [&quot;    elif goles_local == goles_visita:&quot;], [&quot;        return \&quot;E\&quot;&quot;], [&quot;    else:&quot;], [&quot;        return \&quot;V\&quot;&quot;]]"><p class="tarjeta">Ordena el código</p><p>Arma la función resultado. Tiene que devolver "L", "E" o "V".</p><div class="pz"><div><p class="pz-t" id="pz-resultado-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-resultado-tb"><li data-d="0"><button type="button" class="pz-l" data-t="    elif goles_local == goles_visita:">    elif goles_local == goles_visita:</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    else:">    else:</button></li><li data-d="0"><button type="button" class="pz-l" data-t="        return &quot;L&quot;">        return &quot;L&quot;</button></li><li data-d="1"><button type="button" class="pz-l" data-t="    elif goles_local = goles_visita:">    elif goles_local = goles_visita:</button></li><li data-d="0"><button type="button" class="pz-l" data-t="        return &quot;V&quot;">        return &quot;V&quot;</button></li><li data-d="0"><button type="button" class="pz-l" data-t="        return &quot;E&quot;">        return &quot;E&quot;</button></li><li data-d="0"><button type="button" class="pz-l" data-t="def resultado(goles_local, goles_visita):">def resultado(goles_local, goles_visita):</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    if goles_local &gt; goles_visita:">    if goles_local &gt; goles_visita:</button></li></ol></div><div><p class="pz-t" id="pz-resultado-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-resultado-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>Primero el if, después el elif y al final el else, que no lleva condición. La línea con un solo = sobra: para comparar se usa ==.</p></div>
+
+  <div class="parsons" id="pz-empates" data-solucion="[[&quot;empates = 0&quot;], [&quot;for p in apertura:&quot;], [&quot;    if p[2] == p[3]:&quot;], [&quot;        empates += 1&quot;], [&quot;print(empates)&quot;]]"><p class="tarjeta">Ordena el código</p><p>Cuenta los empates del Apertura. El programa debe imprimir 40.</p><div class="pz"><div><p class="pz-t" id="pz-empates-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-empates-tb"><li data-d="0"><button type="button" class="pz-l" data-t="    if p[2] == p[3]:">    if p[2] == p[3]:</button></li><li data-d="1"><button type="button" class="pz-l" data-t="        empates = empates + 3">        empates = empates + 3</button></li><li data-d="0"><button type="button" class="pz-l" data-t="        empates += 1">        empates += 1</button></li><li data-d="0"><button type="button" class="pz-l" data-t="print(empates)">print(empates)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="for p in apertura:">for p in apertura:</button></li><li data-d="0"><button type="button" class="pz-l" data-t="empates = 0">empates = 0</button></li></ol></div><div><p class="pz-t" id="pz-empates-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-empates-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>El contador va antes del for. Cada empate suma 1 y no 3, porque estás contando partidos, no puntos. El print va sin sangría para que corra una vez al final.</p></div>
+
+  <div class="parsons" id="pz-punto" data-solucion="[[&quot;local = \&quot;Alianza Lima\&quot;&quot;, &quot;visita = \&quot;Sporting Cristal\&quot;&quot;], [&quot;if resultado(1, 1) == \&quot;E\&quot;:&quot;], [&quot;    puntos_prueba[local] += 1&quot;, &quot;    puntos_prueba[visita] += 1&quot;], [&quot;print(puntos_prueba)&quot;]]"><p class="tarjeta">Ordena el código</p><p>Suma los puntos de un empate 1 a 1 entre Alianza Lima y Sporting Cristal. El diccionario puntos_prueba ya existe con los dos en 0. Las dos primeras líneas pueden ir en cualquier orden, igual que las dos que suman.</p><div class="pz"><div><p class="pz-t" id="pz-punto-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-punto-tb"><li data-d="0"><button type="button" class="pz-l" data-t="    puntos_prueba[visita] += 1">    puntos_prueba[visita] += 1</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    puntos_prueba[local] += 1">    puntos_prueba[local] += 1</button></li><li data-d="1"><button type="button" class="pz-l" data-t="    puntos_prueba[visita] += 3">    puntos_prueba[visita] += 3</button></li><li data-d="0"><button type="button" class="pz-l" data-t="print(puntos_prueba)">print(puntos_prueba)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="visita = &quot;Sporting Cristal&quot;">visita = &quot;Sporting Cristal&quot;</button></li><li data-d="0"><button type="button" class="pz-l" data-t="if resultado(1, 1) == &quot;E&quot;:">if resultado(1, 1) == &quot;E&quot;:</button></li><li data-d="0"><button type="button" class="pz-l" data-t="local = &quot;Alianza Lima&quot;">local = &quot;Alianza Lima&quot;</button></li></ol></div><div><p class="pz-t" id="pz-punto-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-punto-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>En un empate cada equipo suma 1. Imprime {'Sporting Cristal': 1, 'Alianza Lima': 1}. El += 3 es para una victoria.</p></div>
+</section>
+
+<section class="parte campo" id="mision" data-toc="Misión">
+  <h2>Misión para el sábado 23 de enero</h2>
+  <p class="entrada">Tu entregable es la tabla del Apertura calculada por tu código, con la diferencia de goles. Todo está en el cuaderno de esta semana.</p>
+  <div class="niveles">
+    <div class="nivel" data-nivel="calentamiento"><header class="nivel-cab"><h3>Calentamiento</h3><p>1 hora. Obligatorio</p></header>
+      <div class="ejercicio" data-donde="papel" data-ia="sin">
+        <h4>C1. Haz de computadora</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-sin">Sin IA</span></p>
+        <p>10 minutos. Para cada partido real del Apertura 2026, escribe qué devuelve <code>resultado(goles_local, goles_visita)</code>. Así entrenas a leer código como lo lee Python.</p>
+        <ol>
+          <li>Alianza Lima 8, Cusco 0</li>
+          <li>Universitario 1, Alianza Lima 0</li>
+          <li>Alianza Lima 1, Sporting Cristal 1</li>
+          <li>Juan Pablo II College 1, Universitario 4</li>
+          <li>Cajamarca 3, Comerciantes Unidos 4</li>
+        </ol>
+        <p class="fuente">Fuente: datos/liga1_2026.csv, Apertura 2026.</p>
+        <div class="respuesta" id="r-c1" data-acepta="LLEVV|L L E V V|L, L, E, V, V|L,L,E,V,V" data-pista="El primer nombre es siempre el local. Revisa el 4 y el 5: ¿quién metió más?">
+          <label class="enunciado" for="r-c1-in">Escribe tus cinco letras seguidas, por ejemplo LEVEL.</label><div class="resp-fila"><input type="text" id="r-c1-in" autocomplete="off" spellcheck="false"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>L, L, E, V, V. En el 2 gana Universitario, que era local. En el 4 y el 5 gana la visita.</p>
+        </div>
+      </div>
+      <div class="ejercicio" data-donde="papel" data-ia="sin">
+        <h4>C2. La mini tabla del Clausura</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-sin">Sin IA</span></p>
+        <p>15 minutos. Los mismos cuatro equipos del problema de la reunión, ahora en el Clausura 2026:</p>
+        <ul>
+          <li>Alianza Lima 1, Cienciano 0</li>
+          <li>Alianza Lima 1, Universitario 2</li>
+          <li>Cienciano 2, Universitario 0</li>
+          <li>Sporting Cristal 3, Alianza Lima 2</li>
+          <li>Sporting Cristal 4, Cienciano 1</li>
+          <li>Universitario 1, Sporting Cristal 1</li>
+        </ul>
+        <p class="fuente">Fuente: datos/liga1_2026.csv, Clausura 2026.</p>
+        <p>a) Arma la mini tabla. b) En el Apertura, Cristal quedó último de los cuatro con 2 puntos. ¿Cuántos puntos ganó del Apertura al Clausura en esta mini tabla?</p>
+        <div class="respuesta" id="r-c2" data-acepta="5" data-tipo="numero" data-pista="Primero calcula los puntos de Cristal en el Clausura. Después réstale los 2 del Apertura.">
+          <label class="enunciado" for="r-c2-in">b) ¿Cuántos puntos ganó Cristal?</label><div class="resp-fila"><input type="text" id="r-c2-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>En el Clausura Cristal hizo 7: ganó dos y empató uno. 7 menos 2 da 5. La mini tabla queda Sporting Cristal 7, Universitario 4, Alianza Lima 3 y Cienciano 3.</p>
+        </div>
+      </div>
+      <div class="ejercicio" data-donde="papel" data-ia="sin">
+        <h4>C3. ¿Le alcanzaba a la U?</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-sin">Sin IA</span></p>
+        <p>15 minutos. Universitario terminó el Apertura con 29 puntos: 8 ganados, 5 empatados y 4 perdidos. Alianza fue campeón con 40.</p>
+        <p>a) Un empate que se vuelve victoria suma 2 puntos más. Si x empates de Universitario hubieran sido victorias, ¿qué desigualdad dice que Universitario pasa a Alianza? ¿Alcanzan sus 5 empates?</p>
+        <p>b) Una derrota que se vuelve victoria suma 3 puntos. ¿Cuántas derrotas convertidas en victoria necesitaba?</p>
+        <div class="respuesta" id="r-c3" data-acepta="4" data-tipo="numero" data-pista="Resuelve 29 + 3y > 40. y tiene que ser un número entero de partidos.">
+          <label class="enunciado" for="r-c3-in">b) ¿Cuántas derrotas necesitaba convertir en victoria?</label><div class="resp-fila"><input type="text" id="r-c3-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>29 + 3y &gt; 40 da y &gt; 3.67, así que y = 4. Con 4 llega a 41. En a), 29 + 2x &gt; 40 da x &gt; 5.5. Con sus 5 empates llega a 39 y no alcanza.</p>
+        </div>
+      </div>
+      <div class="ejercicio" data-donde="codigo" data-ia="sin">
+        <h4>C4. Modifica el ejemplo</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-sin">Sin IA</span></p>
+        <p>20 minutos, en el cuaderno.</p>
+        <p>a) Prueba <code>resultado</code> con 0 a 0, 3 a 2 y 2 a 5. Antes de ejecutar, escribe en un comentario qué letra esperas en cada uno.</p>
+        <p>b) Los empates y las victorias de la visita ya los contaste en la reunión. Ahora cambia el ejemplo resuelto para contar dos cosas nuevas: los partidos en que la visita no metió gol, y los partidos con más de 3 goles en total. Antes de ejecutar, escribe cuántos crees que hay.</p>
+      </div>
+    </div>
+
+    <div class="nivel" data-nivel="partido"><header class="nivel-cab"><h3>Partido</h3><p>1.5 horas. Obligatorio</p></header>
+      <div class="ejercicio" data-donde="codigo" data-ia="pistas">
+        <h4>P1. La tabla del Apertura 2026 con tu código</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-pistas">IA para pistas</span></p>
+        <p>Este es tu entregable. El cuaderno trae los rótulos y algunos huecos. El resto lo escribes tú.</p>
+        <ol class="pasos">
+          <li><span>Crea dos diccionarios con los 18 equipos en cero: <code>puntos</code> y <code>dif</code>, la diferencia de goles.</span></li>
+          <li><span>Recorre los 153 partidos con un for. Usa <code>resultado</code> para sumar los puntos. Suma también la diferencia de goles. Al local le sumas <code>gl - gv</code> y a la visita <code>gv - gl</code>.</span></li>
+          <li><span>Muestra la tabla con <code>mostrar_tabla(puntos, dif)</code>.</span></li>
+          <li><span>Busca al campeón con un for, sin mirar la tabla.</span></li>
+          <li><span>Compara con el diccionario <code>oficial</code> del cuaderno, que copia la tabla de la Wikipedia en inglés. Escribe un for que imprima solo los equipos donde tu número y el de esa tabla no coinciden.</span></li>
+          <li><span>Busca en internet dos noticias sobre la sanción a UTC, por ejemplo con "UTC resta de puntos Apertura 2026". En un comentario anota qué dice cada una: cuántos puntos, quién los quitó y por qué. ¿Coinciden?</span></li>
+        </ol>
+        <p>Pista sobre empates de puntos. Alianza Atlético y Comerciantes Unidos tienen 21. ¿Quién va primero según la diferencia de goles? Tu tabla te lo dice.</p>
+        <p>Si te sale <code>No coincide: UTC, mío 18, oficial 13</code> y nada más, lo tienes.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Pasos 1 a 3, la tabla</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo una lista apertura con los 153 partidos del Apertura 2026 de la Liga 1. Cada partido es una lista [local, visita, goles_local, goles_visita], por ejemplo:
+[&#x27;Alianza Lima&#x27;, &#x27;Cusco&#x27;, 8, 0]
+También tengo la lista equipos con los 18 nombres y la función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;. En clase vimos un código que arma un diccionario puntos con un for y un if, elif y else. Ahora tengo que crear dos diccionarios con los 18 equipos en cero, puntos y dif, que es la diferencia de goles. Después recorro los partidos, sumo los puntos con resultado y sumo gl - gv al local y gv - gl a la visita, donde gl y gv son los goles del local y de la visita. Al final llamo a mostrar_tabla(puntos, dif), que imprime la tabla ordenada. No sé si las líneas de dif van dentro del if o fuera, y a veces me sale KeyError.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Tengo una lista apertura con los 153 partidos del Apertura 2026 de la Liga 1. Cada partido es una lista [local, visita, goles_local, goles_visita], por ejemplo:
+[&#x27;Alianza Lima&#x27;, &#x27;Cusco&#x27;, 8, 0]
+También tengo la lista equipos con los 18 nombres y la función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;. En clase vimos un código que arma un diccionario puntos con un for y un if, elif y else. Ahora tengo que crear dos diccionarios con los 18 equipos en cero, puntos y dif, que es la diferencia de goles. Después recorro los partidos, sumo los puntos con resultado y sumo gl - gv al local y gv - gl a la visita, donde gl y gv son los goles del local y de la visita. Al final llamo a mostrar_tabla(puntos, dif), que imprime la tabla ordenada. No sé si las líneas de dif van dentro del if o fuera, y a veces me sale KeyError.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 4, el campeón</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Ya tengo un diccionario puntos con los 18 equipos de la Liga 1 y los puntos de cada uno en el Apertura, por ejemplo puntos[&quot;Cusco&quot;]. Ahora tengo que encontrar al campeón con un for, sin mirar la tabla. El cuaderno ya trae dos variables antes del for:
+campeon = &quot;&quot;
+mas_puntos = -1
+Dentro del for hay un if con un hueco y dos líneas con huecos que cambian mas_puntos y campeon. Al final se imprime el nombre del campeón y sus puntos. No entiendo por qué mas_puntos empieza en -1 ni qué tengo que comparar en el if.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Ya tengo un diccionario puntos con los 18 equipos de la Liga 1 y los puntos de cada uno en el Apertura, por ejemplo puntos[&quot;Cusco&quot;]. Ahora tengo que encontrar al campeón con un for, sin mirar la tabla. El cuaderno ya trae dos variables antes del for:
+campeon = &quot;&quot;
+mas_puntos = -1
+Dentro del for hay un if con un hueco y dos líneas con huecos que cambian mas_puntos y campeon. Al final se imprime el nombre del campeón y sus puntos. No entiendo por qué mas_puntos empieza en -1 ni qué tengo que comparar en el if.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 5, comparar con la tabla publicada</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo un diccionario puntos con los puntos de los 18 equipos según mi código. También tengo un diccionario oficial con los mismos 18 nombres como claves y los puntos de la tabla de Wikipedia como valores. Quiero un for que recorra la lista equipos e imprima solo los equipos donde mi número y el de oficial no son iguales. El cuaderno ya trae el for y el print, que muestra el equipo, mi número y el oficial. Me falta la condición del if. No sé cómo se escribe &quot;distinto de&quot; en Python ni cómo leo el mismo equipo en los dos diccionarios.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Tengo un diccionario puntos con los puntos de los 18 equipos según mi código. También tengo un diccionario oficial con los mismos 18 nombres como claves y los puntos de la tabla de Wikipedia como valores. Quiero un for que recorra la lista equipos e imprima solo los equipos donde mi número y el de oficial no son iguales. El cuaderno ya trae el for y el print, que muestra el equipo, mi número y el oficial. Me falta la condición del if. No sé cómo se escribe &quot;distinto de&quot; en Python ni cómo leo el mismo equipo en los dos diccionarios.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+    </div>
+
+    <div class="nivel" data-nivel="extra"><header class="nivel-cab"><h3>Tiempo extra</h3><p>1 hora. Opcional, elige uno</p></header>
+      <p>Elige uno. Están en el cuaderno, después del Partido.</p>
+      <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción A</p>
+        <h4>El Clausura y el año completo</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
+        <p>Convierte tu código en una función <code>tabla_de(partidos)</code> que devuelva el diccionario de puntos. Úsala con <code>clausura</code> y con <code>apertura + clausura</code>. Compara con las tablas de la Wikipedia en inglés que trae el cuaderno. Encuentra cada equipo que no coincide y propón una explicación.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Ya tengo un código que calcula la tabla del Apertura con un for sobre la lista apertura y un diccionario puntos. Cada partido es una lista [local, visita, goles_local, goles_visita], y la lista equipos tiene los 18 nombres. También tengo la función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;. Quiero convertir ese código en una función tabla_de(partidos) que devuelva el diccionario de puntos, para usarla así:
+puntos_cl = tabla_de(clausura)
+puntos_total = tabla_de(apertura + clausura)
+Después comparo con los diccionarios oficial_cl y oficial_total, que copian las tablas de Wikipedia. El ayudante comparar(mio, oficial) pone las dos tablas lado a lado y marca en amarillo los equipos que no coinciden. Tengo que proponer una explicación para cada equipo que no coincide. No entiendo qué es partidos dentro de la función ni si el for debe recorrer apertura o partidos.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Ya tengo un código que calcula la tabla del Apertura con un for sobre la lista apertura y un diccionario puntos. Cada partido es una lista [local, visita, goles_local, goles_visita], y la lista equipos tiene los 18 nombres. También tengo la función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;. Quiero convertir ese código en una función tabla_de(partidos) que devuelva el diccionario de puntos, para usarla así:
+puntos_cl = tabla_de(clausura)
+puntos_total = tabla_de(apertura + clausura)
+Después comparo con los diccionarios oficial_cl y oficial_total, que copian las tablas de Wikipedia. El ayudante comparar(mio, oficial) pone las dos tablas lado a lado y marca en amarillo los equipos que no coinciden. Tengo que proponer una explicación para cada equipo que no coincide. No entiendo qué es partidos dentro de la función ni si el for debe recorrer apertura o partidos.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+      <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción B</p>
+        <h4>Tabla de local y tabla de visita</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
+        <p>Arma dos diccionarios, <code>casa</code> y <code>fuera</code>. Cada equipo suma en casa los puntos que ganó de local y en fuera los que ganó de visita. ¿Quién es el mejor local? ¿Y el mejor visitante? Suma todos los puntos de casa y todos los de fuera. ¿Qué te dice esa diferencia? La sesión 4 empieza con esta pregunta.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo una lista apertura con los 153 partidos del Apertura 2026 de la Liga 1. Cada partido es una lista [local, visita, goles_local, goles_visita], por ejemplo:
+[&#x27;Alianza Lima&#x27;, &#x27;Cusco&#x27;, 8, 0]
+También tengo la lista equipos con los 18 nombres y la función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;. Quiero armar dos diccionarios, casa y fuera. En casa cada equipo suma los puntos que ganó de local y en fuera los que ganó de visita. El cuaderno ya trae el for con el if, elif y else, y tres huecos para sumar puntos. Con mostrar_tabla(casa) veo la tabla ordenada. Después quiero saber quién es el mejor local, quién el mejor visitante y qué significa que la suma de casa y la suma de fuera sean distintas. En el empate no sé a qué diccionario le sumo el punto de la visita.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Tengo una lista apertura con los 153 partidos del Apertura 2026 de la Liga 1. Cada partido es una lista [local, visita, goles_local, goles_visita], por ejemplo:
+[&#x27;Alianza Lima&#x27;, &#x27;Cusco&#x27;, 8, 0]
+También tengo la lista equipos con los 18 nombres y la función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;. Quiero armar dos diccionarios, casa y fuera. En casa cada equipo suma los puntos que ganó de local y en fuera los que ganó de visita. El cuaderno ya trae el for con el if, elif y else, y tres huecos para sumar puntos. Con mostrar_tabla(casa) veo la tabla ordenada. Después quiero saber quién es el mejor local, quién el mejor visitante y qué significa que la suma de casa y la suma de fuera sean distintas. En el empate no sé a qué diccionario le sumo el punto de la visita.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+      <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción C</p>
+        <h4>Mejor ataque y mejor defensa</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
+        <p>Arma los diccionarios <code>a_favor</code> y <code>en_contra</code>. Busca con un for al equipo que más goles metió y al que menos recibió. ¿El que más goles metió fue el campeón?</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo una lista apertura con los 153 partidos del Apertura 2026 de la Liga 1. Cada partido es una lista [local, visita, goles_local, goles_visita], por ejemplo:
+[&#x27;Alianza Lima&#x27;, &#x27;Cusco&#x27;, 8, 0]
+Quiero armar dos diccionarios con los 18 equipos. En a_favor va cuántos goles metió cada uno y en en_contra cuántos recibió. El cuaderno ya suma los goles del local y deja dos huecos para los de la visita. También trae un for que busca el mejor ataque empezando con mas_goles = -1. Ahora tengo que buscar yo la mejor defensa, el equipo que menos goles recibió, y ver si el mejor ataque fue el campeón. No sé qué posición del partido le toca a la visita en cada diccionario, ni por qué la pista dice que empiece con menos_goles = 1000.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Tengo una lista apertura con los 153 partidos del Apertura 2026 de la Liga 1. Cada partido es una lista [local, visita, goles_local, goles_visita], por ejemplo:
+[&#x27;Alianza Lima&#x27;, &#x27;Cusco&#x27;, 8, 0]
+Quiero armar dos diccionarios con los 18 equipos. En a_favor va cuántos goles metió cada uno y en en_contra cuántos recibió. El cuaderno ya suma los goles del local y deja dos huecos para los de la visita. También trae un for que busca el mejor ataque empezando con mas_goles = -1. Ahora tengo que buscar yo la mejor defensa, el equipo que menos goles recibió, y ver si el mejor ataque fue el campeón. No sé qué posición del partido le toca a la visita en cada diccionario, ni por qué la pista dice que empiece con menos_goles = 1000.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+    </div>
+  </div>
+
+  <h3>Tarea con IA</h3>
+  <div class="ejercicio" data-donde="papel" data-ia="pistas">
+    <h4>Tu asistente te toma examen</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-pistas">IA para pistas</span></p>
+    <p>15 minutos, después del Partido. Trazar código a mano es lo que más ayuda a escribirlo después. Aquí la IA pone los casos y tú haces el razonamiento.</p>
+    <p>Abre la caja "Prompt para tu IA" de abajo y copia el mensaje en tu asistente. Al final, donde va tu intento, pega tu función <code>resultado</code>.</p>
+    <p>Contesta sin ejecutar código. Al final, prueba tú los 5 marcadores en el cuaderno y comprueba que la IA tampoco se equivocó.</p>
+    <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Quiero practicar leer código como lo lee Python, sin ejecutarlo. Tengo una función resultado(goles_local, goles_visita) que devuelve &quot;L&quot; si gana el local, &quot;E&quot; si empatan y &quot;V&quot; si gana la visita. La pego en la parte de mi intento. Inventa 5 marcadores de fútbol y dámelos uno por uno. Para cada uno pregúntame qué letra devuelve la función y cómo cambia un diccionario de puntos con dos equipos que empiezan en 0. No me digas la respuesta antes de que yo conteste. Si me equivoco, dame una pista y déjame intentar otra vez. Al final pruebo yo los 5 marcadores en el cuaderno.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Quiero practicar leer código como lo lee Python, sin ejecutarlo. Tengo una función resultado(goles_local, goles_visita) que devuelve &quot;L&quot; si gana el local, &quot;E&quot; si empatan y &quot;V&quot; si gana la visita. La pego en la parte de mi intento. Inventa 5 marcadores de fútbol y dámelos uno por uno. Para cada uno pregúntame qué letra devuelve la función y cómo cambia un diccionario de puntos con dos equipos que empiezan en 0. No me digas la respuesta antes de que yo conteste. Si me equivoco, dame una pista y déjame intentar otra vez. Al final pruebo yo los 5 marcadores en el cuaderno.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+  </div>
+
+  <aside class="marcador" id="marcador"><p class="tarjeta">El Marcador</p><p>Esta semana anota tus pronósticos y los de Alen para al menos cinco partidos del fin de semana, de la liga que quieras. Usa las letras de hoy: L, E o V.</p><ul class="marcador-cols" aria-label="Columnas del Marcador"><li><code>fecha</code></li><li><code>partido</code></li><li><code>lean</code></li><li><code>alen</code></li><li><code>modelo</code></li><li><code>resultado</code></li><li><code>confianza</code></li></ul><p class="marcador-como">Los nombres de las columnas van así, en minúsculas. El partido se escribe <code>Local - Visita</code>. En <code>lean</code>, <code>alen</code>, <code>modelo</code> y <code>resultado</code> va una sola letra: <code>L</code> si gana el local, <code>E</code> si empatan, <code>V</code> si gana la visita. En <code>confianza</code> escribes dudo, más o menos o seguro.</p><p>Alen te compartió el Marcador, una hoja de Google. Búscalo en tu Google Drive, en Compartidos conmigo.</p></aside>
+</section>
+
+<section class="parte" id="ayuda" data-toc="Ayuda">
+  <h2>Ayuda</h2>
+  <aside class="reglas" id="reglas-ia"><h3>Cómo usar tu asistente de IA</h3><p>Sirve cualquier asistente que puedas usar con tu cuenta. Estas siete reglas valen para todos.</p><ol><li><span><b>Primero tú.</b> Intenta 10 minutos y anota qué crees que pasa antes de preguntar.</span></li><li><span><b>Pide pistas y no soluciones.</b> Pega tu intento y el error, y pregunta dónde mirar.</span></li><li><span><b>La regla de explicar.</b> No te quedes con una línea que no puedas explicar en voz alta. Alen elegirá dos líneas al azar en la próxima reunión.</span></li><li><span><b>Escribe, no pegues.</b> En la parte de código tecleas tú. Copiar y pegar solo vale en la parte con IA libre.</span></li><li><span><b>La IA se equivoca.</b> Ejecuta el código y comprueba un resultado a mano.</span></li><li><span><b>Hazte preguntar.</b> Termina cada conversación pidiendo tres preguntas de repaso.</span></li><li><span><b>Bitácora.</b> Anota en el cuaderno una línea por conversación: qué preguntaste y qué aprendiste.</span></li></ol><p class="prompt-t">Cada ejercicio con IA de la misión trae su propio prompt, listo para copiar. Para cualquier otra duda, pega este mensaje al empezar la conversación y completa las dos últimas partes:</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+[Escribe aquí tu problema con tus palabras]
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>El mensaje le pide a tu asistente que haga de tutor socrático: te enseña con preguntas en lugar de darte la respuesta. Puedes escribirle "muestra mi progreso", "más fácil" o "más difícil". Con "guarda el estado" te da un bloque de texto para seguir otro día en una conversación nueva.</p></aside>
+  <aside class="atasco" id="atasco"><h3>Si te atascas</h3><ol><li><span><b>La regla de los 15 minutos.</b> Si llevas 15 minutos en lo mismo, para. Lee otra vez el error, despacio.</span></li><li><span><b>Busca tu error aquí.</b> Estos son los tres más probables esta semana.<dl class="errores">
+      <dt>IndentationError: expected an indented block after 'if' statement on line 1</dt>
+      <dd>Después de una línea que termina en dos puntos, Python espera líneas con sangría. Pon cuatro espacios, o presiona Tab, al inicio de cada línea que va dentro del if, el for o el def.</dd>
+      <dt>SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?</dt>
+      <dd>Usaste un solo = para comparar, como en if a = 1:. Para preguntar si dos cosas son iguales se usa ==.</dd>
+      <dt>KeyError: 'Alianza lima'</dt>
+      <dd>Pediste una etiqueta que no existe en el diccionario. Casi siempre es una mayúscula, una tilde o un espacio de más. Copia el nombre exacto de la lista equipos.</dd>
+    </dl></span></li><li><span><b>Pide una pista a tu asistente de IA.</b> Pega el mensaje inicial, tu código y el error. Pregunta dónde mirar, no pidas la solución.</span></li><li><span><b>Escríbele a Alen.</b> Mándale una captura de la celda con el error. Dile qué intentaste.</span></li></ol></aside>
+  <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Un error que no da mensaje: si tu función usa print en vez de return, devuelve None. Si resultado(2, 0) == "L" da False, revisa que tu función tenga return.</p></aside>
+
+  <h3>Palabras en inglés de hoy</h3>
+  <dl class="glosario">
+    <dt><code>True</code></dt><dd>verdadero. La respuesta de una comparación que se cumple.</dd>
+    <dt><code>False</code></dt><dd>falso. La respuesta de una comparación que no se cumple.</dd>
+    <dt><code>if</code></dt><dd>si. Corre las líneas con sangría solo si la condición da True.</dd>
+    <dt><code>elif</code></dt><dd>de else if, si no, entonces si. Prueba otra condición cuando la anterior dio False.</dd>
+    <dt><code>else</code></dt><dd>si no. Corre cuando ninguna condición de arriba se cumplió.</dd>
+    <dt><code>for</code></dt><dd>para cada. Repite las líneas con sangría una vez por cada elemento.</dd>
+    <dt><code>in</code></dt><dd>en, dentro de. Va con for: para cada partido en apertura.</dd>
+    <dt><code>def</code></dt><dd>de define, definir. Crea una función con nombre.</dd>
+    <dt><code>return</code></dt><dd>devolver. Entrega la respuesta de la función y la termina.</dd>
+    <dt><code>None</code></dt><dd>nada, ningún valor. Lo que devuelve una función sin return.</dd>
+    <dt>dictionary</dt><dd>diccionario. Guarda pares de etiqueta y valor entre llaves.</dd>
+    <dt>key</dt><dd>clave o etiqueta del diccionario, como "Alianza Lima".</dd>
+    <dt>value</dt><dd>valor guardado en esa etiqueta, como 40.</dd>
+    <dt><code>KeyError</code></dt><dd>error de clave. Pediste una etiqueta que el diccionario no tiene.</dd>
+    <dt><code>IndentationError</code></dt><dd>error de sangría. Faltan o sobran espacios al inicio de una línea.</dd>
+  </dl>
+
+  <h3>Lo nuevo de hoy</h3>
+  <div class="tabla">
+    <table class="stack">
+      <thead><tr><th>Escribes</th><th>Qué hace</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td><code>a &gt; b</code>, <code>a &lt; b</code></td><td>Compara y da True o False.</td><td><code>8 &gt; 0</code> da <code>True</code></td></tr>
+        <tr><td><code>a == b</code>, <code>a != b</code></td><td>Pregunta si son iguales o distintos.</td><td><code>1 == 1</code> da <code>True</code></td></tr>
+        <tr><td><code>if ...:</code> <code>elif ...:</code> <code>else:</code></td><td>Elige un camino entre varios.</td><td><code>if gl &gt; gv:</code></td></tr>
+        <tr><td><code>def nombre(a, b):</code></td><td>Crea una función.</td><td><code>def resultado(goles_local, goles_visita):</code></td></tr>
+        <tr><td><code>return valor</code></td><td>Devuelve la respuesta de la función.</td><td><code>return "L"</code></td></tr>
+        <tr><td><code>for x in lista:</code></td><td>Repite una vez por cada elemento.</td><td><code>for p in apertura:</code></td></tr>
+        <tr><td><code>{"a": 0, "b": 0}</code></td><td>Crea un diccionario.</td><td><code>puntos = {}</code></td></tr>
+        <tr><td><code>d["a"]</code></td><td>Lee el valor de una etiqueta.</td><td><code>puntos["Cienciano"]</code></td></tr>
+        <tr><td><code>x += 3</code></td><td>Suma 3 a lo que ya había.</td><td><code>puntos[local] += 3</code></td></tr>
+        <tr><td><code>for e in d:</code></td><td>Recorre las etiquetas de un diccionario.</td><td><code>for equipo in puntos:</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="parte noche" id="entregables-parte" data-toc="Entregables">
+  <h2>Para el sábado 23 de enero</h2>
+  <p class="entregables-cuenta" data-cuenta="entregables" aria-live="polite"></p><ul class="entregables" id="entregables">
+    <li><input type="checkbox" id="e-corre"><label for="e-corre">El cuaderno corre completo con "Ejecutar todas" y muestra tu tabla del Apertura con puntos y diferencia de goles.</label></li>
+    <li><input type="checkbox" id="e-campeon"><label for="e-campeon">El campeón sale de un for, no de mirar la tabla.</label></li>
+    <li><input type="checkbox" id="e-utc"><label for="e-utc">Un comentario en tu cuaderno que explica por qué UTC no coincide con la tabla de la Wikipedia en inglés, con lo que dicen dos noticias.</label></li>
+    <li><input type="checkbox" id="e-explica"><label for="e-explica">Puedes explicar qué hace cada línea del for principal.</label></li>
+    <li><input type="checkbox" id="e-calentamiento"><label for="e-calentamiento">El Calentamiento hecho: C1, C2 y C3 en papel con tus cuentas, y C4 en el cuaderno.</label></li>
+    <li><input type="checkbox" id="e-marcador"><label for="e-marcador">Tus pronósticos de la semana en el Marcador.</label></li>
+  </ul>
+</section>
+</main>
+<footer class="pie">
+<div class="pie-in">
+<p>Taller de fútbol y datos, verano 2027. Sesión 2 de 12.</p>
+<p>Esta página guarda tus respuestas y tus marcas solo en este navegador. Nadie más las ve.</p>
+</div>
+</footer>
+<script>
+/* Taller de fútbol y datos. Comportamiento común a las 13 páginas.
+   Cada componente arranca dentro de su propio try, así un error en uno
+   no apaga los demás. La página funciona sin localStorage. */
+{
+const doc = document, raiz = doc.documentElement;
+raiz.classList.add('js');
+const SES = doc.body.dataset.sesion || 'xx';
+const PRE = 'taller-lean:s' + SES + ':';
+
+/* Memoria del navegador, siempre dentro de try */
+let hayMemoria = false;
+try {
+  const k = PRE + '__prueba';
+  localStorage.setItem(k, '1'); localStorage.removeItem(k); hayMemoria = true;
+} catch (e) { hayMemoria = false; }
+const get = (id, def) => {
+  if (!hayMemoria) return def;
+  try { const v = localStorage.getItem(PRE + id); return v === null ? def : JSON.parse(v); }
+  catch (e) { return def; }
+};
+const set = (id, v) => {
+  if (!hayMemoria) return;
+  try { localStorage.setItem(PRE + id, JSON.stringify(v)); } catch (e) {}
+};
+const del = (id) => {
+  if (!hayMemoria) return;
+  try { localStorage.removeItem(PRE + id); } catch (e) {}
+};
+
+/* Normaliza texto para comparar respuestas */
+const norm = s => String(s).toLowerCase().normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '').replace(/[\u201c\u201d]/g, '"')
+  .replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+const sinEspacios = s => norm(s).replace(/\s+/g, '');
+const numero = s => {
+  const t = String(s).trim().replace(/\s|%/g, '').replace(',', '.');
+  return t === '' || isNaN(+t) ? null : +t;
+};
+
+/* Copiar con plan B: si el portapapeles falla, selecciona el texto */
+const copiar = (texto, nodo, aviso) => {
+  const plan = () => {
+    try {
+      const r = doc.createRange(); r.selectNodeContents(nodo);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch (e) {}
+    if (aviso) aviso('Texto seleccionado. Cópialo con Ctrl+C o con el menú de tu celular.');
+  };
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { plan(); return; }
+    navigator.clipboard.writeText(texto).then(
+      () => { if (aviso) aviso('Copiado.'); }, plan);
+  } catch (e) { plan(); }
+};
+
+const textoDeCodigo = pre => [...pre.querySelectorAll('.ln')].map(l => {
+  const c = l.cloneNode(true);
+  c.querySelectorAll('input.hueco').forEach(i => i.replaceWith(i.value || '____'));
+  return c.textContent;
+}).join('\n');
+
+const avisador = (cont, cls) => {
+  let p = cont.querySelector('.' + cls);
+  return msg => {
+    if (!p) { p = doc.createElement('p'); p.className = cls; p.setAttribute('aria-live', 'polite'); cont.appendChild(p); }
+    p.textContent = msg;
+  };
+};
+
+const arranca = (nombre, fn) => { try { fn(); } catch (e) { console.error('Componente ' + nombre, e); } };
+
+/* 1. Campos que se guardan solos: todo input, textarea o select con id */
+arranca('campos', () => {
+  doc.querySelectorAll('main input[id], main textarea[id], main select[id]').forEach(el => {
+    if (el.hasAttribute('data-no-guardar')) return;
+    const v = get('campo:' + el.id);
+    if (v !== undefined) {
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!v;
+      else el.value = v;
+    }
+    const guarda = () => {
+      if (el.type === 'radio') {
+        doc.querySelectorAll('input[type=radio][name="' + el.name + '"]').forEach(r => { if (r.id) set('campo:' + r.id, r.checked); });
+      } else set('campo:' + el.id, el.type === 'checkbox' ? el.checked : el.value);
+    };
+    el.addEventListener('change', guarda);
+    if (el.type !== 'checkbox' && el.type !== 'radio') el.addEventListener('input', guarda);
+  });
+});
+
+/* 2. Botones de copiar en código y en el mensaje inicial de IA */
+arranca('copiar', () => {
+  doc.querySelectorAll('[data-copiar]').forEach(b => {
+    const caja = b.closest('.codigo, .prompt');
+    if (!caja) return;
+    const pre = caja.querySelector('pre');
+    const aviso = avisador(caja, 'copiado-aviso');
+    b.addEventListener('click', () => {
+      const t = caja.classList.contains('codigo') ? textoDeCodigo(pre) : pre.textContent;
+      copiar(t, pre, aviso);
+    });
+  });
+});
+
+/* 3. Cajas de predicción: primero comprometerse, después ver la salida */
+arranca('prediccion', () => {
+  doc.querySelectorAll('.prediccion[id]').forEach(box => {
+    const btn = box.querySelector('.pred-ver');
+    const real = box.querySelector('.pred-real');
+    const tu = box.querySelector('.pred-tu');
+    const fb = box.querySelector('.pred-fb');
+    const campo = () => {
+      const t = box.querySelector('textarea, input[type=text]');
+      if (t) return t.value.trim();
+      const r = box.querySelector('input[type=radio]:checked');
+      return r ? r.value : '';
+    };
+    const muestra = () => {
+      const v = campo();
+      box.classList.add('vista');
+      if (real) real.hidden = false;
+      if (tu) tu.textContent = 'Tú dijiste: ' + v;
+      const salida = box.querySelector('.salida');
+      if (fb && salida) {
+        const r = box.querySelector('input[type=radio]:checked');
+        const igual = r ? r.dataset.ok === '1'
+          : sinEspacios(v) === sinEspacios(salida.textContent);
+        fb.className = 'fb pred-fb ' + (igual ? 'ok' : '');
+        fb.textContent = igual ? 'Coincide con tu predicción.'
+          : 'Compara tu predicción con la salida. Busca la línea que hace la diferencia.';
+      }
+      btn.textContent = 'Salida a la vista';
+      btn.disabled = true;
+    };
+    if (get('pred:' + box.id) && campo()) muestra();
+    btn.addEventListener('click', () => {
+      if (!campo()) {
+        fb.className = 'fb pred-fb no';
+        fb.textContent = 'Primero escribe o elige lo que crees. Equivocarte aquí no cuenta para nada.';
+        const f = box.querySelector('textarea, input'); if (f) f.focus();
+        return;
+      }
+      set('pred:' + box.id, 1);
+      muestra();
+    });
+  });
+});
+
+/* 4. Opción múltiple: respuesta inmediata con la razón, sin puntaje */
+arranca('pregunta', () => {
+  doc.querySelectorAll('.pregunta').forEach(q => {
+    const fb = q.querySelector('.fb');
+    q.querySelectorAll('.op').forEach(op => {
+      op.addEventListener('click', () => {
+        const bien = op.dataset.ok === '1';
+        q.querySelectorAll('.op').forEach(o => { o.removeAttribute('data-r'); o.setAttribute('aria-pressed', 'false'); });
+        op.dataset.r = bien ? 'ok' : 'no';
+        op.setAttribute('aria-pressed', 'true');
+        const porque = op.parentElement.querySelector('.porque');
+        fb.className = 'fb ' + (bien ? 'ok' : 'no');
+        fb.innerHTML = '';
+        const b = doc.createElement('b');
+        b.textContent = bien ? 'Sí. ' : 'Todavía no. ';
+        fb.appendChild(b);
+        fb.appendChild(doc.createTextNode(porque ? porque.textContent : ''));
+      });
+    });
+  });
+});
+
+/* 5. Respuesta corta: texto o número, con tolerancia */
+arranca('respuesta', () => {
+  doc.querySelectorAll('.respuesta[id]').forEach(r => {
+    const inp = r.querySelector('input');
+    const fb = r.querySelector('.fb');
+    const ver = r.querySelector('.resp-ver');
+    const porque = r.querySelector('.porque');
+    const acepta = (r.dataset.acepta || '').split('|');
+    const tol = +(r.dataset.tolerancia || 0);
+    let intentos = 0;
+    const revisa = () => {
+      const v = inp.value;
+      if (!v.trim()) { fb.className = 'fb no'; fb.textContent = 'Escribe tu respuesta primero.'; return; }
+      let bien;
+      if (r.dataset.tipo === 'numero') {
+        const n = numero(v);
+        bien = n !== null && acepta.some(a => Math.abs(n - numero(a)) <= tol + 1e-9);
+      } else bien = acepta.some(a => sinEspacios(a) === sinEspacios(v));
+      intentos++;
+      fb.className = 'fb ' + (bien ? 'ok' : 'no');
+      fb.textContent = bien ? 'Sí. ' + (porque ? porque.textContent : '')
+        : (r.dataset.pista && intentos === 1 ? 'Todavía no. Pista: ' + r.dataset.pista : 'Todavía no. Revisa la cuenta paso a paso.');
+      if (!bien && intentos >= 2 && ver) ver.hidden = false;
+    };
+    r.querySelector('.resp-ok').addEventListener('click', revisa);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); revisa(); } });
+    if (ver) ver.addEventListener('click', () => {
+      fb.className = 'fb';
+      fb.textContent = 'Respuesta: ' + acepta[0] + '. ' + (porque ? porque.textContent : '');
+    });
+  });
+});
+
+/* 6. Huecos en ejemplos incompletos */
+arranca('huecos', () => {
+  doc.querySelectorAll('.codigo[data-huecos]').forEach(c => {
+    const btn = c.querySelector('.huecos-ok');
+    const fb = c.querySelector('.huecos-fb');
+    btn.addEventListener('click', () => {
+      const hs = [...c.querySelectorAll('input.hueco')];
+      let buenos = 0, vacios = 0;
+      hs.forEach(h => {
+        h.classList.remove('ok', 'no');
+        if (!h.value.trim()) { vacios++; return; }
+        const ok = h.dataset.acepta.split('|').some(a => sinEspacios(a) === sinEspacios(h.value));
+        h.classList.add(ok ? 'ok' : 'no'); if (ok) buenos++;
+      });
+      const malos = hs.length - buenos;
+      fb.textContent = vacios ? (vacios === 1 ? 'Te falta llenar 1 hueco.' : 'Te faltan llenar ' + vacios + ' huecos.')
+        : !malos ? 'Todos los huecos están bien. Ahora escríbelo ' + (window.TL_EDITOR || 'en Colab') + ' y ejecútalo.'
+        : malos === 1 ? 'Hay 1 hueco que no coincide. Está marcado en rojo.'
+        : 'Hay ' + malos + ' huecos que no coinciden. Están marcados en rojo.';
+    });
+  });
+});
+
+/* 7. Problemas de Parsons: tocar para mover, teclado para ordenar */
+arranca('parsons', () => {
+  doc.querySelectorAll('.parsons[id]').forEach(pz => {
+    const banco = pz.querySelector('.pz-banco');
+    const prog = pz.querySelector('.pz-prog');
+    const fb = pz.querySelector('.pz-fb');
+    const mover = pz.querySelector('.pz-mover');
+    const lineas = [...banco.querySelectorAll('li')];
+    const original = lineas.slice();
+    let sel = null;
+    const vacio = (ol, txt) => {
+      const v = ol.querySelector('.pz-vacio');
+      const hay = ol.querySelectorAll('li:not(.pz-vacio)').length > 0;
+      if (!hay && !v) { const p = doc.createElement('li'); p.className = 'pz-vacio'; p.textContent = txt; ol.appendChild(p); }
+      if (hay && v) v.remove();
+    };
+    const refresca = () => {
+      vacio(banco, 'Ya usaste todas las líneas.');
+      vacio(prog, 'Toca una línea de arriba para ponerla aquí.');
+      prog.querySelectorAll('.pz-l').forEach(b => b.setAttribute('aria-pressed', b === sel ? 'true' : 'false'));
+      mover.hidden = !sel;
+      prog.querySelectorAll('li').forEach(li => li.classList.remove('mal'));
+    };
+    const elegir = b => { sel = b; refresca(); if (b) b.focus(); };
+    const mueve = d => {
+      if (!sel) return;
+      const li = sel.parentElement;
+      if (d < 0 && li.previousElementSibling) prog.insertBefore(li, li.previousElementSibling);
+      if (d > 0 && li.nextElementSibling) prog.insertBefore(li.nextElementSibling, li);
+      sel.focus(); fb.textContent = ''; refresca();
+    };
+    const quita = () => {
+      if (!sel) return;
+      const li = sel.parentElement;
+      const i = original.indexOf(li);
+      const despues = original.slice(i + 1).find(x => x.parentElement === banco);
+      banco.insertBefore(li, despues || null);
+      const b = sel; sel = null; refresca(); b.focus(); fb.textContent = '';
+    };
+    lineas.forEach(li => {
+      const b = li.querySelector('.pz-l');
+      b.addEventListener('click', () => {
+        if (li.parentElement === banco) {
+          prog.appendChild(li); fb.textContent = ''; elegir(b);
+        } else elegir(sel === b ? null : b);
+      });
+      b.addEventListener('keydown', e => {
+        if (li.parentElement !== prog) return;
+        if (e.key === 'ArrowUp') { e.preventDefault(); sel = b; mueve(-1); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); sel = b; mueve(1); }
+        else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); sel = b; quita(); }
+      });
+    });
+    pz.querySelector('.pz-sube').addEventListener('click', () => mueve(-1));
+    pz.querySelector('.pz-baja').addEventListener('click', () => mueve(1));
+    pz.querySelector('.pz-quita').addEventListener('click', quita);
+    pz.querySelector('.pz-reset').addEventListener('click', () => {
+      original.forEach(li => banco.appendChild(li)); sel = null; fb.textContent = ''; fb.className = 'fb pz-fb'; refresca();
+    });
+    pz.querySelector('.pz-check').addEventListener('click', () => {
+      const r = revisarParsons(pz, [...prog.querySelectorAll('li:not(.pz-vacio)')]);
+      fb.className = 'fb pz-fb ' + (r.ok ? 'ok' : 'no');
+      fb.textContent = r.msg;
+      if (r.mal) r.mal.classList.add('mal');
+    });
+    refresca();
+  });
+});
+
+/* Revisión de Parsons. Compara el texto de cada línea, así dos líneas
+   iguales valen lo mismo. Las líneas con el mismo grupo (data-g)
+   pueden ir en cualquier orden entre ellas. */
+function revisarParsons(pz, usadas) {
+  const sol = JSON.parse(pz.dataset.solucion);
+  const total = sol.length;
+  const txt = li => li.querySelector('.pz-l').dataset.t;
+  if (usadas.some(li => li.dataset.d === '1'))
+    return { ok: false, msg: 'Una de tus líneas sobra. Hay una que no debe estar en el programa.', mal: usadas.find(li => li.dataset.d === '1') };
+  if (usadas.length < total)
+    return { ok: false, msg: 'Faltan líneas. Usaste ' + usadas.length + ' de ' + total + '.' };
+  let i = 0;
+  for (const grupo of sol) {
+    const tramo = usadas.slice(i, i + grupo.length);
+    const a = tramo.map(txt).sort().join('\n'), b = grupo.slice().sort().join('\n');
+    if (a !== b) {
+      const k = tramo.findIndex((li, j) => !grupo.includes(txt(li)));
+      const mal = tramo[k < 0 ? 0 : k];
+      return { ok: false, msg: 'El orden no da todavía. Revisa la línea ' + (usadas.indexOf(mal) + 1) + ' de tu programa: ¿puede ir ahí si Python lee de arriba hacia abajo?', mal };
+    }
+    i += grupo.length;
+  }
+  const extra = pz.querySelector('.pz-porque');
+  return { ok: true, msg: 'Correcto. ' + (extra ? extra.textContent : '') };
+}
+
+/* 8. Lista de entregables: cuenta lo marcado */
+arranca('entregables', () => {
+  doc.querySelectorAll('.entregables').forEach(ul => {
+    const cuenta = doc.querySelector('[data-cuenta="' + ul.id + '"]');
+    const act = () => {
+      const cs = ul.querySelectorAll('input[type=checkbox]');
+      const n = [...cs].filter(c => c.checked).length;
+      if (cuenta) cuenta.textContent = n + ' de ' + cs.length + ' listos';
+    };
+    ul.addEventListener('change', act); act();
+  });
+});
+
+/* 9. Notas al costado del código en pantallas anchas: evita que se monten */
+arranca('notas', () => {
+  const notas = [...doc.querySelectorAll('.codigo.con-notas .codigo-notas')];
+  if (!notas.length) return;
+  const acomoda = () => notas.forEach(ol => {
+    let fondo = 0;
+    ol.querySelectorAll('li').forEach(li => {
+      li.style.marginTop = '0px';
+      if (getComputedStyle(li).position !== 'absolute') return;
+      const top = li.offsetTop;
+      if (top < fondo + 8) li.style.marginTop = (fondo + 8 - top) + 'px';
+      fondo = li.offsetTop + li.offsetHeight;
+    });
+    if (getComputedStyle(ol).display === 'block') ol.style.minHeight = (fondo + 12) + 'px';
+    else ol.style.minHeight = '';
+  });
+  const roNotas = new ResizeObserver(acomoda);
+  roNotas.observe(doc.body);
+});
+
+/* 10. Tablas .stack: en el celular cada celda muestra el nombre de su columna */
+const etiquetaTablas = () => {
+  doc.querySelectorAll('table.stack td:not([data-l])').forEach(c => {
+    let i = 0, p = c;
+    while ((p = p.previousElementSibling)) i += p.colSpan;
+    const h = c.closest('table').rows[0].cells[i];
+    c.dataset.l = h ? h.textContent : '';
+  });
+};
+arranca('tablas', etiquetaTablas);
+
+/* API pequeña para el JavaScript propio de cada página */
+window.TL = {
+  sesion: SES, memoria: hayMemoria, get, set, del, copiar, norm,
+  etiquetarTablas: etiquetaTablas,
+  /* Dibuja un gráfico al ancho de su contenedor y lo vuelve a dibujar si cambia */
+  dibujar(el, fn) {
+    const ro = new ResizeObserver(() => { try { fn(el.clientWidth); } catch (e) { console.error(e); } });
+    ro.observe(el);
+  },
+  esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+};
+}
+
+</script>
+<script>
+{
+
+/* La tabla que se arma sola: los seis partidos del problema en papel */
+const M = [
+  ["Alianza Lima", "Sporting Cristal", 1, 1],
+  ["Cienciano", "Alianza Lima", 0, 1],
+  ["Cienciano", "Sporting Cristal", 3, 2],
+  ["Sporting Cristal", "Universitario", 2, 2],
+  ["Universitario", "Alianza Lima", 1, 0],
+  ["Universitario", "Cienciano", 2, 1]
+];
+const EQ = ["Alianza Lima", "Universitario", "Sporting Cristal", "Cienciano"];
+const $ = id => document.getElementById(id);
+const esc = TL.esc;
+const resultado = (gl, gv) => gl > gv ? "L" : gl === gv ? "E" : "V";
+/* Líneas que corren (si) y condiciones que dieron False (no) */
+const RUTA = {
+  L: { si: ["a2", "a3", "b1", "b2", "b3"], no: [] },
+  E: { si: ["a4", "a5", "b1", "b4", "b5", "b6"], no: ["a2", "b2"] },
+  V: { si: ["a6", "a7", "b1", "b7", "b8"], no: ["a2", "a4", "b2", "b4"] }
+};
+const CONDS = ["a2", "a4", "b2", "b4"];
+const LINEAS = ["a1", "a2", "a3", "a4", "a5", "a6", "a7",
+                "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8"];
+let k = Math.max(0, Math.min(6, +TL.get("armar", 0) || 0));
+
+const estado = n => {
+  const pts = {}, pj = {};
+  EQ.forEach(e => { pts[e] = 0; pj[e] = 0; });
+  for (let i = 0; i < n; i++) {
+    const [l, v, gl, gv] = M[i], r = resultado(gl, gv);
+    pj[l]++; pj[v]++;
+    if (r === "L") pts[l] += 3;
+    else if (r === "E") { pts[l] += 1; pts[v] += 1; }
+    else pts[v] += 3;
+  }
+  return { pts, pj };
+};
+
+const pinta = () => {
+  const { pts, pj } = estado(k);
+  let suma = {};
+  LINEAS.forEach(id => { $(id).classList.remove("si", "no"); });
+  CONDS.forEach(id => { $(id).querySelector(".ar-v").textContent = ""; });
+  if (k === 0) {
+    $("ar-cont").textContent = "Antes del primer partido";
+    $("ar-score").hidden = true;
+    $("ar-vars").innerHTML = "";
+    $("ar-paso").textContent = "Los cuatro equipos empiezan en 0, como en el paso 1 del código. Toca Siguiente partido.";
+  } else {
+    const [l, v, gl, gv] = M[k - 1], r = resultado(gl, gv);
+    $("ar-cont").textContent = `Partido ${k} de 6`;
+    $("ar-score").hidden = false;
+    $("ar-loc").textContent = l; $("ar-vis").textContent = v;
+    $("ar-gol").textContent = `${gl} - ${gv}`;
+    $("ar-vars").innerHTML = [`local = "${l}"`, `visita = "${v}"`, `gl = ${gl}`, `gv = ${gv}`, `r = "${r}"`]
+      .map(t => `<span>${esc(t)}</span>`).join("");
+    RUTA[r].si.forEach(id => $(id).classList.add("si"));
+    RUTA[r].no.forEach(id => $(id).classList.add("no"));
+    CONDS.forEach(id => {
+      const c = $(id);
+      if (c.classList.contains("si")) c.querySelector(".ar-v").textContent = "True";
+      if (c.classList.contains("no")) c.querySelector(".ar-v").textContent = "False";
+    });
+    if (r === "L") {
+      suma[l] = 3;
+      $("ar-paso").textContent = `${gl} > ${gv} da True. resultado devuelve "L". ${l} suma 3.`;
+    } else if (r === "E") {
+      suma[l] = 1; suma[v] = 1;
+      $("ar-paso").textContent = `${gl} > ${gv} da False. ${gl} == ${gv} da True. resultado devuelve "E". ${l} y ${v} suman 1 cada uno.`;
+    } else {
+      suma[v] = 3;
+      $("ar-paso").textContent = `${gl} > ${gv} da False. ${gl} == ${gv} da False. Entra al else y devuelve "V". ${v} suma 3.`;
+    }
+  }
+  /* La tabla ordenada por puntos. El diccionario, en su orden de creación */
+  const orden = EQ.slice().sort((a, b) => pts[b] - pts[a]);
+  $("ar-filas").innerHTML = orden.map((e, i) =>
+    `<tr${suma[e] ? ' class="suma"' : ""}><td class="n">${i + 1}</td><td>${esc(e)}${suma[e] ? `<span class="ar-mas">+${suma[e]}</span>` : ""}</td><td class="n">${pj[e]}</td><td class="n">${pts[e]}</td></tr>`
+  ).join("");
+  $("ar-dic").innerHTML = "puntos = {" + EQ.map(e =>
+    `'${esc(e)}': ${suma[e] ? `<b>${pts[e]}</b>` : pts[e]}`).join(", ") + "}";
+  const fin = $("ar-final");
+  if (k === 6) {
+    fin.textContent = "Final. " + orden.map(e => `${e} ${pts[e]}`).join(", ") +
+      ". ¿Te salió igual en papel? El código del bloque 6 hace estos mismos pasos con 153 partidos.";
+    fin.hidden = false;
+  } else fin.hidden = true;
+  $("ar-sig").disabled = k === 6;
+  $("ar-sig").textContent = k === 6 ? "Terminó la mini tabla" : "Siguiente partido";
+  $("ar-ant").disabled = k === 0;
+  TL.set("armar", k);
+};
+
+$("ar-sig").addEventListener("click", () => { if (k < 6) { k++; pinta(); } });
+$("ar-ant").addEventListener("click", () => { if (k > 0) { k--; pinta(); } });
+$("ar-reset").addEventListener("click", () => { k = 0; pinta(); $("ar-sig").focus(); });
+pinta();
+
+}
+</script>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

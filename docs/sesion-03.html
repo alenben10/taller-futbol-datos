@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sesión 3. Datos reales con pandas</title>
+<meta name="claude:search" content="Página de la sesión 3 de un taller de programación con fútbol para un estudiante de secundaria. Enseña a abrir una temporada entera de la Premier League con pandas, filtrar, ordenar, contar, agrupar y graficar. Tiene una máquina de agrupar partidos de la Liga 1 y la misión de encontrar cinco hallazgos. Diseño de camiseta blanca con banda roja y tablero de estadio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap">
+<style>
+/* Taller de fútbol y datos. Sistema de diseño común a las 13 páginas.
+   Dirección: la camiseta blanquirroja. Fondo blanco, banda roja en
+   diagonal, amarilla de tarjeta para predecir, roja de tarjeta para
+   errores, tablero de estadio para el código. De noche, partido nocturno. */
+
+:root{
+  --bg:#ffffff; --ink:#16110f; --ink-2:#5b524c;
+  --panel:#f3f0ec; --panel-2:#e7e1da; --line:#d8d1ca;
+  --rojo:#c8102e; --rojo-t:#b20d28; --sobre-rojo:#ffffff;
+  --amarilla:#ffd100; --amarilla-f:#fff6c9; --sobre-amarilla:#16110f;
+  --error:#cf0a1f; --error-f:#fde9eb;
+  --ok:#0f6b37; --ok-f:#e3f3e8;
+  --code-bg:#1b1416; --code-ink:#f4eee8; --code-2:#b3a69f; --code-line:#3a2c31;
+  --foco:#16110f;
+  --f-disp:"Big Shoulders Display","Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;
+  --f-txt:"Atkinson Hyperlegible Next","Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-mono:"Atkinson Hyperlegible Mono",ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --r:6px; --arriba:0px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#130b0e; --ink:#f4ede6; --ink-2:#bcafa7;
+    --panel:#1f1418; --panel-2:#2b1c22; --line:#3f2d34;
+    --rojo:#d01d38; --rojo-t:#ff7a87; --sobre-rojo:#ffffff;
+    --amarilla:#ffd84a; --amarilla-f:#2d2511; --sobre-amarilla:#16110f;
+    --error:#ff6474; --error-f:#3b131a;
+    --ok:#62d08d; --ok-f:#12291b;
+    --code-bg:#0b0608; --code-ink:#f4eee8; --code-2:#a99b94; --code-line:#2e2025;
+    --foco:#ffd84a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#130b0e; --ink:#f4ede6; --ink-2:#bcafa7;
+  --panel:#1f1418; --panel-2:#2b1c22; --line:#3f2d34;
+  --rojo:#d01d38; --rojo-t:#ff7a87; --sobre-rojo:#ffffff;
+  --amarilla:#ffd84a; --amarilla-f:#2d2511; --sobre-amarilla:#16110f;
+  --error:#ff6474; --error-f:#3b131a;
+  --ok:#62d08d; --ok-f:#12291b;
+  --code-bg:#0b0608; --code-ink:#f4eee8; --code-2:#a99b94; --code-line:#2e2025;
+  --foco:#ffd84a;
+  color-scheme:dark;
+}
+
+/* Base */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--arriba) + 16px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--f-txt);overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,pre,table,blockquote,fieldset{margin:0}
+h1,h2,h3{font-family:var(--f-disp);font-weight:800;line-height:1.05;letter-spacing:0}
+h1{font-size:clamp(36px,7vw,56px)}
+h2{font-size:clamp(32px,5vw,46px)}
+h3{font-size:clamp(25px,3.4vw,30px)}
+h4{font:700 18px/1.3 var(--f-txt)}
+ul,ol{padding-left:1.3em}
+li+li{margin-top:6px}
+a{color:var(--rojo-t);text-underline-offset:3px;text-decoration-thickness:2px}
+code,kbd{font-family:var(--f-mono);font-size:.92em}
+:not(pre)>code{background:var(--panel-2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:4px;padding:0 6px;background:var(--bg)}
+b,strong{font-weight:700}
+img,svg{max-width:100%}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.saltar{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 14px;z-index:20;border-radius:var(--r)}
+.saltar:focus{top:12px}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Espaciado vertical dentro de cada contenedor */
+:is(.parte,.bloque,.nota,.nivel,.ejercicio,.prediccion,.pregunta,.respuesta,.parsons,.atasco,.reglas,.marcador,.pred-real,.ejemplo)>*+*{margin-top:14px}
+:is(.parte)>h2+*{margin-top:18px}
+.parte>p,.bloque>p,.ejercicio>p,.nota>p{max-width:66ch}
+
+/* Botones */
+button,.btn{font:700 16px/1.2 var(--f-txt);min-height:44px;padding:10px 18px;border-radius:4px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button.sec,.btn.sec{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:not(:disabled):active{transform:translateY(1px)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text],input[type=number],textarea,select{font:16px/1.4 var(--f-mono);min-height:44px;width:100%;padding:9px 11px;border:2px solid var(--ink-2);border-radius:4px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}
+input[type=text]:focus,textarea:focus{border-color:var(--ink)}
+
+/* Cabecera: la banda roja en diagonal */
+.cab-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(5vw,16px) 0;font:700 15px/1.3 var(--f-txt);color:var(--ink-2)}
+.cab{--s:clamp(26px,6vw,80px);background:var(--rojo);color:var(--sobre-rojo);clip-path:polygon(0 0,100% var(--s),100% 100%,0 calc(100% - var(--s)));margin-top:10px;padding:calc(var(--s) + 18px) max(5vw,16px) calc(var(--s) + 22px)}
+.cab-in{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 28px;align-items:end}
+.cab-kick{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:700 16px/1.2 var(--f-txt)}
+.cab-ses{background:var(--sobre-rojo);color:#9e0b24;padding:5px 10px;border-radius:3px}
+.cab h1{grid-column:1;margin-top:14px;max-width:18ch;color:var(--sobre-rojo)}
+.cab-fin{grid-column:1;margin-top:16px;max-width:60ch;font-size:18px}
+.cab-fin b{display:block;font:800 20px/1.1 var(--f-disp)}
+.cab-num{grid-column:2;grid-row:1/span 3;font:900 clamp(110px,20vw,230px)/.78 var(--f-disp);color:transparent;-webkit-text-stroke:3px var(--sobre-rojo);align-self:center;user-select:none}
+@media (max-width:600px){
+  .cab-in{grid-template-columns:minmax(0,1fr) auto}
+  .cab-num{grid-row:1;font-size:72px;-webkit-text-stroke-width:2px}
+  .cab h1{grid-column:1/-1}
+  .cab-fin{grid-column:1/-1}
+}
+
+/* Franja bajo la cabecera: mapa, índice y Colab */
+.franja{padding:6px max(5vw,16px) 0}
+.franja-in{max-width:1160px;margin:0 auto;display:grid;gap:18px}
+
+/* Mapa del proyecto */
+.mapa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr) minmax(0,4fr) minmax(0,4fr);gap:10px}
+.fase-t{font:700 14px/1.2 var(--f-txt);color:var(--ink-2);margin-bottom:6px}
+.fase-t .largo{display:none}
+.fase ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:4px}
+.fase li{margin:0;aspect-ratio:1;max-height:52px;display:grid;place-items:center;border:2px solid var(--line);border-radius:3px;font:800 clamp(16px,3vw,24px)/1 var(--f-disp);color:var(--ink-2)}
+.fase li.hecha{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fase li.hoy{background:var(--amarilla);border-color:var(--ink);color:var(--sobre-amarilla);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.mapa-pie{grid-column:1/-1;font-size:15px;color:var(--ink-2)}
+@media (min-width:760px){.fase-t .largo{display:inline}.fase-t .corto{display:none}}
+
+/* Mapa detallado */
+.mapa-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.mapa-det section{border-top:6px solid var(--ink);padding-top:10px}
+.mapa-det section.f0{border-color:var(--amarilla)}
+.mapa-det section.f3{border-color:var(--rojo)}
+.mapa-det h3{font-size:24px}
+.mapa-det ol{list-style:none;padding:0;margin-top:10px}
+.mapa-det li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);margin:0;font-size:16px;line-height:1.35}
+.mapa-det li .n{font:800 26px/1 var(--f-disp)}
+.mapa-det li .f{display:block;font-size:14px;color:var(--ink-2)}
+.mapa-det li.hoy{background:var(--amarilla-f);box-shadow:inset 4px 0 var(--amarilla);padding-left:6px}
+
+/* Índice */
+.indice{background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.indice ol{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.indice li{margin:0;flex:none}
+.indice a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.indice a:hover,.indice a:focus-visible{border-bottom-color:var(--rojo)}
+@media (min-width:900px){:root{--arriba:48px}.indice{position:sticky;top:0}}
+
+/* Partes de la página */
+.parte{display:grid;grid-template-columns:minmax(16px,1fr) minmax(0,760px) minmax(16px,1fr);padding-block:clamp(36px,6vw,72px);align-content:start}
+.parte>*{grid-column:2}
+.parte>.ancho{grid-column:1/-1;width:min(1160px,100% - 32px);justify-self:center}
+.parte+.parte{border-top:1px solid var(--line)}
+.parte.campo{background:var(--panel);border-top-color:transparent}
+.parte.noche{--bg:#1b1416;--ink:#f4eee8;--ink-2:#c0b3ab;--panel:#271c20;--panel-2:#33262b;--line:#46353b;--foco:#ffd84a;--rojo-t:#ff8a95;background:var(--bg);color:var(--ink);border-top-color:transparent}
+.entrada{font-size:19px;max-width:60ch}
+.parte>h3{margin-top:40px}
+.parte>h2+h3{margin-top:18px}
+
+/* Bloque de lección */
+.bloque{border-top:3px solid var(--ink);padding-top:16px}
+.bloque+.bloque{margin-top:44px}
+.bloque-n{display:flex;align-items:center;gap:12px;font:700 15px/1.2 var(--f-txt);color:var(--ink-2)}
+.bloque-barra{flex:1;max-width:160px;height:6px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.bloque-barra::before{content:"";display:block;height:100%;width:var(--p);background:var(--rojo)}
+.bloque-sig{display:inline-flex;min-height:44px;align-items:center;font-weight:700}
+
+/* Notas: idea clave, cuidado, dato de fútbol */
+.nota{border-left:6px solid var(--ink);background:var(--panel);padding:14px 16px;border-radius:0 var(--r) var(--r) 0}
+.nota-t{font:800 20px/1.1 var(--f-disp)}
+.nota.cuidado{border-left-color:var(--error);background:var(--error-f)}
+.nota.dato{border-left-color:var(--rojo);background:var(--panel)}
+.nota.dato .nota-t{color:var(--rojo-t)}
+.fuente{font-size:14px;color:var(--ink-2);line-height:1.4}
+.parte>.fuente,.bloque>.fuente{margin-top:6px}
+
+/* Código */
+.codigo{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);overflow:hidden;--foco:#ffd84a}
+.codigo-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 14px;border-bottom:1px solid var(--code-line);font:700 14px/1.2 var(--f-txt);color:var(--code-2)}
+.codigo-bar button,.copiar{min-height:40px;padding:6px 14px;font-size:14px;background:transparent;color:var(--code-ink);border:1px solid var(--code-line)}
+.codigo-cuerpo{position:relative}
+.codigo pre{margin:0;padding:12px 0;overflow-x:auto;font:15px/1.6 var(--f-mono);tab-size:4}
+.codigo code{display:block;width:max-content;min-width:100%;counter-reset:ln;font-size:inherit}
+.ln{display:block;padding-right:18px;counter-increment:ln;white-space:pre;min-height:1.6em}
+.ln::before{content:counter(ln);display:inline-block;width:2.2em;margin-right:1em;text-align:right;color:var(--code-2);opacity:.75;user-select:none;-webkit-user-select:none}
+.ln.m{background:rgba(255,209,0,.15);box-shadow:inset 4px 0 #ffd100}
+.ln.tn::before{opacity:1;color:#16110f;background:#ffd100;border-radius:0 3px 3px 0;padding-right:4px;font-weight:700}
+.t-k{color:#ff8e9a;font-weight:700}
+.t-s{color:#ffd84a}
+.t-c{color:#ad9f98;font-style:italic}
+.t-n{color:#93d2ff}
+.t-b{color:#ffb878}
+.t-f{color:#ffffff;font-weight:700}
+.t-sg{color:#16110f;background:#ffd100;font-weight:700;font-style:normal;padding:1px 6px;border-radius:3px}
+.codigo-notas{list-style:none;margin:0;padding:12px 14px 14px;display:grid;gap:10px;border-top:1px solid var(--code-line);font:15px/1.45 var(--f-txt)}
+.codigo-notas li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;margin:0}
+.codigo-notas .nl{background:#ffd100;color:#16110f;font:700 13px/1 var(--f-txt);padding:4px 6px;border-radius:3px;white-space:nowrap}
+@media (min-width:1000px){
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas{width:min(1060px,100vw - 48px);margin-left:calc(50% - min(530px,50vw - 24px))}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 17rem}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-notas{position:relative;display:block;border-top:0;border-left:1px solid var(--code-line);padding:0}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-notas li{position:absolute;left:12px;right:12px;top:calc(12px + (var(--l) - 1) * 24px)}
+}
+input.hueco{font:inherit;color:#16110f;background:#fff6c9;border:0;border-bottom:3px solid #ffd100;border-radius:3px;padding:0 4px;min-height:0;height:1.5em;width:calc(var(--w,6) * 1ch + 14px);line-height:1.4;vertical-align:baseline}
+input.hueco.ok{background:#d9f2e1;border-bottom-color:#0f6b37}
+input.hueco.no{background:#ffd9dd;border-bottom-color:#cf0a1f}
+.huecos-acc{padding:0 14px 14px}
+.huecos-acc .fb{color:var(--code-ink)}
+.codigo .fb{padding:0 14px 14px;margin:0}
+.copiado-aviso{font:14px/1.3 var(--f-txt);color:var(--code-2);padding:0 14px 10px}
+.ejemplo-t{font:700 15px/1.2 var(--f-txt);color:var(--ink-2)}
+
+/* Salida de una celda */
+.salida{font:15px/1.5 var(--f-mono);background:var(--panel);border:2px solid var(--panel-2);border-left:6px solid var(--ink);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;overflow-x:auto;white-space:pre}
+.texto{font:15px/1.5 var(--f-mono);background:var(--panel);padding:12px 14px;border-radius:var(--r);overflow-x:auto;white-space:pre-wrap}
+
+/* Caja de predicción: tarjeta amarilla */
+.prediccion{background:var(--amarilla-f);border:2px solid var(--amarilla);border-radius:var(--r);padding:16px}
+.tarjeta{display:flex;align-items:center;gap:10px;font:800 21px/1.1 var(--f-disp)}
+.tarjeta::before{content:"";flex:none;width:15px;height:21px;border-radius:2px;background:var(--amarilla);border:1px solid rgba(0,0,0,.25);transform:rotate(-8deg)}
+.tarjeta.roja::before{background:var(--error)}
+.prediccion .enunciado{font-weight:700}
+.pred-real[hidden]{display:none}
+.js .prediccion:not(.vista) .pred-real{display:none}
+.pred-tu{font-size:15px;color:var(--ink-2)}
+.fb{font-size:16px;line-height:1.45}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok)}
+.fb.no{color:var(--error)}
+.fb b{font-weight:700}
+
+/* Opciones en píldora: radio oculto y etiqueta visible */
+.elige{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.elige legend{font:700 15px/1.3 var(--f-txt);color:var(--ink-2);padding:0;margin-bottom:8px;width:100%}
+.elige input{position:absolute;opacity:0;width:1px;height:1px}
+.elige label{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid var(--ink-2);border-radius:4px;font-weight:700;cursor:pointer;background:var(--bg);color:var(--ink);text-align:center;line-height:1.2}
+.elige input:checked+label{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.elige input:focus-visible+label{outline:3px solid var(--foco);outline-offset:2px}
+.elige input:disabled+label{cursor:default;opacity:.8}
+
+/* Preguntas de opción múltiple y respuesta corta */
+.pregunta,.respuesta{border:2px solid var(--line);border-radius:var(--r);padding:16px;background:var(--bg)}
+.pregunta .de,.respuesta .de{font:700 14px/1.2 var(--f-txt);color:var(--ink-2)}
+.pregunta .enunciado,.respuesta .enunciado{display:block;font-weight:700}
+.ops{list-style:none;padding:0;display:grid;gap:8px}
+.ops li{margin:0}
+.op{width:100%;justify-content:flex-start;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:400;padding:10px 14px}
+.op:hover{border-color:var(--ink-2)}
+.op[data-r=ok]{border-color:var(--ok);background:var(--ok-f);font-weight:700}
+.op[data-r=no]{border-color:var(--error);background:var(--error-f)}
+.porque[hidden]{display:none}
+.repaso-lista{display:grid;gap:14px}
+.resp-fila{display:flex;gap:10px;flex-wrap:wrap}
+.resp-fila input{flex:1 1 12em;width:auto}
+
+/* Problema de Parsons */
+.parsons{border:2px solid var(--ink);border-radius:var(--r);padding:16px;background:var(--bg)}
+.pz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.pz-t{font:700 15px/1.2 var(--f-txt);color:var(--ink-2);margin-bottom:8px}
+.pz ol{list-style:none;margin:0;padding:8px;min-height:64px;border-radius:var(--r);display:grid;gap:6px;align-content:start}
+.pz-banco{background:var(--panel)}
+.pz-prog{background:var(--code-bg);counter-reset:pz}
+.pz li{margin:0;display:flex;gap:6px;align-items:stretch}
+.pz-prog li{counter-increment:pz}
+.pz-prog li::before{content:counter(pz);flex:none;width:1.6em;display:grid;place-items:center;color:var(--code-2);font:700 14px var(--f-mono)}
+.pz-l{flex:1;justify-content:flex-start;text-align:left;font:15px/1.35 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:4px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.pz-prog .pz-l{background:#2a1f23;color:#f4eee8;border-color:#46353b}
+.pz-prog .pz-l[aria-pressed=true]{border-color:#ffd100;box-shadow:0 0 0 2px #ffd100}
+.pz-prog li.mal .pz-l{border-color:#ff6474;box-shadow:inset 5px 0 #ff6474}
+.pz-vacio{color:var(--code-2);font-size:15px;padding:10px}
+.pz-banco .pz-vacio{color:var(--ink-2)}
+.pz-mover{display:flex;flex-wrap:wrap;gap:8px}
+.pz-mover button{min-width:44px}
+
+/* Ejemplo resuelto y versiones con huecos */
+.ejemplo{border-left:6px solid var(--amarilla);padding-left:14px}
+
+/* Misión de la semana */
+.niveles{display:grid;gap:20px}
+.nivel{background:var(--bg);border-radius:var(--r);padding:0 16px 18px;border:2px solid var(--ink);overflow:hidden}
+.nivel-cab{margin:0 -16px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;background:var(--amarilla);color:var(--sobre-amarilla)}
+.nivel[data-nivel=partido] .nivel-cab{background:var(--rojo);color:var(--sobre-rojo)}
+.nivel[data-nivel=extra] .nivel-cab{background:var(--ink);color:var(--bg)}
+.nivel-cab h3{font-size:30px}
+.nivel-cab p{font-weight:700}
+.nivel>.nivel-cab+*{margin-top:16px}
+.ejercicio{border-top:1px solid var(--line);padding-top:14px}
+.nivel-cab+.ejercicio,.nivel-cab+p+.ejercicio{border-top:0;padding-top:0}
+.opcion-t{font:800 18px/1 var(--f-disp);color:var(--ink-2)}
+.etiquetas{display:flex;flex-wrap:wrap;gap:6px}
+.et{font:700 14px/1 var(--f-txt);padding:6px 9px;border-radius:3px;border:2px solid var(--ink-2);color:var(--ink)}
+.et.ia-sin{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.et.ia-pistas{background:var(--amarilla);border-color:var(--amarilla);color:var(--sobre-amarilla)}
+.et.ia-libre{border-color:var(--rojo);color:var(--rojo-t)}
+
+/* Reglas de IA, si te atascas, marcador, colab */
+.reglas,.atasco,.marcador{border:2px solid var(--ink);border-radius:var(--r);padding:18px}
+.reglas ol,.atasco>ol{padding-left:0;list-style:none;counter-reset:r;display:grid;gap:10px}
+.reglas ol>li,.atasco>ol>li{counter-increment:r;display:grid;grid-template-columns:2em minmax(0,1fr);gap:4px;margin:0}
+.reglas ol>li::before,.atasco>ol>li::before{content:counter(r);font:800 24px/1.1 var(--f-disp);color:var(--rojo-t)}
+.prompt-t{font-weight:700}
+.prompt{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);overflow:hidden;--foco:#ffd84a}
+.prompt pre{font:15px/1.5 var(--f-mono);padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.prompt pre.texto,.prompt .texto{background:transparent;color:inherit;border-radius:0;border:0}
+.errores{display:grid;gap:10px;margin-top:8px}
+.errores dt{font:700 15px/1.3 var(--f-mono);color:var(--error);overflow-wrap:anywhere}
+.errores dd{margin:2px 0 0}
+.marcador{border-color:var(--amarilla);border-width:3px}
+.marcador-cols{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
+.marcador-cols li{margin:0;font:700 14px/1 var(--f-txt);padding:7px 9px;background:var(--panel);border-radius:3px}
+.colab{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.colab .btn{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-rojo);font-size:18px;min-height:52px;padding:12px 22px}
+.colab-pend{border:2px dashed var(--ink-2);border-radius:var(--r);padding:12px 14px;font-weight:700}
+.colab-nota{font-size:15px;color:var(--ink-2)}
+.colab.mini .btn{font-size:16px;min-height:44px;padding:8px 16px}
+.colab.mini .colab-pend{border:0;padding:0;font-weight:400;font-size:15px;color:var(--ink-2)}
+
+/* Entregables */
+.entregables{list-style:none;padding:0;display:grid;gap:4px}
+.entregables li{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.entregables input,.casilla{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--ink);border-radius:4px;background:var(--bg);display:grid;place-items:center;cursor:pointer}
+.entregables input:checked{background:var(--ink)}
+.entregables input:checked::after{content:"";width:8px;height:15px;border:solid var(--bg);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.entregables label{cursor:pointer;padding-top:1px}
+.entregables input:checked+label{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:1px}
+.entregables-cuenta{font:800 24px/1 var(--f-disp)}
+
+/* Glosario y comandos */
+.glosario{display:grid;grid-template-columns:minmax(4.5em,max-content) minmax(0,1fr);gap:10px 16px;align-items:baseline}
+.glosario dt{font:700 16px/1.3 var(--f-mono)}
+.glosario dt code{background:none;padding:0}
+
+/* Tablas */
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:left;font-weight:700;border-bottom:3px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+.n,td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.marca td{background:var(--amarilla-f)}
+@media (max-width:600px){
+  table{font-size:15px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--ink-2);font-weight:700}
+  .stack td:empty{display:none}
+}
+caption{caption-side:bottom;text-align:left;font-size:14px;color:var(--ink-2);padding-top:6px}
+
+/* Barras y gráficos */
+.barras{display:grid;gap:8px}
+.barras .fila{display:grid;grid-template-columns:minmax(5em,9em) minmax(0,1fr) auto;gap:10px;align-items:center}
+.barras .b{height:26px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.barras .b::before{content:"";display:block;height:100%;width:calc(var(--v) * 1%);background:var(--ink)}
+.barras .acento .b::before{background:var(--rojo)}
+.barras .pred .b::before{background:var(--amarilla)}
+.barras .fila b{font-variant-numeric:tabular-nums;font-weight:700}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico .eje{stroke:var(--line);stroke-width:1}
+.grafico .serie{fill:var(--ink)}
+.grafico .serie-2{fill:var(--rojo)}
+.grafico .linea{fill:none;stroke:var(--rojo);stroke-width:3}
+.grafico text{font:13px var(--f-txt);fill:var(--ink-2)}
+.grafico .etq{fill:var(--ink);font-weight:700}
+
+/* Tablero de estadio */
+.tablero{background:var(--code-bg);color:#f4eee8;border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;align-items:end}
+.tablero .eq{display:grid;justify-items:center;text-align:center}
+.tablero .nom{font:700 14px/1.2 var(--f-txt);color:#c9bdb5}
+.tablero .eq b{font:900 clamp(44px,9vw,72px)/.95 var(--f-disp);color:#ffd84a;font-variant-numeric:tabular-nums}
+.tablero .eq.tu b{color:#ffffff}
+.tablero .estado{grid-column:1/-1;text-align:center;font:700 15px/1.3 var(--f-txt);color:#c9bdb5;margin:0}
+
+/* Lado a lado y bloques de colores tipo Scratch, dibujo propio */
+.lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:start}
+.lado>*{margin:0}
+.bloques{display:flex;flex-direction:column;align-items:flex-start;padding:16px;background:#f3f0ec;border-radius:var(--r);font:700 16px/1.25 var(--f-txt);gap:0}
+.bk{--c:#2b2326;position:relative;background:var(--c);color:#fff;padding:9px 14px;border-radius:5px;margin-bottom:3px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bk::after{content:"";position:absolute;left:16px;bottom:-6px;width:20px;height:6px;background:var(--c);border-radius:0 0 4px 4px;z-index:1}
+.bk.ev{--c:#c8102e;border-radius:20px 20px 5px 5px;padding-top:14px}
+.bk.var{--c:#6b4f3a}
+.bk.ctl{--c:#ffd100;color:#16110f}
+.bk.c{padding:0;background:transparent;display:block}
+.bk.c::after{display:none}
+.bk.c>.bk-cab,.bk.c>.bk-medio{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--c);padding:9px 14px;border-radius:5px 5px 0 0}
+.bk.c>.bk-medio{border-radius:0}
+.bk-boca{border-left:16px solid var(--c);padding:3px 0 3px 0;display:flex;flex-direction:column;align-items:flex-start}
+.bk-pie{display:block;height:14px;width:90px;background:var(--c);border-radius:0 0 5px 5px}
+.slot{font-style:normal;background:#fff;color:#16110f;border-radius:12px;padding:1px 9px;font-weight:700}
+.bk.ctl .slot{background:#fff}
+
+/* Pasos numerados */
+.pasos{list-style:none;padding:0;counter-reset:p;display:grid;gap:12px}
+.pasos>li{counter-increment:p;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;margin:0;align-items:start}
+.pasos>li::before{content:counter(p);display:grid;place-items:center;height:44px;background:var(--ink);color:var(--bg);font:800 26px/1 var(--f-disp);border-radius:4px}
+
+/* Pie de página */
+.pie{padding:28px max(5vw,16px) 40px;border-top:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.pie-in{max-width:1160px;margin:0 auto;display:grid;gap:6px}
+
+/* Prompt de IA por ejercicio */
+.prompt-ej{border-top:1px solid var(--line);padding-top:4px}
+.prompt-ej>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--rojo-t)}
+.prompt-ej>summary::before{content:"+";font:800 22px/1 var(--f-disp)}
+.prompt-ej[open]>summary::before{content:"-"}
+.prompt-ej>summary::-webkit-details-marker{display:none}
+.prompt-ej>*+*{margin-top:10px}
+.prompt-ej>p{font-size:15px}
+.prompt-ej .prompt pre{max-height:340px;overflow:auto}
+
+</style>
+<style>
+.reto{border:3px solid var(--ink);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.reto>p{margin:0}
+.lista-corta{padding-left:22px;display:grid;gap:6px}
+
+/* La máquina de agrupar */
+.mq{display:grid;gap:14px;border:2px solid var(--line);border-radius:var(--r);padding:14px;overflow:hidden}
+.mq-t{font:800 24px/1.1 var(--f-disp)}
+.mq-linea{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);padding:10px 12px;overflow-x:auto;font:15px/1.6 var(--f-mono)}
+.mq-linea code{font:inherit;color:inherit;background:none;white-space:normal}
+.mq-linea span{border-radius:3px;padding:2px 0;white-space:nowrap}
+.mq-linea span.on{background:#ffd84a;color:#16110f}
+.mq-estado{font-weight:700;min-height:2.6em}
+.mq-pool{display:flex;flex-wrap:wrap;gap:8px}
+.mq-pool .mq-c{flex:1 1 150px;max-width:220px}
+.mq-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.mq-cols[hidden],.mq-pool[hidden]{display:none}
+.mq-col{display:grid;gap:6px;align-content:start;background:var(--panel);border-radius:var(--r);padding:10px}
+.mq-col-t{font:800 21px/1.1 var(--f-disp)}
+.mq-col-n{font-size:14px;color:var(--ink-2)}
+.mq-lista{display:grid;gap:6px}
+.mq-c{display:flex;align-items:center;gap:10px;min-height:44px;background:var(--bg);border:2px solid var(--line);border-left-width:8px;border-radius:var(--r);padding:4px 10px}
+.mq-c.eq-a{border-left-color:var(--rojo)}
+.mq-c.eq-u{border-left-color:var(--ink)}
+.mq-c.eq-c{border-left-color:var(--amarilla)}
+.mq-g{font:900 28px/1 var(--f-disp);min-width:22px;text-align:center}
+.mq-txt{font-size:14px;line-height:1.3;color:var(--ink-2);transition:opacity .3s}
+.mq-txt b{color:var(--ink);display:block}
+.mq.solo .mq-txt{opacity:.35}
+.mq.solo .mq-g{color:var(--rojo-t)}
+.mq-c.fuera{opacity:.3;text-decoration:line-through}
+.mq-cols .mq-lista{display:flex;flex-wrap:wrap}
+.mq-cols .mq-c{flex:1 1 140px}
+.mq-cols .mq-txt b{display:none}
+.mq-prom{font:15px/1.4 var(--f-mono);border-top:2px solid var(--ink);padding-top:6px}
+.mq-prom b{font:900 26px/1 var(--f-disp);display:block;margin-top:4px}
+.mq-prom[hidden],.mq-barras[hidden]{display:none}
+.mq-acc button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (prefers-reduced-motion: reduce){.mq-txt{transition:none}}
+
+.graf-espera{font-weight:700;color:var(--ink-2);border:2px dashed var(--line);border-radius:var(--r);padding:14px}
+.graf-espera[hidden],.graf-real[hidden]{display:none}
+.graf-real{display:grid;gap:14px}
+.graf-t{font:800 21px/1.1 var(--f-disp)}
+</style>
+
+</head>
+<body data-sesion="03">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="cab-top"><span>Taller de fútbol y datos</span><span>Fase 1. Python con datos de fútbol</span></div><header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 3</span><span>sábado 23 de enero de 2027</span></p><h1>¿Qué esconde una temporada entera?</h1><p class="cab-fin"><b>Al final tendrás</b>cinco hallazgos de una liga europea, cada uno con su código, su gráfico o tabla y una frase con el número.</p><p class="cab-num" aria-hidden="true">3</p></div></header><div class="franja"><div class="franja-in"><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hoy" aria-current="step">3</li><li class="">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="">5</li><li class="">6</li><li class="">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 3 de 12. Fase 1. Python con datos de fútbol.</p></nav><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-03.ipynb">Abrir el cuaderno en Colab</a></div></div></div>
+<nav class="indice" aria-label="En esta página"><ol><li><a href="#repaso">Repaso</a></li><li><a href="#idea">La idea</a></li><li><a href="#practica">Cuaderno</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
+<main id="contenido">
+<section class="parte" id="repaso" data-toc="Repaso">
+  <h2>Repaso sin mirar</h2>
+  <p>No cuenta para nada. Responde sin mirar tus apuntes. Si fallas, lee el porqué.</p>
+  <div class="repaso-lista">
+    <div class="pregunta" id="rq-empate">
+      <p class="de">De la sesión 2</p>
+      <p class="enunciado">¿Qué devuelve <code>resultado(2, 2)</code>?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false"><code>"E"</code></button><span class="porque" hidden>2 no es mayor que 2, así que el if da False. El elif da True porque los goles son iguales.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false"><code>"L"</code></button><span class="porque" hidden>Para L el local necesita más goles que la visita. Con 2 contra 2 no alcanza.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false"><code>"V"</code></button><span class="porque" hidden>Para V la visita necesita más goles. Aquí los dos metieron 2.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="pregunta" id="rq-contador">
+      <p class="de">De la sesión 2</p>
+      <p class="enunciado">Cuentas las victorias del local con un for. ¿Dónde va <code>contador = 0</code>?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">En la primera línea dentro del for.</button><span class="porque" hidden>Así el contador vuelve a 0 en cada partido. Al final vale 0 o 1.</span></li>
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Antes del for.</button><span class="porque" hidden>El contador se prepara una sola vez. Después, cada vuelta del for le suma 1 si gana el local.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Después del for.</button><span class="porque" hidden>Dentro del for Python intenta sumar a un contador que todavía no existe y sale NameError.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="respuesta" id="rq-posicion" data-acepta="0" data-tipo="numero" data-pista="Python cuenta las posiciones desde 0.">
+      <p class="de">De la sesión 1</p>
+      <label class="enunciado" for="rq-posicion-in">Con <code>goles = [1, 0, 8]</code>, ¿qué imprime <code>print(goles[1])</code>?</label><div class="resp-fila"><input type="text" id="rq-posicion-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>La posición 0 guarda el 1. La posición 1 guarda el 0.</p>
+    </div>
+    <div class="pregunta" id="rq-ochocero">
+      <p class="de">De la sesión 1</p>
+      <p class="enunciado">Alianza Lima metió 1.76 goles por partido en el Apertura. Sin el 8-0 contra Cusco baja a 1.38. ¿Por qué un solo partido lo mueve tanto?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque ese partido fue de local.</button><span class="porque" hidden>Dónde se jugó no entra en la cuenta. Lo que pesa son los 8 goles.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque al quitarlo quedan menos partidos.</button><span class="porque" hidden>Si quitas un partido de 1 gol, el promedio casi no cambia. Lo que pesa son los 8 goles.</span></li>
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Porque tiene muchos más goles que los demás, y el promedio reparte esos goles entre todos.</button><span class="porque" hidden>Los 8 goles se reparten entre los 17 partidos y suben el promedio de todos.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="respuesta" id="rq-casa" data-acepta="100" data-tipo="numero" data-pista="Es lo que la máquina le suma al local antes de comparar.">
+      <p class="de">De la sesión 0</p>
+      <label class="enunciado" for="rq-casa-in">En el juego de la sesión 0, ¿cuántos puntos le sumaba la máquina al equipo que juega en casa?</label><div class="resp-fila"><input type="text" id="rq-casa-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>La máquina sumaba 100 al local. Hoy vas a medir cuánto gana el local en una temporada entera.</p>
+    </div>
+  </div>
+</section>
+
+<section class="parte" id="idea" data-toc="La idea">
+  <h2>Antes de abrir la tabla</h2>
+  <p class="entrada">Hoy abres en Python una temporada entera de la Premier League 2025-26. Antes, dos cuentas en papel, sin código.</p>
+
+  <div class="reto">
+    <p class="tarjeta">Para pensar, 5 minutos en papel</p>
+    <p>La Premier tiene 20 equipos. Cada equipo recibe una vez en su casa a cada uno de los otros. ¿Cuántos partidos tiene la temporada?</p>
+    <div class="respuesta" id="r-premier" data-acepta="380" data-tipo="numero" data-pista="Cada uno de los 20 equipos recibe a 19 rivales.">
+      <label class="enunciado" for="r-premier-in">Partidos de la Premier en una temporada:</label><div class="resp-fila"><input type="text" id="r-premier-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>20 por 19 da 380. Cuando abras la tabla, cuenta sus filas.</p>
+    </div>
+    <p>La Liga 1 tiene 18 equipos. En el Apertura cada par de equipos juega una sola vez. ¿Cuántos partidos tiene el Apertura?</p>
+    <div class="respuesta" id="r-apertura" data-acepta="153" data-tipo="numero" data-pista="18 por 17 cuenta cada partido dos veces, una vez por cada equipo.">
+      <label class="enunciado" for="r-apertura-in">Partidos del Apertura:</label><div class="resp-fila"><input type="text" id="r-apertura-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>18 por 17 da 306. Así cada partido aparece dos veces, una por cada equipo. Son 306 / 2 = 153, el número de la sesión 2.</p>
+    </div>
+  </div>
+
+  <h3>Tres formas de decir "lo normal"</h3>
+  <p>Estos son los 8 partidos de local de Alianza Lima en el Apertura 2026:</p>
+  <div class="tabla">
+    <table>
+      <thead><tr><th>Rival</th><th class="n">Alianza</th><th class="n">Rival</th></tr></thead>
+      <tbody>
+        <tr><td>Comerciantes Unidos</td><td class="n">2</td><td class="n">1</td></tr>
+        <tr class="marca"><td>Cusco</td><td class="n">8</td><td class="n">0</td></tr>
+        <tr><td>Deportivo Moquegua</td><td class="n">2</td><td class="n">1</td></tr>
+        <tr><td>Juan Pablo II College</td><td class="n">2</td><td class="n">0</td></tr>
+        <tr><td>Los Chankas</td><td class="n">3</td><td class="n">0</td></tr>
+        <tr><td>Melgar</td><td class="n">3</td><td class="n">1</td></tr>
+        <tr><td>Sport Boys</td><td class="n">1</td><td class="n">0</td></tr>
+        <tr><td>Sporting Cristal</td><td class="n">1</td><td class="n">1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fuente">Fuente: datos/liga1_2026.csv, Apertura 2026, filtrado con pandas. Rivales en orden alfabético, no por fecha.</p>
+  <p>Los goles de Alianza son 2, 8, 2, 2, 3, 3, 1 y 1. Hay tres números que resumen esa lista:</p>
+  <ul class="lista-corta">
+    <li>La media es el promedio de siempre: el total entre la cantidad.</li>
+    <li>La mediana es el valor del medio cuando ordenas la lista de menor a mayor. Si quedan dos en el medio, es el promedio de esos dos.</li>
+    <li>La moda es el valor que más se repite. Aquí es 2, que sale tres veces.</li>
+  </ul>
+  <div class="respuesta" id="r-media" data-acepta="2.75" data-tipo="numero" data-tolerancia="0.01" data-pista="Suma los 8 números y divide entre 8.">
+    <label class="enunciado" for="r-media-in">¿Cuál es la media de goles de Alianza de local?</label><div class="resp-fila"><input type="text" id="r-media-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+    <p class="porque" hidden>2 + 8 + 2 + 2 + 3 + 3 + 1 + 1 = 22. Y 22 / 8 = 2.75.</p>
+  </div>
+  <div class="respuesta" id="r-mediana" data-acepta="2" data-tipo="numero" data-pista="Ordena: 1, 1, 2, 2, 2, 3, 3, 8. Los del medio son el cuarto y el quinto.">
+    <label class="enunciado" for="r-mediana-in">¿Cuál es la mediana?</label><div class="resp-fila"><input type="text" id="r-mediana-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+    <p class="porque" hidden>Ordenados quedan 1, 1, 2, 2, 2, 3, 3, 8. El cuarto y el quinto son 2 y 2. Su promedio es 2.</p>
+  </div>
+  <div class="pregunta" id="q-quita">
+    <p class="enunciado">Ahora quita el 8-0 contra Cusco. ¿Qué número cambia más?</p>
+    <ul class="ops">
+      <li><button type="button" class="op" data-ok="1" aria-pressed="false">La media.</button><span class="porque" hidden>Baja de 2.75 a 14 / 7 = 2.0. La mediana sigue en 2. Un partido raro mueve la media y casi no toca la mediana.</span></li>
+      <li><button type="button" class="op" data-ok="0" aria-pressed="false">La mediana.</button><span class="porque" hidden>Sin el 8 quedan 1, 1, 2, 2, 2, 3, 3. El del medio sigue siendo 2.</span></li>
+      <li><button type="button" class="op" data-ok="0" aria-pressed="false">Las dos cambian lo mismo.</button><span class="porque" hidden>Calcula las dos. La media baja a 2.0 y la mediana se queda en 2.</span></li>
+    </ul>
+  <p class="fb" aria-live="polite"></p></div>
+  <p>Con 380 partidos ya no lo harás a mano. pandas calcula cada una con una palabra.</p>
+</section>
+
+<section class="parte" id="practica" data-toc="Cuaderno">
+  <h2>La Premier en tu cuaderno</h2>
+  <p class="entrada">Ahora la temporada entera: 380 partidos con 132 datos cada uno. Abre el cuaderno de la sesión 3 y ejecuta primero la celda de preparación.</p>
+  <div class="colab"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-03.ipynb">Abrir el cuaderno en Colab</a><p class="colab-nota">Se abre con tu cuenta de Google. Antes de escribir, guarda una copia: Archivo, luego Guardar una copia en Drive.</p></div>
+  <p>En cada bloque, predice antes de ejecutar. En esta página solo verás totales y promedios del archivo. Los partidos uno por uno los ves en tu cuaderno.</p>
+
+  <article class="bloque" id="b-tabla"><p class="bloque-n"><span>Bloque 1 de 6</span><span class="bloque-barra" style="--p:16.7%" aria-hidden="true"></span></p>
+    <h3>Abrir una tabla</h3>
+    <p>pandas es una librería: código que otras personas escribieron para trabajar con tablas. <code>import</code> la trae a tu cuaderno.</p>
+    <p><code>read_csv</code> lee un archivo CSV, que es una tabla escrita como texto con comas entre las columnas. pandas lo abre como una hoja de cálculo. Cada fila es un partido y cada columna es un dato del partido.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Abrir la Premier</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Abrir la Premier"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos</span></span><span class="ln tn"><span class="t-k">import</span> pandas <span class="t-k">as</span> pd</span><span class="ln">URL_PREMIER = (<span class="t-s">&quot;https://www.football-data.co.uk/&quot;</span></span><span class="ln tn">               <span class="t-s">&quot;mmz4281/2526/E0.csv&quot;</span>)</span><span class="ln m tn">premier = pd.read_csv(URL_PREMIER)</span><span class="ln"><span class="t-sg"># 2. Mostrar</span></span><span class="ln tn"><span class="t-b">print</span>(premier.shape)</span><span class="ln"><span class="t-b">print</span>(<span class="t-b">len</span>(premier))</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>pd es el apodo corto de pandas.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>La dirección no entra en una línea. Dos textos seguidos se pegan en uno.</span></li><li style="--l:5"><span class="nl">Línea 5</span><span>Lee el archivo y lo guarda como tabla en premier.</span></li><li style="--l:7"><span class="nl">Línea 7</span><span>shape: filas y columnas.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-shape" data-opciones="(132, 380)|*(380, 132)|(20, 380)"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Qué imprime <code>print(premier.shape)</code>? Usa tu cuenta del papel.</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-shape-op" id="p-shape-op1" value="(132, 380)"><label for="p-shape-op1">(132, 380)</label><input type="radio" name="p-shape-op" id="p-shape-op2" value="(380, 132)" data-ok="1"><label for="p-shape-op2">(380, 132)</label><input type="radio" name="p-shape-op" id="p-shape-op3" value="(20, 380)"><label for="p-shape-op3">(20, 380)</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">(380, 132)
+380</pre><p class="porque">380 filas, una por partido, como en tu cuenta. 132 columnas con goles, tiros, tarjetas, árbitro y mucho más. len cuenta las filas.</p></div></div>
+    <p>Para mirar la tabla usa <code>head</code>, que muestra las 5 primeras filas. Con 132 columnas no se ve nada, así que elige seis:</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Mirar seis columnas</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Mirar seis columnas"><code><span class="ln">columnas = [<span class="t-s">&quot;Date&quot;</span>, <span class="t-s">&quot;HomeTeam&quot;</span>, <span class="t-s">&quot;AwayTeam&quot;</span>,</span><span class="ln">            <span class="t-s">&quot;FTHG&quot;</span>, <span class="t-s">&quot;FTAG&quot;</span>, <span class="t-s">&quot;FTR&quot;</span>]</span><span class="ln tn"><span class="t-b">print</span>(premier[columnas].head())</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>Una lista de nombres entre corchetes elige esas columnas.</span></li></ol></div></figure>
+    <p>En tu cuaderno sale una tablita de 5 filas y 6 columnas. Los nombres están en inglés:</p>
+    <div class="tabla">
+      <table class="stack">
+        <thead><tr><th>Columna</th><th>Qué guarda</th></tr></thead>
+        <tbody>
+          <tr><td><code>Date</code></td><td>La fecha, con el día primero.</td></tr>
+          <tr><td><code>HomeTeam</code>, <code>AwayTeam</code></td><td>El equipo local y el visitante.</td></tr>
+          <tr><td><code>FTHG</code>, <code>FTAG</code></td><td>Los goles del local y de la visita al final del partido.</td></tr>
+          <tr><td><code>FTR</code></td><td>El resultado: H gana el local, D empate, A gana la visita.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pregunta" id="q-fthg">
+      <p class="enunciado">¿Qué guarda la columna <code>FTHG</code>?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Los goles de los dos equipos juntos.</button><span class="porque" hidden>Esa columna no existe en el archivo. En el bloque 2 la vas a crear tú.</span></li>
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Los goles del local al final del partido.</button><span class="porque" hidden>Full Time Home Goals: goles del local cuando termina el partido.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">El resultado del partido.</button><span class="porque" hidden>El resultado está en FTR, con una letra: H, D o A.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p><code>head()</code> muestra solo 5 filas. La tabla sigue entera en <code>premier</code>, con sus 380 partidos.</p></aside>
+  <p><a class="bloque-sig" href="#b-columna">Siguiente: bloque 2 de 6</a></p></article>
+
+  <article class="bloque" id="b-columna"><p class="bloque-n"><span>Bloque 2 de 6</span><span class="bloque-barra" style="--p:33.3%" aria-hidden="true"></span></p>
+    <h3>Una columna y su promedio</h3>
+    <p><code>premier["FTHG"]</code> saca una columna entera: los goles del local en los 380 partidos. Funciona como una lista.</p>
+    <p><code>.mean()</code> le saca el promedio. Es el mismo <code>sum / len</code> de la sesión 1, en una palabra.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Promedio de goles</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Promedio de goles"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos (ya está premier)</span></span><span class="ln"><span class="t-sg"># 2. Calcular</span></span><span class="ln m tn"><span class="t-b">print</span>(premier[<span class="t-s">&quot;FTHG&quot;</span>].mean())</span><span class="ln tn"><span class="t-b">print</span>(premier[<span class="t-s">&quot;FTAG&quot;</span>].mean())</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>Promedio de goles del local.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>Promedio de goles de la visita.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-media" data-opciones="*Mayor|Menor|Igual"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿El promedio de goles del local será mayor, menor o igual que el de la visita?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-media-op" id="p-media-op1" value="Mayor" data-ok="1"><label for="p-media-op1">Mayor</label><input type="radio" name="p-media-op" id="p-media-op2" value="Menor"><label for="p-media-op2">Menor</label><input type="radio" name="p-media-op" id="p-media-op3" value="Igual"><label for="p-media-op3">Igual</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">1.5263157894736843
+1.2236842105263157</pre><p class="porque">El local mete 1.53 goles por partido y la visita 1.22. En casa se meten más goles.</p></div></div>
+    <p>Ahora una columna nueva. Cuando sumas dos columnas, pandas suma fila por fila los 380 partidos de una vez.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Columna nueva</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Columna nueva"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos (ya está premier)</span></span><span class="ln"><span class="t-sg"># 2. Calcular</span></span><span class="ln m tn">premier[<span class="t-s">&quot;goles&quot;</span>] = premier[<span class="t-s">&quot;FTHG&quot;</span>] + premier[<span class="t-s">&quot;FTAG&quot;</span>]</span><span class="ln"><span class="t-sg"># 3. Mostrar</span></span><span class="ln tn"><span class="t-b">print</span>(premier[<span class="t-s">&quot;goles&quot;</span>].mean())</span><span class="ln tn"><span class="t-b">print</span>(premier[<span class="t-s">&quot;goles&quot;</span>].median())</span><span class="ln tn"><span class="t-b">print</span>(premier[<span class="t-s">&quot;goles&quot;</span>].<span class="t-b">max</span>())</span><span class="ln tn"><span class="t-b">print</span>(premier[<span class="t-s">&quot;goles&quot;</span>].<span class="t-b">sum</span>() / <span class="t-b">len</span>(premier))</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>Columna nueva con los goles de cada partido.</span></li><li style="--l:5"><span class="nl">Línea 5</span><span>Media.</span></li><li style="--l:6"><span class="nl">Línea 6</span><span>Mediana.</span></li><li style="--l:7"><span class="nl">Línea 7</span><span>El partido con más goles.</span></li><li style="--l:8"><span class="nl">Línea 8</span><span>La cuenta de la sesión 1 da lo mismo que mean.</span></li></ol></div></figure>
+<pre class="salida">2.75
+3.0
+9
+2.75</pre>
+    <p class="fuente">Fuente: archivo E0 de la Premier 2025-26, calculado con pandas.</p>
+    <div class="pregunta" id="q-mediana">
+      <p class="enunciado">La media es 2.75 y la mediana 3.0. ¿Por qué no son iguales?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Muchos partidos de 0, 1 y 2 goles bajan la media, pero el partido del medio igual tiene 3.</button><span class="porque" hidden>La mediana mira solo el partido del medio. La media reparte todos los goles por igual.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque la mediana redondea la media.</button><span class="porque" hidden>La mediana no redondea nada. Es el valor del partido que queda al medio cuando los ordenas.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque una de las dos está mal calculada.</button><span class="porque" hidden>Las dos están bien. Miden cosas distintas, como viste con Alianza.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>El nombre de la columna va entre comillas. Sin comillas, <code>premier[FTHG]</code> busca una variable llamada FTHG y sale <code>NameError: name 'FTHG' is not defined</code>.</p></aside>
+  <p><a class="bloque-sig" href="#b-filtro">Siguiente: bloque 3 de 6</a></p></article>
+
+  <article class="bloque" id="b-filtro"><p class="bloque-n"><span>Bloque 3 de 6</span><span class="bloque-barra" style="--p:50.0%" aria-hidden="true"></span></p>
+    <h3>Filtrar: quedarse con algunas filas</h3>
+    <p>Un filtro se queda con las filas que cumplen una condición. Es el if de la sesión 2, hecho con los 380 partidos a la vez.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Arsenal en casa</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Arsenal en casa"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos (ya está premier)</span></span><span class="ln"><span class="t-sg"># 2. Filtrar</span></span><span class="ln m tn">arsenal_casa = premier[premier[<span class="t-s">&quot;HomeTeam&quot;</span>] == <span class="t-s">&quot;Arsenal&quot;</span>]</span><span class="ln"><span class="t-sg"># 3. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-b">len</span>(arsenal_casa))</span><span class="ln"><span class="t-b">print</span>(<span class="t-b">round</span>(arsenal_casa[<span class="t-s">&quot;FTHG&quot;</span>].mean(), <span class="t-n">2</span>))</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>Solo las filas con Arsenal de local.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-arsenal" data-opciones="380|*19|38"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Cuántas filas tiene <code>arsenal_casa</code>? Es el primer número que imprime.</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-arsenal-op" id="p-arsenal-op1" value="380"><label for="p-arsenal-op1">380</label><input type="radio" name="p-arsenal-op" id="p-arsenal-op2" value="19" data-ok="1"><label for="p-arsenal-op2">19</label><input type="radio" name="p-arsenal-op" id="p-arsenal-op3" value="38"><label for="p-arsenal-op3">38</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">19
+2.16</pre><p class="porque">Arsenal recibe una vez a cada uno de los otros 19 equipos. En casa metió 2.16 goles por partido.</p></div></div>
+    <p>Por dentro, pandas hace una pregunta de sí o no para cada fila. <code>premier["HomeTeam"] == "Arsenal"</code> da una columna de 380 True y False. Los corchetes de afuera se quedan con las filas True.</p>
+    <p>Sirve con cualquier comparación. Así encuentras los partidos de 7 goles o más:</p>
+<figure class="codigo"><figcaption class="codigo-bar"><span>Partidos locos</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Partidos locos"><code><span class="ln"><span class="t-sg"># 1. Filtrar</span></span><span class="ln">locos = premier[premier[<span class="t-s">&quot;goles&quot;</span>] &gt;= <span class="t-n">7</span>]</span><span class="ln"><span class="t-sg"># 2. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-b">len</span>(locos))</span></code></pre></div></figure>
+<pre class="salida">7</pre>
+    <p>Siete partidos locos en la temporada. ¿Cuál fue el de 9 goles? En tu cuaderno, <code>print(locos[columnas])</code> te lo dice.</p>
+    <div class="pregunta" id="q-truefalse">
+      <p class="enunciado">¿Qué es <code>premier["HomeTeam"] == "Arsenal"</code> sin los corchetes de afuera?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Los 19 partidos de Arsenal en casa.</button><span class="porque" hidden>Esos salen recién cuando pones la pregunta dentro de premier[ ].</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">El número 19.</button><span class="porque" hidden>Para contar filas necesitas len. La comparación sola no cuenta nada.</span></li>
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Una columna de 380 True y False, uno por partido.</button><span class="porque" hidden>Es la pregunta de sí o no. Los corchetes de afuera la usan para elegir las filas True.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Dentro del filtro van dos signos <code>==</code>. Con uno solo sale <code>SyntaxError: cannot assign to subscript here. Maybe you meant '==' instead of '='?</code></p></aside>
+  <p><a class="bloque-sig" href="#b-ordenar">Siguiente: bloque 4 de 6</a></p></article>
+
+  <article class="bloque" id="b-ordenar"><p class="bloque-n"><span>Bloque 4 de 6</span><span class="bloque-barra" style="--p:66.7%" aria-hidden="true"></span></p>
+    <h3>Ordenar y contar</h3>
+    <p><code>sort_values</code> ordena la tabla por una columna. Con <code>ascending=False</code> va de mayor a menor.</p>
+    <p><code>value_counts</code> cuenta cuántas veces sale cada valor de una columna.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Ordenar y contar</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Ordenar y contar"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos (ya está premier)</span></span><span class="ln"><span class="t-sg"># 2. Calcular</span></span><span class="ln m tn">ordenados = premier.sort_values(<span class="t-s">&quot;goles&quot;</span>, ascending=<span class="t-k">False</span>)</span><span class="ln"><span class="t-sg"># 3. Mostrar</span></span><span class="ln tn"><span class="t-b">print</span>(ordenados[<span class="t-s">&quot;goles&quot;</span>].head(<span class="t-n">2</span>))</span><span class="ln tn"><span class="t-b">print</span>(premier[<span class="t-s">&quot;FTR&quot;</span>].value_counts())</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>De más goles a menos.</span></li><li style="--l:5"><span class="nl">Línea 5</span><span>Los dos primeros de la tabla ordenada.</span></li><li style="--l:6"><span class="nl">Línea 6</span><span>Cuenta las H, las D y las A.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-ftr" data-opciones="*H, gana el local|D, empate|A, gana la visita"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">En la segunda parte de la salida, ¿qué letra sale primero, con más partidos?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-ftr-op" id="p-ftr-op1" value="H, gana el local" data-ok="1"><label for="p-ftr-op1">H, gana el local</label><input type="radio" name="p-ftr-op" id="p-ftr-op2" value="D, empate"><label for="p-ftr-op2">D, empate</label><input type="radio" name="p-ftr-op" id="p-ftr-op3" value="A, gana la visita"><label for="p-ftr-op3">A, gana la visita</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">131    9
+159    8
+Name: goles, dtype: int64
+FTR
+H    162
+A    114
+D    104
+Name: count, dtype: int64</pre><p class="porque">El local ganó 162, la visita 114 y hubo 104 empates. Arriba, el número de la izquierda es la fila: la fila 131 tuvo 9 goles y la 159, 8.</p></div></div>
+    <p class="fuente">Fuente: archivo E0 de la Premier 2025-26, contado con pandas.</p>
+    <div class="pregunta" id="q-asc">
+      <p class="enunciado">¿Qué cambia si quitas <code>ascending=False</code>?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Nada, sort_values siempre ordena de mayor a menor.</button><span class="porque" hidden>Sin ascending=False, sort_values ordena de menor a mayor.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Sale un error.</button><span class="porque" hidden>ascending es opcional. Si no lo pones, sort_values usa de menor a mayor.</span></li>
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Ordena de menor a mayor y arriba quedan los partidos de 0 goles.</button><span class="porque" hidden>ascending quiere decir ascendente, de menor a mayor. Es lo que hace sort_values si no le dices nada.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p><code>value_counts</code> ordena por cuántas veces sale cada valor, no por el valor. Por eso sale H, A, D y no en orden de letras.</p></aside>
+  <p><a class="bloque-sig" href="#b-agrupar">Siguiente: bloque 5 de 6</a></p></article>
+
+  <article class="bloque" id="b-agrupar"><p class="bloque-n"><span>Bloque 5 de 6</span><span class="bloque-barra" style="--p:83.3%" aria-hidden="true"></span></p>
+    <h3>Agrupar: una tablita por equipo</h3>
+    <p><code>groupby</code> separa los partidos en montones, uno por equipo. Después eliges una columna y sacas el promedio de cada montón.</p>
+    <p>Pruébalo con 25 partidos de la Liga 1: los de local de Alianza Lima, Universitario y Sporting Cristal en el Apertura 2026. Toca los botones en orden.</p>
+
+    <div class="mq" id="mq">
+      <p class="mq-t">La máquina de agrupar</p>
+      <p class="mq-linea"><code><span id="mq-l0">liga1</span><span id="mq-l1">.groupby("local")</span><span id="mq-l2">["goles_local"]</span><span id="mq-l3">.mean()</span></code></p>
+      <div class="acciones mq-acc">
+        <button type="button" id="mq-b1">1. Agrupar por local</button>
+        <button type="button" id="mq-b2" disabled>2. Elegir goles_local</button>
+        <button type="button" id="mq-b3" disabled>3. Sacar el promedio</button>
+      </div>
+      <p class="mq-estado" id="mq-estado" aria-live="polite">25 partidos mezclados. Cada tarjeta es un partido de local. El número grande son los goles del local.</p>
+      <div class="mq-pool" id="mq-pool"></div>
+      <div class="mq-cols" id="mq-cols" hidden></div>
+      <div class="barras mq-barras" id="mq-barras" role="img" aria-label="Promedio de goles de local" hidden></div>
+      <div class="acciones mq-acc">
+        <button type="button" class="sec" id="mq-quita" aria-pressed="false" disabled>Quitar el 8-0</button>
+        <button type="button" class="sec" id="mq-reset">Mezclar otra vez</button>
+      </div>
+    </div>
+    <p class="fuente">Fuente: datos/liga1_2026.csv, Apertura 2026. Promedios calculados con pandas.</p>
+
+    <div class="pregunta" id="q-sin8">
+      <p class="enunciado">Antes de tocar "Quitar el 8-0", piensa: sin ese partido, ¿qué equipo mete más goles de local?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Alianza Lima, sigue arriba.</button><span class="porque" hidden>Sin el 8-0, Alianza baja a 14 / 7 = 2.0. Sporting Cristal tiene 2.12.</span></li>
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Sporting Cristal.</button><span class="porque" hidden>Alianza baja a 14 / 7 = 2.0 y Cristal sigue con 2.12. Un solo partido decidía quién iba primero.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Universitario.</button><span class="porque" hidden>Universitario se queda en 1.67. Quitar un partido de Alianza no cambia sus números.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+
+    <p>Con la Premier es la misma línea, con otros nombres de columna:</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Goles de local por equipo</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Goles de local por equipo"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos (ya está premier)</span></span><span class="ln"><span class="t-sg"># 2. Calcular</span></span><span class="ln m tn">goles_casa = premier.groupby(<span class="t-s">&quot;HomeTeam&quot;</span>)[<span class="t-s">&quot;FTHG&quot;</span>].mean()</span><span class="ln">goles_casa = goles_casa.sort_values(ascending=<span class="t-k">False</span>)</span><span class="ln"><span class="t-sg"># 3. Mostrar</span></span><span class="ln tn"><span class="t-b">print</span>(goles_casa.<span class="t-b">round</span>(<span class="t-n">2</span>).head(<span class="t-n">3</span>))</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>Un montón por equipo local, y el promedio de cada uno.</span></li><li style="--l:6"><span class="nl">Línea 6</span><span>round(2) redondea toda la columna.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-casa" data-opciones="Arsenal|Liverpool|*Man City|Chelsea"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Qué equipo crees que metió más goles por partido de local?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-casa-op" id="p-casa-op1" value="Arsenal"><label for="p-casa-op1">Arsenal</label><input type="radio" name="p-casa-op" id="p-casa-op2" value="Liverpool"><label for="p-casa-op2">Liverpool</label><input type="radio" name="p-casa-op" id="p-casa-op3" value="Man City" data-ok="1"><label for="p-casa-op3">Man City</label><input type="radio" name="p-casa-op" id="p-casa-op4" value="Chelsea"><label for="p-casa-op4">Chelsea</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">HomeTeam
+Man City      2.37
+Arsenal       2.16
+Man United    2.05
+Name: FTHG, dtype: float64</pre><p class="porque">Man City metió 2.37 goles por partido en casa. Arsenal, 2.16.</p></div></div>
+    <p>Ahora las tarjetas. ¿Qué árbitro saca más amarillas por partido?</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Amarillas por árbitro</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Amarillas por árbitro"><code><span class="ln"><span class="t-sg"># 1. Calcular una columna nueva</span></span><span class="ln tn">premier[<span class="t-s">&quot;amarillas&quot;</span>] = premier[<span class="t-s">&quot;HY&quot;</span>] + premier[<span class="t-s">&quot;AY&quot;</span>]</span><span class="ln"><span class="t-sg"># 2. Calcular el promedio de cada árbitro</span></span><span class="ln tn">grupos = premier.groupby(<span class="t-s">&quot;Referee&quot;</span>)</span><span class="ln">por_arbitro = grupos[<span class="t-s">&quot;amarillas&quot;</span>].mean()</span><span class="ln">por_arbitro = por_arbitro.sort_values(ascending=<span class="t-k">False</span>)</span><span class="ln m tn">partidos_arbitro = premier[<span class="t-s">&quot;Referee&quot;</span>].value_counts()</span><span class="ln"><span class="t-sg"># 3. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(por_arbitro.<span class="t-b">round</span>(<span class="t-n">1</span>).head(<span class="t-n">2</span>))</span><span class="ln tn"><span class="t-b">print</span>(partidos_arbitro[<span class="t-s">&quot;M Donohue&quot;</span>])</span><span class="ln"><span class="t-b">print</span>(partidos_arbitro[<span class="t-s">&quot;S Attwell&quot;</span>])</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>HY y AY: amarillas del local y de la visita.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>Referee es la columna del árbitro. Un montón por árbitro.</span></li><li style="--l:7"><span class="nl">Línea 7</span><span>Cuántos partidos dirigió cada uno.</span></li><li style="--l:10"><span class="nl">Línea 10</span><span>Se busca por nombre, como en un diccionario.</span></li></ol></div></figure>
+<pre class="salida">Referee
+M Donohue    5.0
+S Attwell    4.6
+Name: amarillas, dtype: float64
+3
+25</pre>
+    <p class="fuente">Fuente: archivo E0 de la Premier 2025-26, agrupado con pandas.</p>
+    <div class="pregunta" id="q-arbitro">
+      <p class="enunciado">¿A quién le crees más que es el árbitro más tarjetero?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">A M Donohue, porque su promedio es más alto.</button><span class="porque" hidden>Su promedio sale de solo 3 partidos. Uno con muchas tarjetas lo sube todo, como el 8-0 de Alianza.</span></li>
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">A S Attwell.</button><span class="porque" hidden>Su 4.6 sale de 25 partidos. El 5.0 de M Donohue sale de 3, y en 3 partidos la suerte pesa mucho.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">A los dos por igual.</button><span class="porque" hidden>El 4.6 de S Attwell se apoya en 25 partidos, más de ocho veces los datos de M Donohue.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota idea"><p class="nota-t">Idea clave</p><p>Un promedio hecho con pocos partidos engaña. Antes de creerle a un promedio, mira de cuántos partidos sale.</p></aside>
+  <p><a class="bloque-sig" href="#b-graficos">Siguiente: bloque 6 de 6</a></p></article>
+
+  <article class="bloque" id="b-graficos"><p class="bloque-n"><span>Bloque 6 de 6</span><span class="bloque-barra" style="--p:100.0%" aria-hidden="true"></span></p>
+    <h3>Gráficos: barras e histograma</h3>
+    <p>Un gráfico de barras compara un número entre equipos. Un histograma cuenta cuántas veces sale cada valor: cuántos partidos tuvieron 0 goles, cuántos 1, cuántos 2, y así.</p>
+    <p><code>plt</code> ya viene importado en la celda de preparación del cuaderno.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Dos gráficos</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Dos gráficos"><code><span class="ln"><span class="t-sg"># 1. Mostrar las barras</span></span><span class="ln tn">goles_casa.plot(kind=<span class="t-s">&quot;bar&quot;</span>, title=<span class="t-s">&quot;Goles de local&quot;</span>)</span><span class="ln">plt.show()</span><span class="ln"><span class="t-sg"># 2. Mostrar el histograma</span></span><span class="ln m tn">premier[<span class="t-s">&quot;goles&quot;</span>].plot(kind=<span class="t-s">&quot;hist&quot;</span>, bins=<span class="t-n">10</span>,</span><span class="ln">                      title=<span class="t-s">&quot;Goles por partido&quot;</span>)</span><span class="ln">plt.show()</span><span class="ln"><span class="t-sg"># 3. Mostrar las dos cantidades más comunes</span></span><span class="ln"><span class="t-b">print</span>(premier[<span class="t-s">&quot;goles&quot;</span>].value_counts().head(<span class="t-n">2</span>))</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>kind="bar": tipo barras.</span></li><li style="--l:5"><span class="nl">Línea 5</span><span>bins=10: diez cajas, una por cada cantidad de goles de 0 a 9.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-graf" data-opciones="1 gol|2 goles|*3 goles|4 goles"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">Dibuja en papel cómo crees que se ve el histograma. ¿Qué barra es la más alta?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-graf-op" id="p-graf-op1" value="1 gol"><label for="p-graf-op1">1 gol</label><input type="radio" name="p-graf-op" id="p-graf-op2" value="2 goles"><label for="p-graf-op2">2 goles</label><input type="radio" name="p-graf-op" id="p-graf-op3" value="3 goles" data-ok="1"><label for="p-graf-op3">3 goles</label><input type="radio" name="p-graf-op" id="p-graf-op4" value="4 goles"><label for="p-graf-op4">4 goles</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">goles
+3    101
+2     91
+Name: count, dtype: int64</pre><p class="porque">La barra de 3 goles es la más alta, con 101 partidos. La de 2 goles la sigue de cerca, con 91.</p></div></div>
+    <p class="graf-espera" id="graf-espera">Los dos gráficos aparecen aquí cuando veas la salida real.</p>
+    <div class="graf-real" id="graf-real">
+      <p class="graf-t">Goles por partido de local</p>
+      <figure class="grafico"><svg id="g-casa" role="img" aria-label="Goles por partido de local de los 20 equipos de la Premier 2025-26. Man City primero con 2.37, Burnley último con 0.95."></svg></figure>
+      <p class="graf-t">Goles por partido</p>
+      <figure class="grafico"><svg id="g-hist" role="img" aria-label="Histograma de goles por partido. 0 goles 27 partidos, 1 gol 53, 2 goles 91, 3 goles 101, 4 goles 59, 5 goles 33, 6 goles 9, 7 goles 5, 8 goles 1, 9 goles 1."></svg></figure>
+      <p class="fuente">Fuente: archivo E0 de la Premier 2025-26, calculado con pandas. En Colab las barras salen paradas y en negro.</p>
+    </div>
+    <div class="pregunta" id="q-simetria">
+      <p class="enunciado">¿Por qué el histograma no es simétrico?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">No puede haber menos de 0 goles, pero sí 9. La cola larga queda a la derecha.</button><span class="porque" hidden>El lado izquierdo choca con el 0. El derecho puede estirarse hasta partidos como el de 9 goles.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque pandas lo dibuja mal.</button><span class="porque" hidden>pandas dibuja lo que cuenta. La forma viene de los partidos.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque el local mete más goles.</button><span class="porque" hidden>La columna goles suma los dos equipos. Quién mete más no cambia la forma.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Si olvidas <code>plt.show()</code>, a veces sale un texto raro encima del gráfico, como <code>&lt;Axes: title={'center': 'Goles de local'}, xlabel='HomeTeam'&gt;</code>. <code>plt.show()</code> lo deja limpio.</p></aside>
+  </article>
+
+  <h3>Tu Marcador en pandas</h3>
+  <p>Al final de la reunión cargas tu propio Marcador. Es lo mismo que hiciste con la Premier: una tabla, un filtro y un len.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Tu Marcador</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Tu Marcador"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos</span></span><span class="ln tn">marcador = pd.read_csv(URL_MARCADOR)</span><span class="ln"><span class="t-sg"># 2. Filtrar: solo los partidos que ya se jugaron</span></span><span class="ln tn">marcador = marcador.dropna(subset=[<span class="t-s">&quot;resultado&quot;</span>])</span><span class="ln m tn">acerte = marcador[<span class="t-s">&quot;lean&quot;</span>] == marcador[<span class="t-s">&quot;resultado&quot;</span>]</span><span class="ln">aciertos = marcador[acerte]</span><span class="ln"><span class="t-sg"># 3. Calcular</span></span><span class="ln">exactitud_lean = <span class="t-b">len</span>(aciertos) / <span class="t-b">len</span>(marcador) * <span class="t-n">100</span></span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Acerté {len(aciertos)} de {len(marcador)}: &quot;</span></span><span class="ln">      <span class="t-s">f&quot;{round(exactitud_lean, 1)} %&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>El cuaderno guarda la dirección de tu hoja.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>dropna quita las filas sin resultado.</span></li><li style="--l:5"><span class="nl">Línea 5</span><span>True cuando tu letra coincide con el resultado.</span></li></ol></div></figure>
+  <p>Para leer tu hoja, el cuaderno necesita su dirección:</p>
+  <ol class="pasos">
+    <li><span>Alen te manda un link largo. Empieza con https://docs.google.com y termina en output=csv.</span></li>
+    <li><span>En el cuaderno busca la celda que dice <code>URL_MARCADOR = ""</code>.</span></li>
+    <li><span>Pon el cursor entre las dos comillas y pega el link. Las comillas se quedan.</span></li>
+    <li><span>Ejecuta esa celda. Debe decir "Listo. Voy a leer tu Marcador."</span></li>
+  </ol>
+  <p>Si dejas las comillas vacías, el cuaderno usa un Marcador de muestra. Con la muestra imprime:</p>
+<pre class="salida">Acerté 3 de 8: 37.5 %</pre>
+  <p class="fuente">Muestra: partidos y resultados reales de la Liga 1 2026, de datos/liga1_2026.csv. Los pronósticos de la muestra son inventados. Tu número sale de tu hoja.</p>
+</section>
+
+<section class="parte" id="ejemplo" data-toc="Ejemplo">
+  <h2>Ordena, completa y escribe</h2>
+  <p class="entrada">Primero ordenas código ya escrito. Después llenas huecos. En la misión escribes el tuyo.</p>
+
+  <div class="parsons" id="pz-chelsea" data-solucion="[[&quot;chelsea = premier[premier[\&quot;AwayTeam\&quot;] == \&quot;Chelsea\&quot;]&quot;], [&quot;promedio = chelsea[\&quot;FTAG\&quot;].mean()&quot;], [&quot;promedio = round(promedio, 2)&quot;], [&quot;print(f\&quot;Chelsea metió {promedio} goles de visita\&quot;)&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena las líneas para que el programa imprima cuántos goles metió Chelsea por partido de visita. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-chelsea-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-chelsea-tb"><li data-d="0"><button type="button" class="pz-l" data-t="promedio = chelsea[&quot;FTAG&quot;].mean()">promedio = chelsea[&quot;FTAG&quot;].mean()</button></li><li data-d="1"><button type="button" class="pz-l" data-t="chelsea = premier[&quot;AwayTeam&quot;] == &quot;Chelsea&quot;">chelsea = premier[&quot;AwayTeam&quot;] == &quot;Chelsea&quot;</button></li><li data-d="0"><button type="button" class="pz-l" data-t="print(f&quot;Chelsea metió {promedio} goles de visita&quot;)">print(f&quot;Chelsea metió {promedio} goles de visita&quot;)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="chelsea = premier[premier[&quot;AwayTeam&quot;] == &quot;Chelsea&quot;]">chelsea = premier[premier[&quot;AwayTeam&quot;] == &quot;Chelsea&quot;]</button></li><li data-d="0"><button type="button" class="pz-l" data-t="promedio = round(promedio, 2)">promedio = round(promedio, 2)</button></li></ol></div><div><p class="pz-t" id="pz-chelsea-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-chelsea-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>Primero el filtro, después el promedio, después el redondeo y al final el print. Imprime Chelsea metió 1.68 goles de visita. La línea sin premier[ ] afuera da la columna de True y False, no las filas.</p></div>
+
+  <div class="parsons" id="pz-top3" data-solucion="[[&quot;premier[\&quot;goles\&quot;] = premier[\&quot;FTHG\&quot;] + premier[\&quot;FTAG\&quot;]&quot;], [&quot;ordenados = premier.sort_values(\&quot;goles\&quot;, ascending=False)&quot;], [&quot;tres = ordenados.head(3)&quot;], [&quot;print(tres[columnas])&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena las líneas para ver los tres partidos con más goles. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-top3-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-top3-tb"><li data-d="0"><button type="button" class="pz-l" data-t="tres = ordenados.head(3)">tres = ordenados.head(3)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="premier[&quot;goles&quot;] = premier[&quot;FTHG&quot;] + premier[&quot;FTAG&quot;]">premier[&quot;goles&quot;] = premier[&quot;FTHG&quot;] + premier[&quot;FTAG&quot;]</button></li><li data-d="0"><button type="button" class="pz-l" data-t="ordenados = premier.sort_values(&quot;goles&quot;, ascending=False)">ordenados = premier.sort_values(&quot;goles&quot;, ascending=False)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="print(tres[columnas])">print(tres[columnas])</button></li><li data-d="1"><button type="button" class="pz-l" data-t="ordenados = premier.sort_values(&quot;goles&quot;)">ordenados = premier.sort_values(&quot;goles&quot;)</button></li></ol></div><div><p class="pz-t" id="pz-top3-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-top3-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>Sin la columna goles no hay nada que ordenar. Sin ascending=False quedarían arriba los partidos de 0 goles.</p></div>
+
+  <div class="parsons" id="pz-visita" data-solucion="[[&quot;visita = premier.groupby(\&quot;AwayTeam\&quot;)[\&quot;FTAG\&quot;].mean()&quot;], [&quot;visita = visita.sort_values(ascending=False)&quot;], [&quot;visita.plot(kind=\&quot;bar\&quot;)&quot;], [&quot;plt.show()&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena las líneas para dibujar los goles de visita de cada equipo, de mayor a menor. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-visita-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-visita-tb"><li data-d="0"><button type="button" class="pz-l" data-t="visita = visita.sort_values(ascending=False)">visita = visita.sort_values(ascending=False)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="visita.plot(kind=&quot;bar&quot;)">visita.plot(kind=&quot;bar&quot;)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="visita = premier.groupby(&quot;AwayTeam&quot;)[&quot;FTAG&quot;].mean()">visita = premier.groupby(&quot;AwayTeam&quot;)[&quot;FTAG&quot;].mean()</button></li><li data-d="1"><button type="button" class="pz-l" data-t="visita = premier.groupby(&quot;AwayTeam&quot;).mean()">visita = premier.groupby(&quot;AwayTeam&quot;).mean()</button></li><li data-d="0"><button type="button" class="pz-l" data-t="plt.show()">plt.show()</button></li></ol></div><div><p class="pz-t" id="pz-visita-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-visita-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>Arriba quedan Chelsea y Man City, con 1.68 goles por partido de visita. La línea que sobra no elige la columna FTAG: pandas no sabe de qué columna sacar el promedio.</p></div>
+
+  <h3>Ejemplo resuelto: Liverpool de local</h3>
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ejemplo resuelto</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Liverpool de local</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Liverpool de local"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos (ya está premier)</span></span><span class="ln"><span class="t-sg"># 2. Filtrar</span></span><span class="ln">liverpool = premier[premier[<span class="t-s">&quot;HomeTeam&quot;</span>] == <span class="t-s">&quot;Liverpool&quot;</span>]</span><span class="ln"><span class="t-sg"># 3. Calcular</span></span><span class="ln">promedio = liverpool[<span class="t-s">&quot;FTHG&quot;</span>].mean()</span><span class="ln m tn">ganados = liverpool[liverpool[<span class="t-s">&quot;FTR&quot;</span>] == <span class="t-s">&quot;H&quot;</span>]</span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Liverpool metió {round(promedio, 2)} goles &quot;</span></span><span class="ln">      <span class="t-s">f&quot;por partido de local&quot;</span>)</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Ganó {len(ganados)} de {len(liverpool)} en casa&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:6"><span class="nl">Línea 6</span><span>Un segundo filtro, sobre la tabla ya filtrada.</span></li></ol></div></figure>
+<pre class="salida">Liverpool metió 1.79 goles por partido de local
+Ganó 10 de 19 en casa</pre>
+  </div>
+
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ahora tú: un paso en blanco. Man City de local</p>
+<figure class="codigo" id="hueco-city" data-huecos><figcaption class="codigo-bar"><span>Con un hueco</span></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Con un hueco"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos (ya está premier)</span></span><span class="ln"><span class="t-sg"># 2. Filtrar</span></span><span class="ln">city = premier[ <input type="text" class="hueco" id="hueco-city-h1" aria-label="Hueco 1" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="premier[&quot;HomeTeam&quot;] == &quot;Man City&quot;|premier[&#x27;HomeTeam&#x27;] == &#x27;Man City&#x27;" style="--w:33"> ]</span><span class="ln"><span class="t-sg"># 3. Calcular</span></span><span class="ln">promedio = city[<span class="t-s">&quot;FTHG&quot;</span>].mean()</span><span class="ln">ganados = city[city[<span class="t-s">&quot;FTR&quot;</span>] == <span class="t-s">&quot;H&quot;</span>]</span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Man City metió {round(promedio, 2)} goles &quot;</span></span><span class="ln">      <span class="t-s">f&quot;por partido de local&quot;</span>)</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Ganó {len(ganados)} de {len(city)} en casa&quot;</span>)</span></code></pre></div><div class="huecos-acc acciones"><button type="button" class="huecos-ok">Comprobar huecos</button></div><p class="fb huecos-fb" aria-live="polite"></p></figure>
+    <p>Si está bien, en tu cuaderno imprime:</p>
+<pre class="salida">Man City metió 2.37 goles por partido de local
+Ganó 14 de 19 en casa</pre>
+  </div>
+
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ahora tú: dos pasos en blanco. Man City de visita</p>
+    <p>Ojo: de visita los goles están en FTAG y la victoria es "A".</p>
+<figure class="codigo" id="hueco-fuera" data-huecos><figcaption class="codigo-bar"><span>Con dos pasos en blanco</span></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Con dos pasos en blanco"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos (ya está premier)</span></span><span class="ln"><span class="t-sg"># 2. Filtrar</span></span><span class="ln">city_fuera = premier[ <input type="text" class="hueco" id="hueco-fuera-h1" aria-label="Hueco 1" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="premier[&quot;AwayTeam&quot;] == &quot;Man City&quot;|premier[&#x27;AwayTeam&#x27;] == &#x27;Man City&#x27;" style="--w:33"> ]</span><span class="ln"><span class="t-sg"># 3. Calcular</span></span><span class="ln">promedio = <input type="text" class="hueco" id="hueco-fuera-h2" aria-label="Hueco 2" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="city_fuera[&quot;FTAG&quot;].mean()|city_fuera[&#x27;FTAG&#x27;].mean()" style="--w:25"></span><span class="ln">ganados = city_fuera[ <input type="text" class="hueco" id="hueco-fuera-h3" aria-label="Hueco 3" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="city_fuera[&quot;FTR&quot;] == &quot;A&quot;|city_fuera[&#x27;FTR&#x27;] == &#x27;A&#x27;" style="--w:24"> ]</span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Man City metió {round(promedio, 2)} goles &quot;</span></span><span class="ln">      <span class="t-s">f&quot;por partido de visita&quot;</span>)</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Ganó {len(ganados)} de {len(city_fuera)} fuera&quot;</span>)</span></code></pre></div><div class="huecos-acc acciones"><button type="button" class="huecos-ok">Comprobar huecos</button></div><p class="fb huecos-fb" aria-live="polite"></p></figure>
+    <p>Si está bien, en tu cuaderno imprime:</p>
+<pre class="salida">Man City metió 1.68 goles por partido de visita
+Ganó 9 de 19 fuera</pre>
+  </div>
+</section>
+
+<section class="parte campo" id="mision" data-toc="Misión">
+  <h2>Misión para el sábado 30 de enero</h2>
+  <p class="entrada">Esta semana buscas cinco hallazgos en una temporada entera de una liga europea. Un hallazgo es un número que nadie te contó, con su prueba en código.</p>
+
+  <div class="niveles">
+    <div class="nivel" data-nivel="calentamiento"><header class="nivel-cab"><h3>Calentamiento</h3><p>1 hora. Obligatorio</p></header>
+      <div class="ejercicio" data-donde="papel" data-ia="sin">
+        <h4>Media, mediana y moda de la Premier</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-sin">Sin IA</span></p>
+        <p>Unos 20 minutos. Esta tabla cuenta cuántos partidos de la Premier 2025-26 tuvieron cada cantidad de goles.</p>
+        <div class="tabla">
+          <table>
+            <thead><tr><th class="n">Goles en el partido</th><th class="n">Partidos</th></tr></thead>
+            <tbody><tr><td class="n">0</td><td class="n">27</td></tr><tr><td class="n">1</td><td class="n">53</td></tr><tr><td class="n">2</td><td class="n">91</td></tr><tr><td class="n">3</td><td class="n">101</td></tr><tr><td class="n">4</td><td class="n">59</td></tr><tr><td class="n">5</td><td class="n">33</td></tr><tr><td class="n">6</td><td class="n">9</td></tr><tr><td class="n">7</td><td class="n">5</td></tr><tr><td class="n">8</td><td class="n">1</td></tr><tr><td class="n">9</td><td class="n">1</td></tr></tbody>
+          </table>
+        </div>
+        <p class="fuente">Fuente: archivo E0 de la Premier 2025-26, contado con value_counts.</p>
+        <p>Resuelve en papel. Después comprueba aquí.</p>
+        <div class="respuesta" id="r-c1-moda" data-acepta="3" data-tipo="numero" data-pista="La moda es la cantidad de goles con más partidos.">
+          <label class="enunciado" for="r-c1-moda-in">a) ¿Cuál es la moda?</label><div class="resp-fila"><input type="text" id="r-c1-moda-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>3 goles, que salen en 101 partidos.</p>
+        </div>
+        <div class="respuesta" id="r-c1-media" data-acepta="2.75" data-tipo="numero" data-tolerancia="0.01" data-pista="Multiplica cada cantidad de goles por sus partidos y suma todo: 0 por 27, más 1 por 53, y así. Después divide entre 380.">
+          <label class="enunciado" for="r-c1-media-in">b) ¿Cuál es la media? Redondea a dos decimales.</label><div class="resp-fila"><input type="text" id="r-c1-media-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>Hubo 1045 goles en total. 1045 / 380 = 2.75.</p>
+        </div>
+        <div class="respuesta" id="r-c1-mediana" data-acepta="3" data-tipo="numero" data-pista="Son 380 partidos. Busca los partidos 190 y 191 si los ordenas de menos a más goles. Ve sumando: 27, 80, 171...">
+          <label class="enunciado" for="r-c1-mediana-in">c) ¿Cuál es la mediana?</label><div class="resp-fila"><input type="text" id="r-c1-mediana-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>Sumando quedan 27, 80, 171 y 272. Los partidos 172 a 272 tienen 3 goles, así que el 190 y el 191 tienen 3.</p>
+        </div>
+        <div class="respuesta" id="r-c1-tres" data-acepta="55|55.0" data-tipo="numero" data-tolerancia="0.05" data-pista="Suma los partidos de 3 goles en adelante y divide entre 380.">
+          <label class="enunciado" for="r-c1-tres-in">d) ¿Qué porcentaje de partidos tuvo 3 goles o más? Redondea a un decimal.</label><div class="resp-fila"><input type="text" id="r-c1-tres-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>101 + 59 + 33 + 9 + 5 + 1 + 1 = 209. Y 209 / 380 por 100 da 55.0 %.</p>
+        </div>
+      </div>
+
+      <div class="ejercicio" data-donde="papel" data-ia="sin">
+        <h4>Porcentajes y razones</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-sin">Sin IA</span></p>
+        <p>Unos 15 minutos. En la Premier 2025-26 el local ganó 162 partidos, hubo 104 empates y la visita ganó 114. Los locales metieron 580 goles y las visitas 465.</p>
+        <p>a) Escribe cada resultado como porcentaje de los 380 partidos. Comprueba que suman 100 %.</p>
+        <p>b) ¿Cuántos goles mete el local por cada gol de la visita?</p>
+        <p class="fuente">Fuente: archivo E0 de la Premier 2025-26, contado con pandas.</p>
+        <div class="respuesta" id="r-c2-local" data-acepta="42.6" data-tipo="numero" data-tolerancia="0.05" data-pista="Divide 162 entre 380 y multiplica por 100.">
+          <label class="enunciado" for="r-c2-local-in">Porcentaje de victorias del local, con un decimal:</label><div class="resp-fila"><input type="text" id="r-c2-local-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>162 / 380 por 100 da 42.6 %. Los empates son 27.4 % y la visita 30.0 %.</p>
+        </div>
+        <div class="respuesta" id="r-c2-razon" data-acepta="1.25" data-tipo="numero" data-tolerancia="0.01" data-pista="Divide los goles del local entre los goles de la visita.">
+          <label class="enunciado" for="r-c2-razon-in">Goles del local por cada gol de la visita, con dos decimales:</label><div class="resp-fila"><input type="text" id="r-c2-razon-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>580 / 465 = 1.25. Por cada 4 goles de la visita, el local mete 5.</p>
+        </div>
+      </div>
+
+      <div class="ejercicio" data-donde="codigo" data-ia="sin">
+        <h4>Tu equipo de la Premier</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-sin">Sin IA</span></p>
+        <p>Unos 15 minutos. Cambia el ejemplo resuelto de Liverpool por tu equipo favorito de la Premier, de local y de visita.</p>
+        <p>Antes de ejecutar, escribe en un comentario cuántos goles por partido crees que mete en cada caso. ¿Mete más en casa o fuera?</p>
+        <p>Los nombres van tal como están en el archivo, como "Man City" o "Nott'm Forest". Si no sabes cómo se escribe tu equipo, ejecuta <code>print(goles_casa)</code>.</p>
+      </div>
+
+      <div class="ejercicio" data-donde="codigo" data-ia="sin">
+        <h4>¿Quién va ganando en el Marcador?</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-sin">Sin IA</span></p>
+        <p>Unos 10 minutos. Carga tu Marcador con el código de "Tu Marcador en pandas". Después cambia <code>"lean"</code> por <code>"alen"</code> y ejecuta otra vez.</p>
+        <p>¿Quién acertó más hasta ahora? Anota los dos porcentajes. Con el Marcador de muestra, Lean acierta 3 de 8 y Alen 5 de 8.</p>
+      </div>
+    </div>
+
+    <div class="nivel" data-nivel="partido"><header class="nivel-cab"><h3>Partido</h3><p>1.5 horas. Obligatorio</p></header>
+      <div class="ejercicio" data-donde="codigo" data-ia="pistas">
+        <h4>Ideas con tu asistente de IA</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-pistas">IA para pistas</span></p>
+        <p>Los primeros 15 minutos. Pega este mensaje en tu asistente de IA:</p>
+<div class="prompt">
+<div class="codigo-bar"><span>Mensaje para tu asistente</span><button type="button" data-copiar>Copiar</button></div>
+<pre class="texto">Soy estudiante de 14 años y aprendo pandas con datos de fútbol. Mi tabla tiene estas columnas: HomeTeam, AwayTeam, FTHG, FTAG, FTR, HY, AY, HR, AR, HS, AS, HST, AST, HC, AC, Referee. Proponme 5 preguntas curiosas que se puedan responder con estas columnas. No me des el código.</pre>
+</div>
+        <p>Elige las que te gusten. Pueden ser dos de tus cinco hallazgos. Si una pregunta necesita un dato que no está en esas columnas, como los minutos de los goles, descártala. Descarta también las que necesitan dos condiciones a la vez.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier League 2025-26, una fila por partido. Sus columnas incluyen HomeTeam y AwayTeam, FTHG y FTAG con los goles del local y de la visita, FTR con H, D o A, HY y AY con las amarillas, HR y AR con las rojas, HST y AST con los tiros al arco, HC y AC con los córners y Referee con el árbitro. Mi asistente me propuso preguntas curiosas y tengo que elegir dos para mis hallazgos. Con pandas sé filtrar con una condición, ordenar con sort_values, contar con value_counts, agrupar con groupby y hacer barras o un histograma. No sé cómo darme cuenta, antes de escribir código, si una pregunta se puede responder con estas columnas y con lo que sé.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier League 2025-26, una fila por partido. Sus columnas incluyen HomeTeam y AwayTeam, FTHG y FTAG con los goles del local y de la visita, FTR con H, D o A, HY y AY con las amarillas, HR y AR con las rojas, HST y AST con los tiros al arco, HC y AC con los córners y Referee con el árbitro. Mi asistente me propuso preguntas curiosas y tengo que elegir dos para mis hallazgos. Con pandas sé filtrar con una condición, ordenar con sort_values, contar con value_counts, agrupar con groupby y hacer barras o un histograma. No sé cómo darme cuenta, antes de escribir código, si una pregunta se puede responder con estas columnas y con lo que sé.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+
+      <div class="ejercicio" data-donde="codigo" data-ia="pistas">
+        <h4>Cinco hallazgos</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-pistas">IA para pistas</span></p>
+        <p>1 hora y 15 minutos. Este es el entregable. Elige una liga: la Premier 2025-26 o LaLiga 2025-26. Para LaLiga cambia <code>E0</code> por <code>SP1</code> en la dirección.</p>
+        <p>Cada hallazgo tiene tres partes:</p>
+        <ol class="pasos">
+          <li><span>La pregunta, en un comentario.</span></li>
+          <li><span>El código que la responde, con sus rótulos numerados como en el ejemplo.</span></li>
+          <li><span>Una frase con el número, en un print con f-string.</span></li>
+        </ol>
+        <p>Así se ve un hallazgo:</p>
+<figure class="codigo"><figcaption class="codigo-bar"><span>Un hallazgo</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Un hallazgo"><code><span class="ln"><span class="t-c"># Pregunta: ¿cuántos partidos terminan empatados?</span></span><span class="ln"><span class="t-sg"># 1. Cargar los datos (ya está premier)</span></span><span class="ln"><span class="t-sg"># 2. Filtrar</span></span><span class="ln">empates = premier[premier[<span class="t-s">&quot;FTR&quot;</span>] == <span class="t-s">&quot;D&quot;</span>]</span><span class="ln"><span class="t-sg"># 3. Calcular</span></span><span class="ln">porcentaje = <span class="t-b">len</span>(empates) / <span class="t-b">len</span>(premier) * <span class="t-n">100</span></span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Hubo {len(empates)} empates en {len(premier)} &quot;</span></span><span class="ln">      <span class="t-s">f&quot;partidos: {round(porcentaje, 1)} %&quot;</span>)</span></code></pre></div></figure>
+<pre class="salida">Hubo 104 empates en 380 partidos: 27.4 %</pre>
+        <p>Al menos dos hallazgos llevan gráfico: uno de barras y un histograma. Si tu frase usa un promedio, di de cuántos partidos sale.</p>
+        <p>El hallazgo 1 ya está empezado en el cuaderno. Llena sus huecos. Los otros cuatro son tuyos. Cada idea de esta lista se parece a un código que ya viste:</p>
+        <ul class="lista-corta">
+          <li>¿Qué equipo mete más goles de visita? Copia el tercer problema de ordenar líneas.</li>
+          <li>¿Cuántos goles hay por partido? Copia el histograma del bloque 6.</li>
+          <li>¿Qué árbitro saca más amarillas por partido? ¿Cuántos partidos dirigió? Copia las amarillas del bloque 5.</li>
+          <li>¿Cuántas rojas hubo en toda la temporada? HR y AR son las rojas del local y de la visita. Haz una columna nueva, como goles en el bloque 2, y súmala.</li>
+          <li>¿Cuántos tiros al arco necesita el local para meter un gol? HST son los tiros al arco del local. Divide la suma de HST entre la suma de FTHG.</li>
+        </ul>
+        <p>Si eliges LaLiga, dos cosas cambian. LaLiga no trae la columna Referee, así que la idea del árbitro no sirve. Y su partido con más goles tuvo 8, así que el histograma va con <code>bins=9</code>.</p>
+        <p>Plan de la hora y cuarto: 10 minutos para el hallazgo 1 y unos 15 minutos para cada uno de los otros cuatro. Si llevas 15 minutos atascado en uno, pide una pista o cambia de pregunta.</p>
+        <p>Al terminar, pégale a tu asistente el código de un hallazgo con este mensaje:</p>
+<div class="prompt">
+<div class="codigo-bar"><span>Mensaje para tu asistente</span><button type="button" data-copiar>Copiar</button></div>
+<pre class="texto">¿Mi código responde la pregunta? No lo corrijas. Si hay un error, dime en qué línea mirar.</pre>
+</div>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 1, de la pregunta al código</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier League 2025-26. Sus columnas incluyen HomeTeam, AwayTeam, FTHG y FTAG con los goles del local y de la visita, FTR con H, D o A, HY y AY con las amarillas, HR y AR con las rojas, HST con los tiros al arco del local y Referee con el árbitro. También creé la columna goles, que suma FTHG y FTAG. Tengo que escribir cinco hallazgos y cada uno lleva la pregunta en un comentario, el código con rótulos como # 2. Filtrar y # 3. Calcular, y una frase con el número. Si uso LaLiga, la tabla se llama laliga y no tiene Referee. No sé si mi pregunta se responde con un filtro, con value_counts o con groupby, ni en qué orden escribir las líneas.
+Mi pregunta es: [escribe aquí la pregunta de tu hallazgo]
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier League 2025-26. Sus columnas incluyen HomeTeam, AwayTeam, FTHG y FTAG con los goles del local y de la visita, FTR con H, D o A, HY y AY con las amarillas, HR y AR con las rojas, HST con los tiros al arco del local y Referee con el árbitro. También creé la columna goles, que suma FTHG y FTAG. Tengo que escribir cinco hallazgos y cada uno lleva la pregunta en un comentario, el código con rótulos como # 2. Filtrar y # 3. Calcular, y una frase con el número. Si uso LaLiga, la tabla se llama laliga y no tiene Referee. No sé si mi pregunta se responde con un filtro, con value_counts o con groupby, ni en qué orden escribir las líneas.
+Mi pregunta es: [escribe aquí la pregunta de tu hallazgo]
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 2, los gráficos</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier League 2025-26, con columnas como HomeTeam, AwayTeam, FTHG, FTAG y goles, que son los goles de cada partido. Dos de mis hallazgos deben llevar gráfico: uno de barras con un número por equipo, ordenado de mayor a menor, y un histograma. Para dibujar uso .plot de pandas y después plt.show(), y plt ya está importado. No sé qué tengo que tener antes de escribir .plot(kind=&quot;bar&quot;) para que salga una barra por equipo. Tampoco sé sobre qué columna va el histograma ni qué número poner en bins.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier League 2025-26, con columnas como HomeTeam, AwayTeam, FTHG, FTAG y goles, que son los goles de cada partido. Dos de mis hallazgos deben llevar gráfico: uno de barras con un número por equipo, ordenado de mayor a menor, y un histograma. Para dibujar uso .plot de pandas y después plt.show(), y plt ya está importado. No sé qué tengo que tener antes de escribir .plot(kind=&quot;bar&quot;) para que salga una barra por equipo. Tampoco sé sobre qué columna va el histograma ni qué número poner en bins.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 3, la frase con el número</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Cada uno de mis cinco hallazgos sobre la Premier League termina con una frase en un print con f-string que dice el número que encontré. Por ejemplo, para los empates mi frase dice cuántos hubo de 380 partidos y qué porcentaje son. Si mi frase usa un promedio, también tiene que decir de cuántos partidos sale ese promedio. Mi frase sale con muchos decimales y no sé cómo redondear el número dentro del f-string. Tampoco sé cómo contar de cuántos partidos sale un promedio que saqué con groupby.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Cada uno de mis cinco hallazgos sobre la Premier League termina con una frase en un print con f-string que dice el número que encontré. Por ejemplo, para los empates mi frase dice cuántos hubo de 380 partidos y qué porcentaje son. Si mi frase usa un promedio, también tiene que decir de cuántos partidos sale ese promedio. Mi frase sale con muchos decimales y no sé cómo redondear el número dentro del f-string. Tampoco sé cómo contar de cuántos partidos sale un promedio que saqué con groupby.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+    </div>
+
+    <div class="nivel" data-nivel="extra"><header class="nivel-cab"><h3>Tiempo extra</h3><p>1 hora. Opcional, elige uno</p></header>
+      <p>Elige uno. Puedes usar tu asistente de IA como quieras. Cada opción tiene su celda en el cuaderno.</p>
+      <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción A</p>
+        <h4>Premier contra LaLiga</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
+        <p>Carga LaLiga 2025-26 cambiando <code>E0</code> por <code>SP1</code> en la dirección. Compara las dos ligas en goles por partido, amarillas por partido y porcentaje de victorias del local.</p>
+        <p>¿Cuál de las dos es más "de local"? ¿Cuál saca más tarjetas?</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo dos tablas de pandas, una fila por partido: premier con la Premier League 2025-26 y laliga con LaLiga 2025-26. Las dos tienen las columnas FTHG y FTAG con los goles, FTR con H si gana el local, D si empatan y A si gana la visita, y HY y AY con las amarillas del local y de la visita. Ya creé la columna goles en las dos tablas y la columna amarillas en premier. Quiero comparar las dos ligas en tres números: goles por partido, amarillas por partido y porcentaje de victorias del local. Con eso quiero decir cuál liga es más de local y cuál saca más tarjetas. Ya tengo los tres números de la Premier, pero no sé cómo repetir lo mismo para laliga sin mezclar las dos tablas.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Tengo dos tablas de pandas, una fila por partido: premier con la Premier League 2025-26 y laliga con LaLiga 2025-26. Las dos tienen las columnas FTHG y FTAG con los goles, FTR con H si gana el local, D si empatan y A si gana la visita, y HY y AY con las amarillas del local y de la visita. Ya creé la columna goles en las dos tablas y la columna amarillas en premier. Quiero comparar las dos ligas en tres números: goles por partido, amarillas por partido y porcentaje de victorias del local. Con eso quiero decir cuál liga es más de local y cuál saca más tarjetas. Ya tengo los tres números de la Premier, pero no sé cómo repetir lo mismo para laliga sin mezclar las dos tablas.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+      <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción B</p>
+        <h4>La Liga 1 con pandas</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
+        <p>El cuaderno trae la Liga 1 2026 como tabla <code>liga1</code>, con las columnas torneo, local, visita, goles_local y goles_visita.</p>
+        <p>Rehaz con filtros lo que en la sesión 2 hiciste con un for: ¿cuántos partidos ganó el local en el Apertura? Filtra dos veces, primero el torneo y después la victoria. Si te sale 82 de 153, coincide con tu for.</p>
+        <p>Después usa <code>groupby("local")</code> para ver qué equipo metió más goles por partido en casa en todo el año.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo una tabla de pandas llamada liga1 con los partidos de la Liga 1 de Perú 2026, una fila por partido. Sus columnas son torneo, con valores como &quot;Apertura&quot;, local, visita, goles_local y goles_visita. Quiero contar cuántos partidos ganó el local en el Apertura con filtros, sin usar un for. Filtro dos veces y el primer filtro ya lo tengo:
+apertura_pd = liga1[liga1[&quot;torneo&quot;] == &quot;Apertura&quot;]
+No sé qué condición escribir para la victoria del local, porque esta tabla no tiene una columna con el resultado. Después quiero usar groupby(&quot;local&quot;) para ver qué equipo metió más goles por partido en casa en todo el año, y no sé qué columna elegir después del groupby.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Tengo una tabla de pandas llamada liga1 con los partidos de la Liga 1 de Perú 2026, una fila por partido. Sus columnas son torneo, con valores como &quot;Apertura&quot;, local, visita, goles_local y goles_visita. Quiero contar cuántos partidos ganó el local en el Apertura con filtros, sin usar un for. Filtro dos veces y el primer filtro ya lo tengo:
+apertura_pd = liga1[liga1[&quot;torneo&quot;] == &quot;Apertura&quot;]
+No sé qué condición escribir para la victoria del local, porque esta tabla no tiene una columna con el resultado. Después quiero usar groupby(&quot;local&quot;) para ver qué equipo metió más goles por partido en casa en todo el año, y no sé qué columna elegir después del groupby.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+      <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción C</p>
+        <h4>Rojas, córners y el equipo más amonestado</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
+        <p>Crea las columnas <code>rojas</code> y <code>corners</code> sumando local y visita. Las rojas son HR y AR. Los córners son HC y AC. ¿Cuántas rojas hubo? ¿En cuántos partidos hubo dos? ¿Qué equipo saca más córners de local?</p>
+        <p>Reto: ¿qué equipo recibió más amarillas en toda la temporada? Suma <code>premier.groupby("HomeTeam")["HY"].sum()</code> con <code>premier.groupby("AwayTeam")["AY"].sum()</code>. pandas junta los equipos por su nombre.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 1, rojas y córners</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier League 2025-26, una fila por partido. HomeTeam es el equipo local, HR y AR son las rojas del local y de la visita, y HC y AC son los córners. Quiero crear las columnas nuevas rojas y corners sumando local y visita, como hice con los goles:
+premier[&quot;goles&quot;] = premier[&quot;FTHG&quot;] + premier[&quot;FTAG&quot;]
+Después quiero saber cuántas rojas hubo en toda la temporada, en cuántos partidos hubo dos rojas y qué equipo saca más córners por partido de local. No entiendo cómo leer lo que imprime value_counts sobre la columna rojas.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier League 2025-26, una fila por partido. HomeTeam es el equipo local, HR y AR son las rojas del local y de la visita, y HC y AC son los córners. Quiero crear las columnas nuevas rojas y corners sumando local y visita, como hice con los goles:
+premier[&quot;goles&quot;] = premier[&quot;FTHG&quot;] + premier[&quot;FTAG&quot;]
+Después quiero saber cuántas rojas hubo en toda la temporada, en cuántos partidos hubo dos rojas y qué equipo saca más córners por partido de local. No entiendo cómo leer lo que imprime value_counts sobre la columna rojas.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 2, el equipo más amonestado</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier League 2025-26. HY son las amarillas del local y AY las de la visita. Quiero saber qué equipo recibió más amarillas en toda la temporada, contando sus partidos de local y de visita. Ya tengo dos tablitas con un número por equipo:
+amarillas_casa = premier.groupby(&quot;HomeTeam&quot;)[&quot;HY&quot;].sum()
+amarillas_fuera = premier.groupby(&quot;AwayTeam&quot;)[&quot;AY&quot;].sum()
+No sé cómo juntarlas en una sola con el total de cada equipo, ni cómo estar seguro de que cada número queda con su equipo.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier League 2025-26. HY son las amarillas del local y AY las de la visita. Quiero saber qué equipo recibió más amarillas en toda la temporada, contando sus partidos de local y de visita. Ya tengo dos tablitas con un número por equipo:
+amarillas_casa = premier.groupby(&quot;HomeTeam&quot;)[&quot;HY&quot;].sum()
+amarillas_fuera = premier.groupby(&quot;AwayTeam&quot;)[&quot;AY&quot;].sum()
+No sé cómo juntarlas en una sola con el total de cada equipo, ni cómo estar seguro de que cada número queda con su equipo.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+    </div>
+  </div>
+
+  <aside class="marcador" id="marcador"><p class="tarjeta">El Marcador</p><p>Sigue anotando tus pronósticos y los de Alen cada fin de semana. Escribe el partido como Local - Visita y cada pronóstico con una letra: L, E o V. Así tu código de pandas lee la hoja sin errores.</p><ul class="marcador-cols" aria-label="Columnas del Marcador"><li><code>fecha</code></li><li><code>partido</code></li><li><code>lean</code></li><li><code>alen</code></li><li><code>modelo</code></li><li><code>resultado</code></li><li><code>confianza</code></li></ul><p class="marcador-como">Los nombres de las columnas van así, en minúsculas. El partido se escribe <code>Local - Visita</code>. En <code>lean</code>, <code>alen</code>, <code>modelo</code> y <code>resultado</code> va una sola letra: <code>L</code> si gana el local, <code>E</code> si empatan, <code>V</code> si gana la visita. En <code>confianza</code> escribes dudo, más o menos o seguro.</p><p>Alen te compartió el Marcador, una hoja de Google. Búscalo en tu Google Drive, en Compartidos conmigo.</p></aside>
+</section>
+
+<section class="parte" id="ayuda" data-toc="Ayuda">
+  <h2>Ayuda</h2>
+  <aside class="reglas" id="reglas-ia"><h3>Cómo usar tu asistente de IA</h3><p>Sirve cualquier asistente que puedas usar con tu cuenta. Estas siete reglas valen para todos.</p><ol><li><span><b>Primero tú.</b> Intenta 10 minutos y anota qué crees que pasa antes de preguntar.</span></li><li><span><b>Pide pistas y no soluciones.</b> Pega tu intento y el error, y pregunta dónde mirar.</span></li><li><span><b>La regla de explicar.</b> No te quedes con una línea que no puedas explicar en voz alta. Alen elegirá dos líneas al azar en la próxima reunión.</span></li><li><span><b>Escribe, no pegues.</b> En la parte de código tecleas tú. Copiar y pegar solo vale en la parte con IA libre.</span></li><li><span><b>La IA se equivoca.</b> Ejecuta el código y comprueba un resultado a mano.</span></li><li><span><b>Hazte preguntar.</b> Termina cada conversación pidiendo tres preguntas de repaso.</span></li><li><span><b>Bitácora.</b> Anota en el cuaderno una línea por conversación: qué preguntaste y qué aprendiste.</span></li></ol><p class="prompt-t">Cada ejercicio con IA de la misión trae su propio prompt, listo para copiar. Para cualquier otra duda, pega este mensaje al empezar la conversación y completa las dos últimas partes:</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+[Escribe aquí tu problema con tus palabras]
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>El mensaje le pide a tu asistente que haga de tutor socrático: te enseña con preguntas en lugar de darte la respuesta. Puedes escribirle "muestra mi progreso", "más fácil" o "más difícil". Con "guarda el estado" te da un bloque de texto para seguir otro día en una conversación nueva.</p></aside>
+  <aside class="atasco" id="atasco"><h3>Si te atascas</h3><ol><li><span><b>La regla de los 15 minutos.</b> Si llevas 15 minutos en lo mismo, para. Lee otra vez el error, despacio.</span></li><li><span><b>Busca tu error aquí.</b> Estos son los tres más probables esta semana.<dl class="errores">
+      <dt>KeyError: 'Hometeam'</dt>
+      <dd>Esa columna no existe. Los nombres distinguen mayúsculas: es HomeTeam, con T mayúscula. Mira los nombres exactos con print(premier.columns).</dd>
+      <dt>NameError: name 'pd' is not defined. Did you mean: 'id'?</dt>
+      <dd>Falta ejecutar import pandas as pd. Python no sabe qué es pd hasta que lo importas. Ejecuta primero la celda de preparación o la del import.</dd>
+      <dt>TypeError: 'DataFrame' object is not callable</dt>
+      <dd>Usaste paréntesis en lugar de corchetes, como premier("FTHG"). Para sacar una columna se usan corchetes: premier["FTHG"].</dd>
+    </dl></span></li><li><span><b>Pide una pista a tu asistente de IA.</b> Pega el mensaje inicial, tu código y el error. Pregunta dónde mirar, no pidas la solución.</span></li><li><span><b>Escríbele a Alen.</b> Mándale una captura de la celda con el error. Dile qué intentaste.</span></li></ol></aside>
+
+  <h3>Palabras en inglés de hoy</h3>
+  <dl class="glosario">
+    <dt><code>pandas</code></dt><dd>la librería de tablas de Python. Abre un archivo como una hoja de cálculo.</dd>
+    <dt><code>import</code></dt><dd>importar. Trae una librería a tu cuaderno.</dd>
+    <dt><code>as</code></dt><dd>como. En import pandas as pd le pone el apodo pd.</dd>
+    <dt><code>read_csv</code></dt><dd>leer un CSV. Un CSV es una tabla escrita como texto, separada por comas.</dd>
+    <dt>DataFrame</dt><dd>tabla de pandas. premier es un DataFrame.</dd>
+    <dt><code>head</code></dt><dd>cabeza. Muestra las primeras filas, 5 si no dices cuántas.</dd>
+    <dt><code>shape</code></dt><dd>forma. Da las filas y las columnas.</dd>
+    <dt><code>mean</code></dt><dd>media, el promedio.</dd>
+    <dt><code>median</code></dt><dd>mediana, el valor del medio.</dd>
+    <dt><code>sort_values</code></dt><dd>ordenar por valores.</dd>
+    <dt><code>ascending</code></dt><dd>ascendente, de menor a mayor.</dd>
+    <dt><code>value_counts</code></dt><dd>conteo de valores. Cuenta cuántas veces sale cada uno.</dd>
+    <dt><code>groupby</code></dt><dd>agrupar por. Separa las filas en montones.</dd>
+    <dt><code>plot</code></dt><dd>graficar.</dd>
+    <dt><code>kind="bar"</code></dt><dd>tipo barras.</dd>
+    <dt><code>hist</code></dt><dd>de histogram, histograma.</dd>
+    <dt><code>bins</code></dt><dd>cajas. Cuántas barras tiene el histograma.</dd>
+    <dt><code>plt.show</code></dt><dd>mostrar. Dibuja el gráfico limpio.</dd>
+    <dt><code>dropna</code></dt><dd>quitar las filas con datos vacíos. NA es not available, dato que falta.</dd>
+    <dt><code>HomeTeam</code>, <code>AwayTeam</code></dt><dd>equipo local y equipo visitante.</dd>
+    <dt><code>FTHG</code>, <code>FTAG</code></dt><dd>full time home goals y away goals. Goles del local y de la visita al final.</dd>
+    <dt><code>FTR</code></dt><dd>full time result, resultado final. H gana el local, D empate, A gana la visita.</dd>
+    <dt><code>HY</code>, <code>AY</code>, <code>HR</code>, <code>AR</code></dt><dd>amarillas y rojas del local y de la visita.</dd>
+    <dt><code>HST</code>, <code>AST</code></dt><dd>tiros al arco del local y de la visita.</dd>
+    <dt><code>HS</code>, <code>AS</code></dt><dd>tiros del local y de la visita, al arco o afuera.</dd>
+    <dt><code>HC</code>, <code>AC</code></dt><dd>córners del local y de la visita.</dd>
+    <dt><code>Referee</code></dt><dd>árbitro.</dd>
+  </dl>
+
+  <h3>Lo nuevo de hoy</h3>
+  <div class="tabla">
+    <table class="stack">
+      <thead><tr><th>Escribes</th><th>Qué hace</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td><code>import pandas as pd</code></td><td>Trae pandas con el apodo pd.</td><td><code>pd.read_csv(URL_PREMIER)</code></td></tr>
+        <tr><td><code>pd.read_csv(direccion)</code></td><td>Lee un CSV y lo guarda como tabla.</td><td><code>premier = pd.read_csv(URL_PREMIER)</code></td></tr>
+        <tr><td><code>tabla.shape</code>, <code>tabla.head()</code></td><td>Filas y columnas. Las 5 primeras filas.</td><td><code>(380, 132)</code></td></tr>
+        <tr><td><code>tabla["col"]</code></td><td>Una columna. Con una lista de nombres, varias.</td><td><code>premier["FTHG"]</code></td></tr>
+        <tr><td><code>tabla["nueva"] = ...</code></td><td>Crea una columna nueva, fila por fila.</td><td><code>premier["goles"] = premier["FTHG"] + premier["FTAG"]</code></td></tr>
+        <tr><td><code>.mean()</code>, <code>.median()</code>, <code>.max()</code>, <code>.sum()</code></td><td>Media, mediana, máximo y suma de una columna.</td><td><code>2.75</code></td></tr>
+        <tr><td><code>tabla[condición]</code></td><td>Se queda con las filas donde la condición da True.</td><td><code>premier[premier["HomeTeam"] == "Arsenal"]</code></td></tr>
+        <tr><td><code>.sort_values("col", ascending=False)</code></td><td>Ordena la tabla de mayor a menor.</td><td><code>premier.sort_values("goles", ascending=False)</code></td></tr>
+        <tr><td><code>.value_counts()</code></td><td>Cuenta cuántas veces sale cada valor.</td><td><code>H 162, A 114, D 104</code></td></tr>
+        <tr><td><code>.groupby("col")["otra"].mean()</code></td><td>Un promedio por cada grupo.</td><td><code>Man City 2.37</code></td></tr>
+        <tr><td><code>.plot(kind="bar")</code>, <code>.plot(kind="hist", bins=10)</code></td><td>Barras o histograma. Después va <code>plt.show()</code>.</td><td><code>goles_casa.plot(kind="bar")</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="parte noche" id="entregables-parte" data-toc="Entregables">
+  <h2>Para el sábado 30 de enero</h2>
+  <p class="entregables-cuenta" data-cuenta="entregables" aria-live="polite"></p><ul class="entregables" id="entregables">
+    <li><input type="checkbox" id="e-hallazgos"><label for="e-hallazgos">Cinco hallazgos en tu cuaderno, cada uno con su pregunta en un comentario, su código con rótulos y una frase con el número.</label></li>
+    <li><input type="checkbox" id="e-graficos"><label for="e-graficos">Al menos un gráfico de barras y un histograma entre tus hallazgos.</label></li>
+    <li><input type="checkbox" id="e-numeros"><label for="e-numeros">Cada frase dice un número, no solo "el local gana más".</label></li>
+    <li><input type="checkbox" id="e-marcador"><label for="e-marcador">Tu porcentaje de aciertos del Marcador y el de Alen, calculados con código.</label></li>
+    <li><input type="checkbox" id="e-papel"><label for="e-papel">Las respuestas del Calentamiento en papel, con las cuentas a la vista.</label></li>
+    <li><input type="checkbox" id="e-extra"><label for="e-extra">Opcional: una opción de Tiempo extra.</label></li>
+  </ul>
+</section>
+</main>
+<footer class="pie">
+<div class="pie-in">
+<p>Taller de fútbol y datos, verano 2027. Sesión 3 de 12.</p>
+<p>Esta página guarda tus respuestas y tus marcas solo en este navegador. Nadie más las ve.</p>
+</div>
+</footer>
+<script>
+/* Taller de fútbol y datos. Comportamiento común a las 13 páginas.
+   Cada componente arranca dentro de su propio try, así un error en uno
+   no apaga los demás. La página funciona sin localStorage. */
+{
+const doc = document, raiz = doc.documentElement;
+raiz.classList.add('js');
+const SES = doc.body.dataset.sesion || 'xx';
+const PRE = 'taller-lean:s' + SES + ':';
+
+/* Memoria del navegador, siempre dentro de try */
+let hayMemoria = false;
+try {
+  const k = PRE + '__prueba';
+  localStorage.setItem(k, '1'); localStorage.removeItem(k); hayMemoria = true;
+} catch (e) { hayMemoria = false; }
+const get = (id, def) => {
+  if (!hayMemoria) return def;
+  try { const v = localStorage.getItem(PRE + id); return v === null ? def : JSON.parse(v); }
+  catch (e) { return def; }
+};
+const set = (id, v) => {
+  if (!hayMemoria) return;
+  try { localStorage.setItem(PRE + id, JSON.stringify(v)); } catch (e) {}
+};
+const del = (id) => {
+  if (!hayMemoria) return;
+  try { localStorage.removeItem(PRE + id); } catch (e) {}
+};
+
+/* Normaliza texto para comparar respuestas */
+const norm = s => String(s).toLowerCase().normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '').replace(/[\u201c\u201d]/g, '"')
+  .replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+const sinEspacios = s => norm(s).replace(/\s+/g, '');
+const numero = s => {
+  const t = String(s).trim().replace(/\s|%/g, '').replace(',', '.');
+  return t === '' || isNaN(+t) ? null : +t;
+};
+
+/* Copiar con plan B: si el portapapeles falla, selecciona el texto */
+const copiar = (texto, nodo, aviso) => {
+  const plan = () => {
+    try {
+      const r = doc.createRange(); r.selectNodeContents(nodo);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch (e) {}
+    if (aviso) aviso('Texto seleccionado. Cópialo con Ctrl+C o con el menú de tu celular.');
+  };
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { plan(); return; }
+    navigator.clipboard.writeText(texto).then(
+      () => { if (aviso) aviso('Copiado.'); }, plan);
+  } catch (e) { plan(); }
+};
+
+const textoDeCodigo = pre => [...pre.querySelectorAll('.ln')].map(l => {
+  const c = l.cloneNode(true);
+  c.querySelectorAll('input.hueco').forEach(i => i.replaceWith(i.value || '____'));
+  return c.textContent;
+}).join('\n');
+
+const avisador = (cont, cls) => {
+  let p = cont.querySelector('.' + cls);
+  return msg => {
+    if (!p) { p = doc.createElement('p'); p.className = cls; p.setAttribute('aria-live', 'polite'); cont.appendChild(p); }
+    p.textContent = msg;
+  };
+};
+
+const arranca = (nombre, fn) => { try { fn(); } catch (e) { console.error('Componente ' + nombre, e); } };
+
+/* 1. Campos que se guardan solos: todo input, textarea o select con id */
+arranca('campos', () => {
+  doc.querySelectorAll('main input[id], main textarea[id], main select[id]').forEach(el => {
+    if (el.hasAttribute('data-no-guardar')) return;
+    const v = get('campo:' + el.id);
+    if (v !== undefined) {
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!v;
+      else el.value = v;
+    }
+    const guarda = () => {
+      if (el.type === 'radio') {
+        doc.querySelectorAll('input[type=radio][name="' + el.name + '"]').forEach(r => { if (r.id) set('campo:' + r.id, r.checked); });
+      } else set('campo:' + el.id, el.type === 'checkbox' ? el.checked : el.value);
+    };
+    el.addEventListener('change', guarda);
+    if (el.type !== 'checkbox' && el.type !== 'radio') el.addEventListener('input', guarda);
+  });
+});
+
+/* 2. Botones de copiar en código y en el mensaje inicial de IA */
+arranca('copiar', () => {
+  doc.querySelectorAll('[data-copiar]').forEach(b => {
+    const caja = b.closest('.codigo, .prompt');
+    if (!caja) return;
+    const pre = caja.querySelector('pre');
+    const aviso = avisador(caja, 'copiado-aviso');
+    b.addEventListener('click', () => {
+      const t = caja.classList.contains('codigo') ? textoDeCodigo(pre) : pre.textContent;
+      copiar(t, pre, aviso);
+    });
+  });
+});
+
+/* 3. Cajas de predicción: primero comprometerse, después ver la salida */
+arranca('prediccion', () => {
+  doc.querySelectorAll('.prediccion[id]').forEach(box => {
+    const btn = box.querySelector('.pred-ver');
+    const real = box.querySelector('.pred-real');
+    const tu = box.querySelector('.pred-tu');
+    const fb = box.querySelector('.pred-fb');
+    const campo = () => {
+      const t = box.querySelector('textarea, input[type=text]');
+      if (t) return t.value.trim();
+      const r = box.querySelector('input[type=radio]:checked');
+      return r ? r.value : '';
+    };
+    const muestra = () => {
+      const v = campo();
+      box.classList.add('vista');
+      if (real) real.hidden = false;
+      if (tu) tu.textContent = 'Tú dijiste: ' + v;
+      const salida = box.querySelector('.salida');
+      if (fb && salida) {
+        const r = box.querySelector('input[type=radio]:checked');
+        const igual = r ? r.dataset.ok === '1'
+          : sinEspacios(v) === sinEspacios(salida.textContent);
+        fb.className = 'fb pred-fb ' + (igual ? 'ok' : '');
+        fb.textContent = igual ? 'Coincide con tu predicción.'
+          : 'Compara tu predicción con la salida. Busca la línea que hace la diferencia.';
+      }
+      btn.textContent = 'Salida a la vista';
+      btn.disabled = true;
+    };
+    if (get('pred:' + box.id) && campo()) muestra();
+    btn.addEventListener('click', () => {
+      if (!campo()) {
+        fb.className = 'fb pred-fb no';
+        fb.textContent = 'Primero escribe o elige lo que crees. Equivocarte aquí no cuenta para nada.';
+        const f = box.querySelector('textarea, input'); if (f) f.focus();
+        return;
+      }
+      set('pred:' + box.id, 1);
+      muestra();
+    });
+  });
+});
+
+/* 4. Opción múltiple: respuesta inmediata con la razón, sin puntaje */
+arranca('pregunta', () => {
+  doc.querySelectorAll('.pregunta').forEach(q => {
+    const fb = q.querySelector('.fb');
+    q.querySelectorAll('.op').forEach(op => {
+      op.addEventListener('click', () => {
+        const bien = op.dataset.ok === '1';
+        q.querySelectorAll('.op').forEach(o => { o.removeAttribute('data-r'); o.setAttribute('aria-pressed', 'false'); });
+        op.dataset.r = bien ? 'ok' : 'no';
+        op.setAttribute('aria-pressed', 'true');
+        const porque = op.parentElement.querySelector('.porque');
+        fb.className = 'fb ' + (bien ? 'ok' : 'no');
+        fb.innerHTML = '';
+        const b = doc.createElement('b');
+        b.textContent = bien ? 'Sí. ' : 'Todavía no. ';
+        fb.appendChild(b);
+        fb.appendChild(doc.createTextNode(porque ? porque.textContent : ''));
+      });
+    });
+  });
+});
+
+/* 5. Respuesta corta: texto o número, con tolerancia */
+arranca('respuesta', () => {
+  doc.querySelectorAll('.respuesta[id]').forEach(r => {
+    const inp = r.querySelector('input');
+    const fb = r.querySelector('.fb');
+    const ver = r.querySelector('.resp-ver');
+    const porque = r.querySelector('.porque');
+    const acepta = (r.dataset.acepta || '').split('|');
+    const tol = +(r.dataset.tolerancia || 0);
+    let intentos = 0;
+    const revisa = () => {
+      const v = inp.value;
+      if (!v.trim()) { fb.className = 'fb no'; fb.textContent = 'Escribe tu respuesta primero.'; return; }
+      let bien;
+      if (r.dataset.tipo === 'numero') {
+        const n = numero(v);
+        bien = n !== null && acepta.some(a => Math.abs(n - numero(a)) <= tol + 1e-9);
+      } else bien = acepta.some(a => sinEspacios(a) === sinEspacios(v));
+      intentos++;
+      fb.className = 'fb ' + (bien ? 'ok' : 'no');
+      fb.textContent = bien ? 'Sí. ' + (porque ? porque.textContent : '')
+        : (r.dataset.pista && intentos === 1 ? 'Todavía no. Pista: ' + r.dataset.pista : 'Todavía no. Revisa la cuenta paso a paso.');
+      if (!bien && intentos >= 2 && ver) ver.hidden = false;
+    };
+    r.querySelector('.resp-ok').addEventListener('click', revisa);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); revisa(); } });
+    if (ver) ver.addEventListener('click', () => {
+      fb.className = 'fb';
+      fb.textContent = 'Respuesta: ' + acepta[0] + '. ' + (porque ? porque.textContent : '');
+    });
+  });
+});
+
+/* 6. Huecos en ejemplos incompletos */
+arranca('huecos', () => {
+  doc.querySelectorAll('.codigo[data-huecos]').forEach(c => {
+    const btn = c.querySelector('.huecos-ok');
+    const fb = c.querySelector('.huecos-fb');
+    btn.addEventListener('click', () => {
+      const hs = [...c.querySelectorAll('input.hueco')];
+      let buenos = 0, vacios = 0;
+      hs.forEach(h => {
+        h.classList.remove('ok', 'no');
+        if (!h.value.trim()) { vacios++; return; }
+        const ok = h.dataset.acepta.split('|').some(a => sinEspacios(a) === sinEspacios(h.value));
+        h.classList.add(ok ? 'ok' : 'no'); if (ok) buenos++;
+      });
+      const malos = hs.length - buenos;
+      fb.textContent = vacios ? (vacios === 1 ? 'Te falta llenar 1 hueco.' : 'Te faltan llenar ' + vacios + ' huecos.')
+        : !malos ? 'Todos los huecos están bien. Ahora escríbelo ' + (window.TL_EDITOR || 'en Colab') + ' y ejecútalo.'
+        : malos === 1 ? 'Hay 1 hueco que no coincide. Está marcado en rojo.'
+        : 'Hay ' + malos + ' huecos que no coinciden. Están marcados en rojo.';
+    });
+  });
+});
+
+/* 7. Problemas de Parsons: tocar para mover, teclado para ordenar */
+arranca('parsons', () => {
+  doc.querySelectorAll('.parsons[id]').forEach(pz => {
+    const banco = pz.querySelector('.pz-banco');
+    const prog = pz.querySelector('.pz-prog');
+    const fb = pz.querySelector('.pz-fb');
+    const mover = pz.querySelector('.pz-mover');
+    const lineas = [...banco.querySelectorAll('li')];
+    const original = lineas.slice();
+    let sel = null;
+    const vacio = (ol, txt) => {
+      const v = ol.querySelector('.pz-vacio');
+      const hay = ol.querySelectorAll('li:not(.pz-vacio)').length > 0;
+      if (!hay && !v) { const p = doc.createElement('li'); p.className = 'pz-vacio'; p.textContent = txt; ol.appendChild(p); }
+      if (hay && v) v.remove();
+    };
+    const refresca = () => {
+      vacio(banco, 'Ya usaste todas las líneas.');
+      vacio(prog, 'Toca una línea de arriba para ponerla aquí.');
+      prog.querySelectorAll('.pz-l').forEach(b => b.setAttribute('aria-pressed', b === sel ? 'true' : 'false'));
+      mover.hidden = !sel;
+      prog.querySelectorAll('li').forEach(li => li.classList.remove('mal'));
+    };
+    const elegir = b => { sel = b; refresca(); if (b) b.focus(); };
+    const mueve = d => {
+      if (!sel) return;
+      const li = sel.parentElement;
+      if (d < 0 && li.previousElementSibling) prog.insertBefore(li, li.previousElementSibling);
+      if (d > 0 && li.nextElementSibling) prog.insertBefore(li.nextElementSibling, li);
+      sel.focus(); fb.textContent = ''; refresca();
+    };
+    const quita = () => {
+      if (!sel) return;
+      const li = sel.parentElement;
+      const i = original.indexOf(li);
+      const despues = original.slice(i + 1).find(x => x.parentElement === banco);
+      banco.insertBefore(li, despues || null);
+      const b = sel; sel = null; refresca(); b.focus(); fb.textContent = '';
+    };
+    lineas.forEach(li => {
+      const b = li.querySelector('.pz-l');
+      b.addEventListener('click', () => {
+        if (li.parentElement === banco) {
+          prog.appendChild(li); fb.textContent = ''; elegir(b);
+        } else elegir(sel === b ? null : b);
+      });
+      b.addEventListener('keydown', e => {
+        if (li.parentElement !== prog) return;
+        if (e.key === 'ArrowUp') { e.preventDefault(); sel = b; mueve(-1); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); sel = b; mueve(1); }
+        else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); sel = b; quita(); }
+      });
+    });
+    pz.querySelector('.pz-sube').addEventListener('click', () => mueve(-1));
+    pz.querySelector('.pz-baja').addEventListener('click', () => mueve(1));
+    pz.querySelector('.pz-quita').addEventListener('click', quita);
+    pz.querySelector('.pz-reset').addEventListener('click', () => {
+      original.forEach(li => banco.appendChild(li)); sel = null; fb.textContent = ''; fb.className = 'fb pz-fb'; refresca();
+    });
+    pz.querySelector('.pz-check').addEventListener('click', () => {
+      const r = revisarParsons(pz, [...prog.querySelectorAll('li:not(.pz-vacio)')]);
+      fb.className = 'fb pz-fb ' + (r.ok ? 'ok' : 'no');
+      fb.textContent = r.msg;
+      if (r.mal) r.mal.classList.add('mal');
+    });
+    refresca();
+  });
+});
+
+/* Revisión de Parsons. Compara el texto de cada línea, así dos líneas
+   iguales valen lo mismo. Las líneas con el mismo grupo (data-g)
+   pueden ir en cualquier orden entre ellas. */
+function revisarParsons(pz, usadas) {
+  const sol = JSON.parse(pz.dataset.solucion);
+  const total = sol.length;
+  const txt = li => li.querySelector('.pz-l').dataset.t;
+  if (usadas.some(li => li.dataset.d === '1'))
+    return { ok: false, msg: 'Una de tus líneas sobra. Hay una que no debe estar en el programa.', mal: usadas.find(li => li.dataset.d === '1') };
+  if (usadas.length < total)
+    return { ok: false, msg: 'Faltan líneas. Usaste ' + usadas.length + ' de ' + total + '.' };
+  let i = 0;
+  for (const grupo of sol) {
+    const tramo = usadas.slice(i, i + grupo.length);
+    const a = tramo.map(txt).sort().join('\n'), b = grupo.slice().sort().join('\n');
+    if (a !== b) {
+      const k = tramo.findIndex((li, j) => !grupo.includes(txt(li)));
+      const mal = tramo[k < 0 ? 0 : k];
+      return { ok: false, msg: 'El orden no da todavía. Revisa la línea ' + (usadas.indexOf(mal) + 1) + ' de tu programa: ¿puede ir ahí si Python lee de arriba hacia abajo?', mal };
+    }
+    i += grupo.length;
+  }
+  const extra = pz.querySelector('.pz-porque');
+  return { ok: true, msg: 'Correcto. ' + (extra ? extra.textContent : '') };
+}
+
+/* 8. Lista de entregables: cuenta lo marcado */
+arranca('entregables', () => {
+  doc.querySelectorAll('.entregables').forEach(ul => {
+    const cuenta = doc.querySelector('[data-cuenta="' + ul.id + '"]');
+    const act = () => {
+      const cs = ul.querySelectorAll('input[type=checkbox]');
+      const n = [...cs].filter(c => c.checked).length;
+      if (cuenta) cuenta.textContent = n + ' de ' + cs.length + ' listos';
+    };
+    ul.addEventListener('change', act); act();
+  });
+});
+
+/* 9. Notas al costado del código en pantallas anchas: evita que se monten */
+arranca('notas', () => {
+  const notas = [...doc.querySelectorAll('.codigo.con-notas .codigo-notas')];
+  if (!notas.length) return;
+  const acomoda = () => notas.forEach(ol => {
+    let fondo = 0;
+    ol.querySelectorAll('li').forEach(li => {
+      li.style.marginTop = '0px';
+      if (getComputedStyle(li).position !== 'absolute') return;
+      const top = li.offsetTop;
+      if (top < fondo + 8) li.style.marginTop = (fondo + 8 - top) + 'px';
+      fondo = li.offsetTop + li.offsetHeight;
+    });
+    if (getComputedStyle(ol).display === 'block') ol.style.minHeight = (fondo + 12) + 'px';
+    else ol.style.minHeight = '';
+  });
+  const roNotas = new ResizeObserver(acomoda);
+  roNotas.observe(doc.body);
+});
+
+/* 10. Tablas .stack: en el celular cada celda muestra el nombre de su columna */
+const etiquetaTablas = () => {
+  doc.querySelectorAll('table.stack td:not([data-l])').forEach(c => {
+    let i = 0, p = c;
+    while ((p = p.previousElementSibling)) i += p.colSpan;
+    const h = c.closest('table').rows[0].cells[i];
+    c.dataset.l = h ? h.textContent : '';
+  });
+};
+arranca('tablas', etiquetaTablas);
+
+/* API pequeña para el JavaScript propio de cada página */
+window.TL = {
+  sesion: SES, memoria: hayMemoria, get, set, del, copiar, norm,
+  etiquetarTablas: etiquetaTablas,
+  /* Dibuja un gráfico al ancho de su contenedor y lo vuelve a dibujar si cambia */
+  dibujar(el, fn) {
+    const ro = new ResizeObserver(() => { try { fn(el.clientWidth); } catch (e) { console.error(e); } });
+    ro.observe(el);
+  },
+  esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+};
+}
+
+</script>
+<script>
+{
+
+const $ = id => document.getElementById(id);
+const esc = TL.esc;
+const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* La máquina de agrupar. Datos: datos/liga1_2026.csv, Apertura 2026.
+   Cada partido: [rival, goles del local, goles de la visita].
+   Los promedios vienen de pandas, redondeados como en Python. */
+const EQ = [
+  { k: "a", n: "Alianza Lima", prom: "2.75", sin8: "2.0", p: [
+    ["Comerciantes Unidos", 2, 1], ["Cusco", 8, 0], ["Deportivo Moquegua", 2, 1],
+    ["Juan Pablo II College", 2, 0], ["Los Chankas", 3, 0], ["Melgar", 3, 1],
+    ["Sport Boys", 1, 0], ["Sporting Cristal", 1, 1]] },
+  { k: "u", n: "Universitario", prom: "1.67", p: [
+    ["ADT", 2, 0], ["Alianza Atlético", 1, 2], ["Alianza Lima", 1, 0],
+    ["Atlético Grau", 0, 1], ["Cajamarca", 1, 0], ["Cienciano", 2, 1],
+    ["Deportivo Garcilaso", 4, 1], ["Sport Huancayo", 2, 1], ["UTC", 2, 0]] },
+  { k: "c", n: "Sporting Cristal", prom: "2.12", p: [
+    ["ADT", 2, 1], ["Alianza Atlético", 3, 1], ["Cusco", 2, 2],
+    ["Deportivo Moquegua", 1, 2], ["Melgar", 1, 2], ["Sport Boys", 3, 0],
+    ["Universitario", 2, 2], ["UTC", 3, 2]] }
+];
+const CARTAS = [];
+EQ.forEach(e => e.p.forEach(([riv, gl, gv], i) =>
+  CARTAS.push({ id: `mq-c-${e.k}${i}`, e, riv, gl, gv })));
+
+/* Una mezcla fija, igual en cada visita */
+const mezcla = () => {
+  const orden = CARTAS.slice();
+  let s = 2027;
+  for (let i = orden.length - 1; i > 0; i--) {
+    s = (s * 1103515245 + 12345) % 2147483648;
+    const j = s % (i + 1);
+    [orden[i], orden[j]] = [orden[j], orden[i]];
+  }
+  return orden;
+};
+
+const carta = c => `<div class="mq-c eq-${c.e.k}" id="${c.id}">` +
+  `<span class="mq-g">${c.gl}</span><span class="mq-txt"><b>${esc(c.e.n)}</b>` +
+  `contra ${esc(c.riv)}, ${c.gl} - ${c.gv}</span></div>`;
+
+const pool = $("mq-pool"), cols = $("mq-cols"), caja = $("mq");
+pool.innerHTML = mezcla().map(carta).join("");
+cols.innerHTML = EQ.map(e => `<section class="mq-col" aria-label="${esc(e.n)}">` +
+  `<p class="mq-col-t">${esc(e.n)}</p><p class="mq-col-n">${e.p.length} partidos</p>` +
+  `<div class="mq-lista" id="mq-lista-${e.k}"></div>` +
+  `<p class="mq-prom" id="mq-prom-${e.k}" hidden></p></section>`).join("");
+
+let paso = 0, sin8 = false;
+
+/* Mueve las tarjetas con una animación corta, salvo con movimiento reducido */
+const mover = cambio => {
+  const antes = new Map(CARTAS.map(c => [c.id, $(c.id).getBoundingClientRect()]));
+  cambio();
+  if (quieto()) return;
+  CARTAS.forEach(c => {
+    const el = $(c.id), a = antes.get(c.id), d = el.getBoundingClientRect();
+    const dx = a.left - d.left, dy = a.top - d.top;
+    if (!dx && !dy) return;
+    el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+      { duration: 450, easing: "ease-out" });
+  });
+};
+
+const linea = n => [0, 1, 2, 3].forEach(i => $("mq-l" + i).classList.toggle("on",
+  (n === 1 && i <= 1) || (n === 2 && i === 2) || (n === 3 && i === 3)));
+
+const cuentaDe = e => {
+  const usa = e.p.filter(([riv]) => !(sin8 && e.k === "a" && riv === "Cusco"));
+  const val = sin8 && e.k === "a" ? e.sin8 : e.prom;
+  return { texto: `(${usa.map(x => x[1]).join(" + ")}) / ${usa.length} =`, val };
+};
+
+const barras = () => {
+  $("mq-barras").innerHTML = EQ.map(e => {
+    const v = cuentaDe(e).val;
+    return `<div class="fila${e.k === "a" ? " acento" : ""}"><span>${esc(e.n)}</span>` +
+      `<span class="b" style="--v:${(parseFloat(v) / 3 * 100).toFixed(1)}"></span><b>${v}</b></div>`;
+  }).join("");
+  $("mq-barras").setAttribute("aria-label", "Promedio de goles de local: " +
+    EQ.map(e => `${e.n} ${cuentaDe(e).val}`).join(", "));
+};
+
+const promedios = () => {
+  EQ.forEach(e => {
+    const c = cuentaDe(e), el = $("mq-prom-" + e.k);
+    el.innerHTML = `${esc(c.texto)}<b>${c.val}</b>`;
+    el.hidden = false;
+  });
+  barras();
+  $("mq-barras").hidden = false;
+};
+
+$("mq-b1").addEventListener("click", () => {
+  mover(() => {
+    EQ.forEach(e => e.p.forEach((_, i) => $("mq-lista-" + e.k).appendChild($(`mq-c-${e.k}${i}`))));
+    pool.hidden = true; cols.hidden = false;
+  });
+  paso = 1; linea(1);
+  $("mq-b1").disabled = true; $("mq-b2").disabled = false;
+  $("mq-estado").textContent = "groupby(\"local\") armó tres montones, uno por equipo local. Todavía no calculó nada.";
+});
+
+$("mq-b2").addEventListener("click", () => {
+  caja.classList.add("solo");
+  paso = 2; linea(2);
+  $("mq-b2").disabled = true; $("mq-b3").disabled = false;
+  $("mq-estado").textContent = "[\"goles_local\"] se queda con una sola columna: los goles del local. Lo demás ya no cuenta.";
+});
+
+$("mq-b3").addEventListener("click", () => {
+  promedios();
+  paso = 3; linea(3);
+  $("mq-b3").disabled = true; $("mq-quita").disabled = false;
+  $("mq-estado").textContent = ".mean() saca el promedio de cada montón. Alianza Lima 2.75, Sporting Cristal 2.12, Universitario 1.67.";
+});
+
+$("mq-quita").addEventListener("click", () => {
+  sin8 = !sin8;
+  $("mq-quita").setAttribute("aria-pressed", String(sin8));
+  $("mq-quita").textContent = sin8 ? "Devolver el 8-0" : "Quitar el 8-0";
+  $("mq-c-a1").classList.toggle("fuera", sin8);
+  promedios();
+  $("mq-estado").textContent = sin8
+    ? "Sin el 8-0, Alianza baja de 2.75 a 2.0 y Sporting Cristal pasa primero con 2.12. Un solo partido decidía el orden."
+    : "Con el 8-0, Alianza vuelve a 2.75.";
+});
+
+$("mq-reset").addEventListener("click", () => {
+  sin8 = false; paso = 0; linea(0);
+  caja.classList.remove("solo");
+  $("mq-c-a1").classList.remove("fuera");
+  mover(() => {
+    mezcla().forEach(c => pool.appendChild($(c.id)));
+    pool.hidden = false; cols.hidden = true;
+  });
+  EQ.forEach(e => { $("mq-prom-" + e.k).hidden = true; });
+  $("mq-barras").hidden = true;
+  $("mq-b1").disabled = false; $("mq-b2").disabled = true; $("mq-b3").disabled = true;
+  $("mq-quita").disabled = true; $("mq-quita").setAttribute("aria-pressed", "false");
+  $("mq-quita").textContent = "Quitar el 8-0";
+  $("mq-estado").textContent = "25 partidos mezclados. Cada tarjeta es un partido de local. El número grande son los goles del local.";
+});
+
+/* Los dos gráficos del bloque 6. Datos: archivo E0 de la Premier 2025-26,
+   calculados con pandas: goles_casa.round(2) y value_counts de goles. */
+const CASA = [["Man City", 2.37], ["Arsenal", 2.16], ["Man United", 2.05], ["Newcastle", 1.89],
+  ["Liverpool", 1.79], ["Brentford", 1.74], ["Aston Villa", 1.68], ["Fulham", 1.58],
+  ["Brighton", 1.58], ["Leeds", 1.53], ["Bournemouth", 1.53], ["West Ham", 1.42],
+  ["Everton", 1.37], ["Chelsea", 1.37], ["Sunderland", 1.32], ["Tottenham", 1.16],
+  ["Nott'm Forest", 1.05], ["Crystal Palace", 1.0], ["Wolves", 1.0], ["Burnley", 0.95]];
+const HIST = [27, 53, 91, 101, 59, 33, 9, 5, 1, 1];
+
+const gCasa = $("g-casa");
+const dibujaCasa = w => {
+  if (w < 50) return;
+  const izq = 112, fila = 24, h = CASA.length * fila + 6, max = 2.5;
+  gCasa.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  gCasa.innerHTML = CASA.map(([n, v], i) => {
+    const y = 4 + i * fila, ancho = (w - izq - 44) * v / max;
+    return `<text x="0" y="${y + 15}">${esc(n)}</text>` +
+      `<rect class="${i === 0 ? "serie-2" : "serie"}" x="${izq}" y="${y}" width="${ancho.toFixed(1)}" height="18" rx="2"></rect>` +
+      `<text class="etq" x="${(izq + ancho + 6).toFixed(1)}" y="${y + 15}">${v.toFixed(2)}</text>`;
+  }).join("");
+};
+TL.dibujar(gCasa, dibujaCasa);
+
+const gHist = $("g-hist");
+const dibujaHist = w => {
+  if (w < 50) return;
+  const h = 220, abajo = 30, arriba = 20, max = 101;
+  const paso = w / HIST.length, alto = h - abajo - arriba;
+  gHist.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  gHist.innerHTML = HIST.map((v, i) => {
+    const bh = alto * v / max, x = i * paso + 2, y = h - abajo - bh;
+    return `<rect class="${i === 3 ? "serie-2" : "serie"}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(paso - 4).toFixed(1)}" height="${bh.toFixed(1)}"></rect>` +
+      `<text class="etq" x="${(x + paso / 2 - 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle">${v}</text>` +
+      `<text x="${(x + paso / 2 - 2).toFixed(1)}" y="${h - 10}" text-anchor="middle">${i}</text>`;
+  }).join("") + `<line class="eje" x1="0" x2="${w}" y1="${h - abajo}" y2="${h - abajo}"></line>`;
+};
+TL.dibujar(gHist, dibujaHist);
+
+/* Los gráficos esperan a que Lean haga su predicción */
+const pred = $("p-graf"), real = $("graf-real"), espera = $("graf-espera");
+const verGraf = () => {
+  const visto = pred.classList.contains("vista");
+  real.hidden = !visto; espera.hidden = visto;
+  if (visto) { dibujaCasa(gCasa.clientWidth); dibujaHist(gHist.clientWidth); }
+};
+new MutationObserver(verGraf).observe(pred, { attributes: true, attributeFilter: ["class"] });
+verGraf();
+
+}
+</script>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

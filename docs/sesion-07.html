@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sesión 7. El árbol de decisión</title>
+<meta name="claude:search" content="Página de la sesión 7 de un taller de programación con fútbol para un estudiante de secundaria. Enseña árboles de decisión con scikit-learn: una tabla de pistas por partido, entrenar con partidos viejos, probar con partidos nuevos y ver cuándo un árbol memoriza. Tiene un constructor de árboles con partidos reales de la Premier League. Diseño de camiseta blanca con banda roja y tablero de estadio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap">
+<style>
+/* Taller de fútbol y datos. Sistema de diseño común a las 13 páginas.
+   Dirección: la camiseta blanquirroja. Fondo blanco, banda roja en
+   diagonal, amarilla de tarjeta para predecir, roja de tarjeta para
+   errores, tablero de estadio para el código. De noche, partido nocturno. */
+
+:root{
+  --bg:#ffffff; --ink:#16110f; --ink-2:#5b524c;
+  --panel:#f3f0ec; --panel-2:#e7e1da; --line:#d8d1ca;
+  --rojo:#c8102e; --rojo-t:#b20d28; --sobre-rojo:#ffffff;
+  --amarilla:#ffd100; --amarilla-f:#fff6c9; --sobre-amarilla:#16110f;
+  --error:#cf0a1f; --error-f:#fde9eb;
+  --ok:#0f6b37; --ok-f:#e3f3e8;
+  --code-bg:#1b1416; --code-ink:#f4eee8; --code-2:#b3a69f; --code-line:#3a2c31;
+  --foco:#16110f;
+  --f-disp:"Big Shoulders Display","Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;
+  --f-txt:"Atkinson Hyperlegible Next","Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-mono:"Atkinson Hyperlegible Mono",ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --r:6px; --arriba:0px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#130b0e; --ink:#f4ede6; --ink-2:#bcafa7;
+    --panel:#1f1418; --panel-2:#2b1c22; --line:#3f2d34;
+    --rojo:#d01d38; --rojo-t:#ff7a87; --sobre-rojo:#ffffff;
+    --amarilla:#ffd84a; --amarilla-f:#2d2511; --sobre-amarilla:#16110f;
+    --error:#ff6474; --error-f:#3b131a;
+    --ok:#62d08d; --ok-f:#12291b;
+    --code-bg:#0b0608; --code-ink:#f4eee8; --code-2:#a99b94; --code-line:#2e2025;
+    --foco:#ffd84a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#130b0e; --ink:#f4ede6; --ink-2:#bcafa7;
+  --panel:#1f1418; --panel-2:#2b1c22; --line:#3f2d34;
+  --rojo:#d01d38; --rojo-t:#ff7a87; --sobre-rojo:#ffffff;
+  --amarilla:#ffd84a; --amarilla-f:#2d2511; --sobre-amarilla:#16110f;
+  --error:#ff6474; --error-f:#3b131a;
+  --ok:#62d08d; --ok-f:#12291b;
+  --code-bg:#0b0608; --code-ink:#f4eee8; --code-2:#a99b94; --code-line:#2e2025;
+  --foco:#ffd84a;
+  color-scheme:dark;
+}
+
+/* Base */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--arriba) + 16px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--f-txt);overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,pre,table,blockquote,fieldset{margin:0}
+h1,h2,h3{font-family:var(--f-disp);font-weight:800;line-height:1.05;letter-spacing:0}
+h1{font-size:clamp(36px,7vw,56px)}
+h2{font-size:clamp(32px,5vw,46px)}
+h3{font-size:clamp(25px,3.4vw,30px)}
+h4{font:700 18px/1.3 var(--f-txt)}
+ul,ol{padding-left:1.3em}
+li+li{margin-top:6px}
+a{color:var(--rojo-t);text-underline-offset:3px;text-decoration-thickness:2px}
+code,kbd{font-family:var(--f-mono);font-size:.92em}
+:not(pre)>code{background:var(--panel-2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:4px;padding:0 6px;background:var(--bg)}
+b,strong{font-weight:700}
+img,svg{max-width:100%}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.saltar{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 14px;z-index:20;border-radius:var(--r)}
+.saltar:focus{top:12px}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Espaciado vertical dentro de cada contenedor */
+:is(.parte,.bloque,.nota,.nivel,.ejercicio,.prediccion,.pregunta,.respuesta,.parsons,.atasco,.reglas,.marcador,.pred-real,.ejemplo)>*+*{margin-top:14px}
+:is(.parte)>h2+*{margin-top:18px}
+.parte>p,.bloque>p,.ejercicio>p,.nota>p{max-width:66ch}
+
+/* Botones */
+button,.btn{font:700 16px/1.2 var(--f-txt);min-height:44px;padding:10px 18px;border-radius:4px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button.sec,.btn.sec{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:not(:disabled):active{transform:translateY(1px)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text],input[type=number],textarea,select{font:16px/1.4 var(--f-mono);min-height:44px;width:100%;padding:9px 11px;border:2px solid var(--ink-2);border-radius:4px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}
+input[type=text]:focus,textarea:focus{border-color:var(--ink)}
+
+/* Cabecera: la banda roja en diagonal */
+.cab-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(5vw,16px) 0;font:700 15px/1.3 var(--f-txt);color:var(--ink-2)}
+.cab{--s:clamp(26px,6vw,80px);background:var(--rojo);color:var(--sobre-rojo);clip-path:polygon(0 0,100% var(--s),100% 100%,0 calc(100% - var(--s)));margin-top:10px;padding:calc(var(--s) + 18px) max(5vw,16px) calc(var(--s) + 22px)}
+.cab-in{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 28px;align-items:end}
+.cab-kick{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:700 16px/1.2 var(--f-txt)}
+.cab-ses{background:var(--sobre-rojo);color:#9e0b24;padding:5px 10px;border-radius:3px}
+.cab h1{grid-column:1;margin-top:14px;max-width:18ch;color:var(--sobre-rojo)}
+.cab-fin{grid-column:1;margin-top:16px;max-width:60ch;font-size:18px}
+.cab-fin b{display:block;font:800 20px/1.1 var(--f-disp)}
+.cab-num{grid-column:2;grid-row:1/span 3;font:900 clamp(110px,20vw,230px)/.78 var(--f-disp);color:transparent;-webkit-text-stroke:3px var(--sobre-rojo);align-self:center;user-select:none}
+@media (max-width:600px){
+  .cab-in{grid-template-columns:minmax(0,1fr) auto}
+  .cab-num{grid-row:1;font-size:72px;-webkit-text-stroke-width:2px}
+  .cab h1{grid-column:1/-1}
+  .cab-fin{grid-column:1/-1}
+}
+
+/* Franja bajo la cabecera: mapa, índice y Colab */
+.franja{padding:6px max(5vw,16px) 0}
+.franja-in{max-width:1160px;margin:0 auto;display:grid;gap:18px}
+
+/* Mapa del proyecto */
+.mapa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr) minmax(0,4fr) minmax(0,4fr);gap:10px}
+.fase-t{font:700 14px/1.2 var(--f-txt);color:var(--ink-2);margin-bottom:6px}
+.fase-t .largo{display:none}
+.fase ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:4px}
+.fase li{margin:0;aspect-ratio:1;max-height:52px;display:grid;place-items:center;border:2px solid var(--line);border-radius:3px;font:800 clamp(16px,3vw,24px)/1 var(--f-disp);color:var(--ink-2)}
+.fase li.hecha{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fase li.hoy{background:var(--amarilla);border-color:var(--ink);color:var(--sobre-amarilla);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.mapa-pie{grid-column:1/-1;font-size:15px;color:var(--ink-2)}
+@media (min-width:760px){.fase-t .largo{display:inline}.fase-t .corto{display:none}}
+
+/* Mapa detallado */
+.mapa-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.mapa-det section{border-top:6px solid var(--ink);padding-top:10px}
+.mapa-det section.f0{border-color:var(--amarilla)}
+.mapa-det section.f3{border-color:var(--rojo)}
+.mapa-det h3{font-size:24px}
+.mapa-det ol{list-style:none;padding:0;margin-top:10px}
+.mapa-det li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);margin:0;font-size:16px;line-height:1.35}
+.mapa-det li .n{font:800 26px/1 var(--f-disp)}
+.mapa-det li .f{display:block;font-size:14px;color:var(--ink-2)}
+.mapa-det li.hoy{background:var(--amarilla-f);box-shadow:inset 4px 0 var(--amarilla);padding-left:6px}
+
+/* Índice */
+.indice{background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.indice ol{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.indice li{margin:0;flex:none}
+.indice a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.indice a:hover,.indice a:focus-visible{border-bottom-color:var(--rojo)}
+@media (min-width:900px){:root{--arriba:48px}.indice{position:sticky;top:0}}
+
+/* Partes de la página */
+.parte{display:grid;grid-template-columns:minmax(16px,1fr) minmax(0,760px) minmax(16px,1fr);padding-block:clamp(36px,6vw,72px);align-content:start}
+.parte>*{grid-column:2}
+.parte>.ancho{grid-column:1/-1;width:min(1160px,100% - 32px);justify-self:center}
+.parte+.parte{border-top:1px solid var(--line)}
+.parte.campo{background:var(--panel);border-top-color:transparent}
+.parte.noche{--bg:#1b1416;--ink:#f4eee8;--ink-2:#c0b3ab;--panel:#271c20;--panel-2:#33262b;--line:#46353b;--foco:#ffd84a;--rojo-t:#ff8a95;background:var(--bg);color:var(--ink);border-top-color:transparent}
+.entrada{font-size:19px;max-width:60ch}
+.parte>h3{margin-top:40px}
+.parte>h2+h3{margin-top:18px}
+
+/* Bloque de lección */
+.bloque{border-top:3px solid var(--ink);padding-top:16px}
+.bloque+.bloque{margin-top:44px}
+.bloque-n{display:flex;align-items:center;gap:12px;font:700 15px/1.2 var(--f-txt);color:var(--ink-2)}
+.bloque-barra{flex:1;max-width:160px;height:6px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.bloque-barra::before{content:"";display:block;height:100%;width:var(--p);background:var(--rojo)}
+.bloque-sig{display:inline-flex;min-height:44px;align-items:center;font-weight:700}
+
+/* Notas: idea clave, cuidado, dato de fútbol */
+.nota{border-left:6px solid var(--ink);background:var(--panel);padding:14px 16px;border-radius:0 var(--r) var(--r) 0}
+.nota-t{font:800 20px/1.1 var(--f-disp)}
+.nota.cuidado{border-left-color:var(--error);background:var(--error-f)}
+.nota.dato{border-left-color:var(--rojo);background:var(--panel)}
+.nota.dato .nota-t{color:var(--rojo-t)}
+.fuente{font-size:14px;color:var(--ink-2);line-height:1.4}
+.parte>.fuente,.bloque>.fuente{margin-top:6px}
+
+/* Código */
+.codigo{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);overflow:hidden;--foco:#ffd84a}
+.codigo-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 14px;border-bottom:1px solid var(--code-line);font:700 14px/1.2 var(--f-txt);color:var(--code-2)}
+.codigo-bar button,.copiar{min-height:40px;padding:6px 14px;font-size:14px;background:transparent;color:var(--code-ink);border:1px solid var(--code-line)}
+.codigo-cuerpo{position:relative}
+.codigo pre{margin:0;padding:12px 0;overflow-x:auto;font:15px/1.6 var(--f-mono);tab-size:4}
+.codigo code{display:block;width:max-content;min-width:100%;counter-reset:ln;font-size:inherit}
+.ln{display:block;padding-right:18px;counter-increment:ln;white-space:pre;min-height:1.6em}
+.ln::before{content:counter(ln);display:inline-block;width:2.2em;margin-right:1em;text-align:right;color:var(--code-2);opacity:.75;user-select:none;-webkit-user-select:none}
+.ln.m{background:rgba(255,209,0,.15);box-shadow:inset 4px 0 #ffd100}
+.ln.tn::before{opacity:1;color:#16110f;background:#ffd100;border-radius:0 3px 3px 0;padding-right:4px;font-weight:700}
+.t-k{color:#ff8e9a;font-weight:700}
+.t-s{color:#ffd84a}
+.t-c{color:#ad9f98;font-style:italic}
+.t-n{color:#93d2ff}
+.t-b{color:#ffb878}
+.t-f{color:#ffffff;font-weight:700}
+.t-sg{color:#16110f;background:#ffd100;font-weight:700;font-style:normal;padding:1px 6px;border-radius:3px}
+.codigo-notas{list-style:none;margin:0;padding:12px 14px 14px;display:grid;gap:10px;border-top:1px solid var(--code-line);font:15px/1.45 var(--f-txt)}
+.codigo-notas li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;margin:0}
+.codigo-notas .nl{background:#ffd100;color:#16110f;font:700 13px/1 var(--f-txt);padding:4px 6px;border-radius:3px;white-space:nowrap}
+@media (min-width:1000px){
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas{width:min(1060px,100vw - 48px);margin-left:calc(50% - min(530px,50vw - 24px))}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 17rem}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-notas{position:relative;display:block;border-top:0;border-left:1px solid var(--code-line);padding:0}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-notas li{position:absolute;left:12px;right:12px;top:calc(12px + (var(--l) - 1) * 24px)}
+}
+input.hueco{font:inherit;color:#16110f;background:#fff6c9;border:0;border-bottom:3px solid #ffd100;border-radius:3px;padding:0 4px;min-height:0;height:1.5em;width:calc(var(--w,6) * 1ch + 14px);line-height:1.4;vertical-align:baseline}
+input.hueco.ok{background:#d9f2e1;border-bottom-color:#0f6b37}
+input.hueco.no{background:#ffd9dd;border-bottom-color:#cf0a1f}
+.huecos-acc{padding:0 14px 14px}
+.huecos-acc .fb{color:var(--code-ink)}
+.codigo .fb{padding:0 14px 14px;margin:0}
+.copiado-aviso{font:14px/1.3 var(--f-txt);color:var(--code-2);padding:0 14px 10px}
+.ejemplo-t{font:700 15px/1.2 var(--f-txt);color:var(--ink-2)}
+
+/* Salida de una celda */
+.salida{font:15px/1.5 var(--f-mono);background:var(--panel);border:2px solid var(--panel-2);border-left:6px solid var(--ink);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;overflow-x:auto;white-space:pre}
+.texto{font:15px/1.5 var(--f-mono);background:var(--panel);padding:12px 14px;border-radius:var(--r);overflow-x:auto;white-space:pre-wrap}
+
+/* Caja de predicción: tarjeta amarilla */
+.prediccion{background:var(--amarilla-f);border:2px solid var(--amarilla);border-radius:var(--r);padding:16px}
+.tarjeta{display:flex;align-items:center;gap:10px;font:800 21px/1.1 var(--f-disp)}
+.tarjeta::before{content:"";flex:none;width:15px;height:21px;border-radius:2px;background:var(--amarilla);border:1px solid rgba(0,0,0,.25);transform:rotate(-8deg)}
+.tarjeta.roja::before{background:var(--error)}
+.prediccion .enunciado{font-weight:700}
+.pred-real[hidden]{display:none}
+.js .prediccion:not(.vista) .pred-real{display:none}
+.pred-tu{font-size:15px;color:var(--ink-2)}
+.fb{font-size:16px;line-height:1.45}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok)}
+.fb.no{color:var(--error)}
+.fb b{font-weight:700}
+
+/* Opciones en píldora: radio oculto y etiqueta visible */
+.elige{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.elige legend{font:700 15px/1.3 var(--f-txt);color:var(--ink-2);padding:0;margin-bottom:8px;width:100%}
+.elige input{position:absolute;opacity:0;width:1px;height:1px}
+.elige label{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid var(--ink-2);border-radius:4px;font-weight:700;cursor:pointer;background:var(--bg);color:var(--ink);text-align:center;line-height:1.2}
+.elige input:checked+label{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.elige input:focus-visible+label{outline:3px solid var(--foco);outline-offset:2px}
+.elige input:disabled+label{cursor:default;opacity:.8}
+
+/* Preguntas de opción múltiple y respuesta corta */
+.pregunta,.respuesta{border:2px solid var(--line);border-radius:var(--r);padding:16px;background:var(--bg)}
+.pregunta .de,.respuesta .de{font:700 14px/1.2 var(--f-txt);color:var(--ink-2)}
+.pregunta .enunciado,.respuesta .enunciado{display:block;font-weight:700}
+.ops{list-style:none;padding:0;display:grid;gap:8px}
+.ops li{margin:0}
+.op{width:100%;justify-content:flex-start;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:400;padding:10px 14px}
+.op:hover{border-color:var(--ink-2)}
+.op[data-r=ok]{border-color:var(--ok);background:var(--ok-f);font-weight:700}
+.op[data-r=no]{border-color:var(--error);background:var(--error-f)}
+.porque[hidden]{display:none}
+.repaso-lista{display:grid;gap:14px}
+.resp-fila{display:flex;gap:10px;flex-wrap:wrap}
+.resp-fila input{flex:1 1 12em;width:auto}
+
+/* Problema de Parsons */
+.parsons{border:2px solid var(--ink);border-radius:var(--r);padding:16px;background:var(--bg)}
+.pz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.pz-t{font:700 15px/1.2 var(--f-txt);color:var(--ink-2);margin-bottom:8px}
+.pz ol{list-style:none;margin:0;padding:8px;min-height:64px;border-radius:var(--r);display:grid;gap:6px;align-content:start}
+.pz-banco{background:var(--panel)}
+.pz-prog{background:var(--code-bg);counter-reset:pz}
+.pz li{margin:0;display:flex;gap:6px;align-items:stretch}
+.pz-prog li{counter-increment:pz}
+.pz-prog li::before{content:counter(pz);flex:none;width:1.6em;display:grid;place-items:center;color:var(--code-2);font:700 14px var(--f-mono)}
+.pz-l{flex:1;justify-content:flex-start;text-align:left;font:15px/1.35 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:4px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.pz-prog .pz-l{background:#2a1f23;color:#f4eee8;border-color:#46353b}
+.pz-prog .pz-l[aria-pressed=true]{border-color:#ffd100;box-shadow:0 0 0 2px #ffd100}
+.pz-prog li.mal .pz-l{border-color:#ff6474;box-shadow:inset 5px 0 #ff6474}
+.pz-vacio{color:var(--code-2);font-size:15px;padding:10px}
+.pz-banco .pz-vacio{color:var(--ink-2)}
+.pz-mover{display:flex;flex-wrap:wrap;gap:8px}
+.pz-mover button{min-width:44px}
+
+/* Ejemplo resuelto y versiones con huecos */
+.ejemplo{border-left:6px solid var(--amarilla);padding-left:14px}
+
+/* Misión de la semana */
+.niveles{display:grid;gap:20px}
+.nivel{background:var(--bg);border-radius:var(--r);padding:0 16px 18px;border:2px solid var(--ink);overflow:hidden}
+.nivel-cab{margin:0 -16px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;background:var(--amarilla);color:var(--sobre-amarilla)}
+.nivel[data-nivel=partido] .nivel-cab{background:var(--rojo);color:var(--sobre-rojo)}
+.nivel[data-nivel=extra] .nivel-cab{background:var(--ink);color:var(--bg)}
+.nivel-cab h3{font-size:30px}
+.nivel-cab p{font-weight:700}
+.nivel>.nivel-cab+*{margin-top:16px}
+.ejercicio{border-top:1px solid var(--line);padding-top:14px}
+.nivel-cab+.ejercicio,.nivel-cab+p+.ejercicio{border-top:0;padding-top:0}
+.opcion-t{font:800 18px/1 var(--f-disp);color:var(--ink-2)}
+.etiquetas{display:flex;flex-wrap:wrap;gap:6px}
+.et{font:700 14px/1 var(--f-txt);padding:6px 9px;border-radius:3px;border:2px solid var(--ink-2);color:var(--ink)}
+.et.ia-sin{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.et.ia-pistas{background:var(--amarilla);border-color:var(--amarilla);color:var(--sobre-amarilla)}
+.et.ia-libre{border-color:var(--rojo);color:var(--rojo-t)}
+
+/* Reglas de IA, si te atascas, marcador, colab */
+.reglas,.atasco,.marcador{border:2px solid var(--ink);border-radius:var(--r);padding:18px}
+.reglas ol,.atasco>ol{padding-left:0;list-style:none;counter-reset:r;display:grid;gap:10px}
+.reglas ol>li,.atasco>ol>li{counter-increment:r;display:grid;grid-template-columns:2em minmax(0,1fr);gap:4px;margin:0}
+.reglas ol>li::before,.atasco>ol>li::before{content:counter(r);font:800 24px/1.1 var(--f-disp);color:var(--rojo-t)}
+.prompt-t{font-weight:700}
+.prompt{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);overflow:hidden;--foco:#ffd84a}
+.prompt pre{font:15px/1.5 var(--f-mono);padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.prompt pre.texto,.prompt .texto{background:transparent;color:inherit;border-radius:0;border:0}
+.errores{display:grid;gap:10px;margin-top:8px}
+.errores dt{font:700 15px/1.3 var(--f-mono);color:var(--error);overflow-wrap:anywhere}
+.errores dd{margin:2px 0 0}
+.marcador{border-color:var(--amarilla);border-width:3px}
+.marcador-cols{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
+.marcador-cols li{margin:0;font:700 14px/1 var(--f-txt);padding:7px 9px;background:var(--panel);border-radius:3px}
+.colab{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.colab .btn{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-rojo);font-size:18px;min-height:52px;padding:12px 22px}
+.colab-pend{border:2px dashed var(--ink-2);border-radius:var(--r);padding:12px 14px;font-weight:700}
+.colab-nota{font-size:15px;color:var(--ink-2)}
+.colab.mini .btn{font-size:16px;min-height:44px;padding:8px 16px}
+.colab.mini .colab-pend{border:0;padding:0;font-weight:400;font-size:15px;color:var(--ink-2)}
+
+/* Entregables */
+.entregables{list-style:none;padding:0;display:grid;gap:4px}
+.entregables li{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.entregables input,.casilla{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--ink);border-radius:4px;background:var(--bg);display:grid;place-items:center;cursor:pointer}
+.entregables input:checked{background:var(--ink)}
+.entregables input:checked::after{content:"";width:8px;height:15px;border:solid var(--bg);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.entregables label{cursor:pointer;padding-top:1px}
+.entregables input:checked+label{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:1px}
+.entregables-cuenta{font:800 24px/1 var(--f-disp)}
+
+/* Glosario y comandos */
+.glosario{display:grid;grid-template-columns:minmax(4.5em,max-content) minmax(0,1fr);gap:10px 16px;align-items:baseline}
+.glosario dt{font:700 16px/1.3 var(--f-mono)}
+.glosario dt code{background:none;padding:0}
+
+/* Tablas */
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:left;font-weight:700;border-bottom:3px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+.n,td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.marca td{background:var(--amarilla-f)}
+@media (max-width:600px){
+  table{font-size:15px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--ink-2);font-weight:700}
+  .stack td:empty{display:none}
+}
+caption{caption-side:bottom;text-align:left;font-size:14px;color:var(--ink-2);padding-top:6px}
+
+/* Barras y gráficos */
+.barras{display:grid;gap:8px}
+.barras .fila{display:grid;grid-template-columns:minmax(5em,9em) minmax(0,1fr) auto;gap:10px;align-items:center}
+.barras .b{height:26px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.barras .b::before{content:"";display:block;height:100%;width:calc(var(--v) * 1%);background:var(--ink)}
+.barras .acento .b::before{background:var(--rojo)}
+.barras .pred .b::before{background:var(--amarilla)}
+.barras .fila b{font-variant-numeric:tabular-nums;font-weight:700}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico .eje{stroke:var(--line);stroke-width:1}
+.grafico .serie{fill:var(--ink)}
+.grafico .serie-2{fill:var(--rojo)}
+.grafico .linea{fill:none;stroke:var(--rojo);stroke-width:3}
+.grafico text{font:13px var(--f-txt);fill:var(--ink-2)}
+.grafico .etq{fill:var(--ink);font-weight:700}
+
+/* Tablero de estadio */
+.tablero{background:var(--code-bg);color:#f4eee8;border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;align-items:end}
+.tablero .eq{display:grid;justify-items:center;text-align:center}
+.tablero .nom{font:700 14px/1.2 var(--f-txt);color:#c9bdb5}
+.tablero .eq b{font:900 clamp(44px,9vw,72px)/.95 var(--f-disp);color:#ffd84a;font-variant-numeric:tabular-nums}
+.tablero .eq.tu b{color:#ffffff}
+.tablero .estado{grid-column:1/-1;text-align:center;font:700 15px/1.3 var(--f-txt);color:#c9bdb5;margin:0}
+
+/* Lado a lado y bloques de colores tipo Scratch, dibujo propio */
+.lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:start}
+.lado>*{margin:0}
+.bloques{display:flex;flex-direction:column;align-items:flex-start;padding:16px;background:#f3f0ec;border-radius:var(--r);font:700 16px/1.25 var(--f-txt);gap:0}
+.bk{--c:#2b2326;position:relative;background:var(--c);color:#fff;padding:9px 14px;border-radius:5px;margin-bottom:3px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bk::after{content:"";position:absolute;left:16px;bottom:-6px;width:20px;height:6px;background:var(--c);border-radius:0 0 4px 4px;z-index:1}
+.bk.ev{--c:#c8102e;border-radius:20px 20px 5px 5px;padding-top:14px}
+.bk.var{--c:#6b4f3a}
+.bk.ctl{--c:#ffd100;color:#16110f}
+.bk.c{padding:0;background:transparent;display:block}
+.bk.c::after{display:none}
+.bk.c>.bk-cab,.bk.c>.bk-medio{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--c);padding:9px 14px;border-radius:5px 5px 0 0}
+.bk.c>.bk-medio{border-radius:0}
+.bk-boca{border-left:16px solid var(--c);padding:3px 0 3px 0;display:flex;flex-direction:column;align-items:flex-start}
+.bk-pie{display:block;height:14px;width:90px;background:var(--c);border-radius:0 0 5px 5px}
+.slot{font-style:normal;background:#fff;color:#16110f;border-radius:12px;padding:1px 9px;font-weight:700}
+.bk.ctl .slot{background:#fff}
+
+/* Pasos numerados */
+.pasos{list-style:none;padding:0;counter-reset:p;display:grid;gap:12px}
+.pasos>li{counter-increment:p;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;margin:0;align-items:start}
+.pasos>li::before{content:counter(p);display:grid;place-items:center;height:44px;background:var(--ink);color:var(--bg);font:800 26px/1 var(--f-disp);border-radius:4px}
+
+/* Pie de página */
+.pie{padding:28px max(5vw,16px) 40px;border-top:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.pie-in{max-width:1160px;margin:0 auto;display:grid;gap:6px}
+
+/* Prompt de IA por ejercicio */
+.prompt-ej{border-top:1px solid var(--line);padding-top:4px}
+.prompt-ej>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--rojo-t)}
+.prompt-ej>summary::before{content:"+";font:800 22px/1 var(--f-disp)}
+.prompt-ej[open]>summary::before{content:"-"}
+.prompt-ej>summary::-webkit-details-marker{display:none}
+.prompt-ej>*+*{margin-top:10px}
+.prompt-ej>p{font-size:15px}
+.prompt-ej .prompt pre{max-height:340px;overflow:auto}
+
+</style>
+<style>
+.ca{border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:16px;background:var(--bg)}
+.ca-t{font:800 26px/1.1 var(--f-disp)}
+.ca .tablero .eq b{font-size:clamp(38px,8vw,60px)}
+.ca-datos legend{font-size:16px;color:var(--ink)}
+.ca-q{background:var(--panel);border-radius:var(--r);padding:12px;display:grid;gap:10px}
+.ca-q-t{font:800 20px/1.1 var(--f-disp)}
+.ca-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;align-items:end}
+.ca-l{display:grid;gap:4px;font-weight:700;font-size:15px}
+.ca-l output{font:700 16px var(--f-mono)}
+.ca input[type=range],.md input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--rojo)}
+.ca-frase{font:700 17px/1.35 var(--f-mono);overflow-wrap:anywhere}
+.ca-ramas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.ca-sub .ca-ramas{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.ca-rama{border:2px solid var(--ink-2);border-radius:var(--r);padding:12px;display:grid;gap:12px;align-content:start;min-width:0}
+.ca-sub .ca-rama{border-width:1px;padding:10px}
+.ca-rama-t{font:800 19px/1.15 var(--f-disp)}
+.ca-sub{display:grid;gap:12px}
+.ca-hoja{display:grid;gap:8px;min-width:0}
+.ca-n{font-weight:700}
+.ca-mix{display:flex;height:28px;border-radius:3px;overflow:hidden;background:var(--panel-2)}
+.ca-mix span{display:block;height:100%;flex:none}
+.ca-mix .L,.ca-cnt .L::before,.md-ley .L::before{background:var(--rojo)}
+.ca-mix .E,.ca-cnt .E::before{background:var(--amarilla)}
+.ca-mix .V,.ca-cnt .V::before{background:var(--ink)}
+.ca-cnt{display:flex;gap:4px 12px;flex-wrap:wrap;font:700 15px/1.3 var(--f-mono)}
+.ca-cnt span{display:inline-flex;align-items:center;gap:5px}
+.ca-cnt span::before{content:"";width:12px;height:12px;border-radius:2px;border:1px solid var(--ink-2)}
+.ca-et legend{margin-bottom:4px}
+.ca-et label{min-width:48px;padding:8px 10px}
+.ca-ac{font-weight:700}
+.ca-aviso{border-left:6px solid var(--error);background:var(--error-f);padding:10px 12px;border-radius:0 var(--r) var(--r) 0}
+.ca-aviso[hidden]{display:none}
+.ca-otros{font-size:16px;color:var(--ink-2)}
+.maq{display:grid;gap:12px}
+.maq-caja{font:14px/1.45 var(--f-mono);border:2px solid var(--ink-2);border-radius:8px;padding:8px 10px;background:var(--bg);overflow-wrap:anywhere}
+.maq-caja.v{border-left:8px solid var(--ink)}
+.maq-caja.l{border-left:8px solid var(--rojo)}
+.maq-caja b{font-weight:700}
+.maq-raiz{max-width:300px;justify-self:center;width:100%}
+.maq-hijos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.maq-lado{display:grid;gap:10px;align-content:start}
+.maq-si{font:800 18px/1.1 var(--f-disp)}
+.maq-hojas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+.md{border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px;background:var(--bg)}
+.md-t{font:800 24px/1.1 var(--f-disp)}
+.md-ley{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--ink-2)}
+.md-ley span{display:inline-flex;align-items:center;gap:6px}
+.md-ley span::before{content:"";width:22px;height:4px;background:var(--ink)}
+.md-ley .P::before{background:var(--rojo)}
+.md-ley .D::before{background:none;border-top:3px dashed var(--ink-2);height:0}
+.grafico .md-e{fill:none;stroke:var(--ink);stroke-width:3}
+.grafico .md-p{fill:none;stroke:var(--rojo);stroke-width:3}
+.grafico .md-l{stroke:var(--ink-2);stroke-width:2;stroke-dasharray:6 5}
+.grafico .md-g{stroke:var(--amarilla);stroke-width:6;opacity:.7}
+.grafico .md-pe{fill:var(--ink)}
+.grafico .md-pp{fill:var(--rojo)}
+.md-txt{font-size:17px;line-height:1.45;min-height:3em}
+.md-txt b{font-family:var(--f-disp);font-size:22px}
+</style>
+
+</head>
+<body data-sesion="07">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="cab-top"><span>Taller de fútbol y datos</span><span>Fase 2. Modelos</span></div><header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 7</span><span>sábado 20 de febrero de 2027</span></p><h1>¿Puede la máquina encontrar sus propias reglas?</h1><p class="cab-fin"><b>Al final tendrás</b>un árbol de decisión entrenado con partidos viejos y medido con 194 partidos que nunca vio, comparado con Elo y con siempre local.</p><p class="cab-num" aria-hidden="true">7</p></div></header><div class="franja"><div class="franja-in"><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hecha">3</li><li class="hecha">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="hecha">5</li><li class="hecha">6</li><li class="hoy" aria-current="step">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 7 de 12. Fase 2. Modelos.</p></nav><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-07.ipynb">Abrir el cuaderno en Colab</a></div></div></div>
+<nav class="indice" aria-label="En esta página"><ol><li><a href="#repaso">Repaso</a></li><li><a href="#idea">La idea</a></li><li><a href="#tu-arbol">Tu árbol</a></li><li><a href="#maquina">La máquina</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#practica">Cuaderno</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
+<main id="contenido">
+<section class="parte" id="repaso" data-toc="Repaso">
+  <h2>Repaso sin mirar</h2>
+  <p>No cuenta para nada. Responde sin mirar tus apuntes. Si fallas, lee el porqué.</p>
+  <div class="repaso-lista">
+    <div class="respuesta" id="rq-minuto" data-acepta="0.01|1" data-tipo="numero" data-pista="Reparte los goles esperados entre los 90 minutos.">
+      <p class="de">De la sesión 6</p>
+      <label class="enunciado" for="rq-minuto-in">Un equipo espera 0.9 goles en 90 minutos. ¿Qué probabilidad de gol tiene en cada minuto?</label><div class="resp-fila"><input type="text" id="rq-minuto-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>0.9 / 90 = 0.01, o sea 1 % por minuto. Cada minuto es una moneda muy cargada hacia el "no gol".</p>
+    </div>
+    <div class="respuesta" id="rq-empates" data-acepta="27|0.27" data-tipo="numero" data-pista="Empates entre partidos simulados.">
+      <p class="de">De la sesión 6</p>
+      <label class="enunciado" for="rq-empates-in">En 10 000 partidos simulados, el local gana 4500, empatan 2700 y la visita gana 2800. ¿Qué porcentaje de empate da la simulación?</label><div class="resp-fila"><input type="text" id="rq-empates-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>2700 / 10 000 = 0.27, o sea 27 %. Las tres probabilidades suman 45 + 27 + 28 = 100 %.</p>
+    </div>
+    <div class="respuesta" id="rq-k" data-acepta="7.5" data-tipo="numero" data-pista="El cambio es K por la diferencia entre lo que pasó y lo esperado.">
+      <p class="de">De la sesión 5</p>
+      <label class="enunciado" for="rq-k-in">Con K = 30, un equipo con E = 0.75 gana su partido. ¿Cuánto sube su rating?</label><div class="resp-fila"><input type="text" id="rq-k-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>30 * (1 - 0.75) = 7.5. Ganó como favorito, por eso sube poco.</p>
+    </div>
+    <div class="pregunta" id="rq-mundial">
+      <p class="de">De la sesión 5</p>
+      <p class="enunciado">Para pronosticar el Mundial 2026, entrenaste Elo solo con partidos anteriores a junio de 2026. ¿Por qué?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Si el modelo ya vio los resultados del Mundial, acertarlos no prueba nada.</button><span class="porque" hidden>Es como rendir un examen que ya corregiste. Hoy esa idea se llama entrenar y probar.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque los partidos viejos son más confiables.</button><span class="porque" hidden>Los partidos del Mundial son tan reales como los viejos. El problema es que el modelo no debe ver lo que va a pronosticar.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque así Elo corre más rápido.</button><span class="porque" hidden>Unos partidos menos no cambian mucho el tiempo. Lo que importa es no ver las respuestas antes.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="pregunta" id="rq-mediana">
+      <p class="de">De la sesión 3</p>
+      <p class="enunciado">En la Premier 2025-26 la media es 2.75 goles por partido y la mediana es 3. ¿Qué dice la mediana?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Si ordenas los 380 partidos por goles, el del medio tiene 3.</button><span class="porque" hidden>La mediana es el valor del medio. La media reparte los 1045 goles entre los 380 partidos.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Que el resultado más común es de 3 goles.</button><span class="porque" hidden>Ese es la moda, el valor que más se repite.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Que ningún partido tuvo más de 3 goles.</button><span class="porque" hidden>La mitad de los partidos tiene 3 o más goles. Algunos tuvieron 6 o 7.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+  </div>
+</section>
+
+<section class="parte" id="idea" data-toc="La idea">
+  <h2>De tus reglas a las reglas de la máquina</h2>
+  <p class="entrada">En la sesión 2 escribiste reglas <code>if</code> a mano. Hoy una máquina busca sus propias reglas en 566 partidos de la Premier. Después la ponemos a prueba con 194 partidos que nunca vio.</p>
+
+  <article class="bloque" id="b-pistas"><p class="bloque-n"><span>Bloque 1 de 6</span><span class="bloque-barra" style="--p:16.7%" aria-hidden="true"></span></p>
+    <h3>La tabla de pistas</h3>
+    <p>La máquina necesita una fila por partido. Cada fila guarda lo que se sabía antes del partido. Esos datos se llaman pistas. Al final de la fila va lo que pasó: L, E o V.</p>
+    <ul>
+      <li><code>dif_elo</code> es el Elo del local, más 100 por jugar en casa, menos el Elo de la visita. Es tu Elo de la sesión 5.</li>
+      <li><code>forma_local</code> es el promedio de puntos del local en sus últimos cinco partidos.</li>
+      <li><code>forma_visita</code> es lo mismo para la visita.</li>
+    </ul>
+    <p>Para la forma necesitas dos cosas nuevas de listas. <code>lista[-5:]</code> toma los cinco últimos. <code>lista + [3]</code> da una lista nueva con un 3 al final.</p>
+    <p>West Ham llegó al último partido de la temporada 2025-26 con estos puntos en sus ocho partidos anteriores:</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Los cinco últimos</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Los cinco últimos"><code><span class="ln">puntos_wh = [<span class="t-n">1</span>, <span class="t-n">0</span>, <span class="t-n">3</span>, <span class="t-n">1</span>, <span class="t-n">3</span>, <span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">0</span>]</span><span class="ln m tn"><span class="t-b">print</span>(puntos_wh[-<span class="t-n">5</span>:])</span><span class="ln tn"><span class="t-b">print</span>(puntos_wh + [<span class="t-n">3</span>])</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>-5 cuenta desde el final: los cinco últimos.</span></li><li style="--l:3"><span class="nl">Línea 3</span><span>West Ham ganó ese partido: suma un 3 al final.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-ultimos" data-opciones="[1, 0, 3, 1, 3]|*[1, 3, 0, 0, 0]|[0, 0, 0, 0, 0]"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Qué imprime la primera línea?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-ultimos-op" id="p-ultimos-op1" value="[1, 0, 3, 1, 3]"><label for="p-ultimos-op1">[1, 0, 3, 1, 3]</label><input type="radio" name="p-ultimos-op" id="p-ultimos-op2" value="[1, 3, 0, 0, 0]" data-ok="1"><label for="p-ultimos-op2">[1, 3, 0, 0, 0]</label><input type="radio" name="p-ultimos-op" id="p-ultimos-op3" value="[0, 0, 0, 0, 0]"><label for="p-ultimos-op3">[0, 0, 0, 0, 0]</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">[1, 3, 0, 0, 0]
+[1, 0, 3, 1, 3, 0, 0, 0, 3]</pre><p class="porque">La lista tiene ocho números. Los cinco últimos son 1, 3, 0, 0 y 0. Con [:5], que viste en la sesión 6, saldrían los cinco primeros.</p></div></div>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>La forma de un equipo</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: La forma de un equipo"><code><span class="ln"><span class="t-k">def</span> <span class="t-f">forma</span>(lista):</span><span class="ln">    ultimos = lista[-<span class="t-n">5</span>:]</span><span class="ln tn">    <span class="t-k">if</span> <span class="t-b">len</span>(ultimos) == <span class="t-n">0</span>:</span><span class="ln">        <span class="t-k">return</span> <span class="t-n">1.4</span></span><span class="ln">    <span class="t-k">return</span> <span class="t-b">sum</span>(ultimos) / <span class="t-b">len</span>(ultimos)</span><span class="ln"></span><span class="ln"></span><span class="ln"><span class="t-b">print</span>(forma(puntos_wh))</span><span class="ln"><span class="t-b">print</span>(forma([]))</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>Un equipo que todavía no jugó.</span></li></ol></div></figure>
+<pre class="salida">0.8
+1.4</pre>
+    <p>West Ham sumó 4 puntos en sus cinco últimos partidos. 4 / 5 = 0.8. Un equipo sin partidos recibe 1.4, porque en estas dos temporadas un equipo sumó 1.37 puntos por partido en promedio.</p>
+    <p>Ahora la función que arma la tabla. Recorre los 760 partidos en orden de fecha. Es tu bucle de Elo de la sesión 5 con una fila nueva en cada vuelta.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Bloque 1. La tabla de pistas</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Bloque 1. La tabla de pistas"><code><span class="ln"><span class="t-k">def</span> <span class="t-f">tabla_de_pistas</span>(partidos):</span><span class="ln">    <span class="t-sg"># 1. Preparar los diccionarios y la lista de filas</span></span><span class="ln">    elo = {}</span><span class="ln tn">    puntos = {}</span><span class="ln">    filas = []</span><span class="ln">    <span class="t-sg"># 2. Recorrer los partidos en orden de fecha</span></span><span class="ln">    <span class="t-k">for</span> i, fila <span class="t-k">in</span> partidos.iterrows():</span><span class="ln">        local = fila[<span class="t-s">&quot;local&quot;</span>]</span><span class="ln">        visita = fila[<span class="t-s">&quot;visita&quot;</span>]</span><span class="ln">        r_l = elo.get(local, <span class="t-n">1500</span>)</span><span class="ln">        r_v = elo.get(visita, <span class="t-n">1500</span>)</span><span class="ln tn">        pts_l = puntos.get(local, [])</span><span class="ln">        pts_v = puntos.get(visita, [])</span><span class="ln">        res = resultado(fila[<span class="t-s">&quot;goles_local&quot;</span>],</span><span class="ln">                        fila[<span class="t-s">&quot;goles_visita&quot;</span>])</span><span class="ln">        <span class="t-sg"># 3. Calcular: anotar lo que se sabía antes</span></span><span class="ln m tn">        filas.append({</span><span class="ln">            <span class="t-s">&quot;fecha&quot;</span>: fila[<span class="t-s">&quot;fecha&quot;</span>],</span><span class="ln">            <span class="t-s">&quot;local&quot;</span>: local,</span><span class="ln">            <span class="t-s">&quot;visita&quot;</span>: visita,</span><span class="ln">            <span class="t-s">&quot;dif_elo&quot;</span>: <span class="t-b">round</span>(r_l + VENTAJA_LOCAL - r_v),</span><span class="ln">            <span class="t-s">&quot;forma_local&quot;</span>: forma(pts_l),</span><span class="ln">            <span class="t-s">&quot;forma_visita&quot;</span>: forma(pts_v),</span><span class="ln">            <span class="t-s">&quot;resultado&quot;</span>: res,</span><span class="ln">        })</span><span class="ln">        <span class="t-sg"># 4. Calcular: después aprender del partido</span></span><span class="ln">        e_l = esperanza(r_l + VENTAJA_LOCAL, r_v)</span><span class="ln">        cambio = K * (PUNTAJE[res] - e_l)</span><span class="ln">        elo[local] = r_l + cambio</span><span class="ln">        elo[visita] = r_v - cambio</span><span class="ln">        puntos[local] = pts_l + [PUNTOS_LOCAL[res]]</span><span class="ln">        puntos[visita] = pts_v + [PUNTOS_VISITA[res]]</span><span class="ln">    <span class="t-k">return</span> pd.DataFrame(filas)</span><span class="ln"></span><span class="ln"></span><span class="ln">pistas = tabla_de_pistas(partidos)</span><span class="ln">VER = [<span class="t-s">&quot;local&quot;</span>, <span class="t-s">&quot;visita&quot;</span>, <span class="t-s">&quot;dif_elo&quot;</span>,</span><span class="ln">       <span class="t-s">&quot;forma_local&quot;</span>, <span class="t-s">&quot;forma_visita&quot;</span>, <span class="t-s">&quot;resultado&quot;</span>]</span><span class="ln"><span class="t-b">print</span>(<span class="t-b">len</span>(pistas), <span class="t-s">&quot;filas&quot;</span>)</span><span class="ln"><span class="t-b">print</span>(pistas[VER].head(<span class="t-n">3</span>))</span><span class="ln"><span class="t-b">print</span>(pistas[VER].tail(<span class="t-n">3</span>))</span></code></pre><ol class="codigo-notas"><li style="--l:4"><span class="nl">Línea 4</span><span>La lista de puntos de cada equipo.</span></li><li style="--l:12"><span class="nl">Línea 12</span><span>Si no jugó todavía, la lista está vacía.</span></li><li style="--l:17"><span class="nl">Línea 17</span><span>La fila entra ANTES de mover el Elo.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-primera" data-opciones="0|*100|1500"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">La primera fila es Man United contra Fulham, en agosto de 2024. ¿Qué <code>dif_elo</code> tiene?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-primera-op" id="p-primera-op1" value="0"><label for="p-primera-op1">0</label><input type="radio" name="p-primera-op" id="p-primera-op2" value="100" data-ok="1"><label for="p-primera-op2">100</label><input type="radio" name="p-primera-op" id="p-primera-op3" value="1500"><label for="p-primera-op3">1500</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">760 filas
+        local     visita  dif_elo  forma_local  forma_visita resultado
+0  Man United     Fulham      100          1.4           1.4         L
+1     Ipswich  Liverpool      100          1.4           1.4         V
+2     Arsenal     Wolves      100          1.4           1.4         L
+        local      visita  dif_elo  forma_local  forma_visita resultado
+757  Brighton  Man United       37          1.4           2.6         V
+758    Fulham   Newcastle       85          1.0           1.4         L
+759  West Ham       Leeds        7          0.8           2.2         L</pre><p class="porque">En la primera fecha todos tienen 1500. 1500 + 100 - 1500 = 100. La forma es 1.4 porque nadie jugó todavía. En la última fila West Ham tiene 0.8, como calculaste arriba.</p></div></div>
+    <p class="fuente">Fuente: archivos E0 2024-25 y 2025-26 de football-data.co.uk, 760 partidos, pistas calculadas con tabla_de_pistas. El promedio de 1.37 puntos sale de contar los resultados de esos 760 partidos.</p>
+    <div class="pregunta" id="q-despues">
+      <p class="enunciado">Imagina que mueves <code>filas.append</code> al final del <code>for</code>, después de actualizar el Elo. ¿Qué pasa?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">La pista ya trae escondido el resultado. El modelo haría trampa.</button><span class="porque" hidden>Si el local ganó, su Elo ya subió antes de anotarlo. El modelo vería la respuesta en la pista y parecería mejor de lo que es.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Nada, son los mismos números.</button><span class="porque" hidden>Después de actualizar, el Elo ya cambió con el resultado de ese partido. Los números no son los mismos.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Python da un error porque el Elo no existe.</button><span class="porque" hidden>El Elo sí existe en los dos lugares. El problema no es un error de Python, es que la pista ya sabe el final.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Una pista vale solo si se sabía antes del partido. Los tiros al arco o las amarillas de ese mismo partido no sirven, porque se conocen al final.</p></aside>
+  <p><a class="bloque-sig" href="#b-mano">Siguiente: bloque 2 de 6</a></p></article>
+
+  <div class="ejemplo" id="lucha">
+    <p class="ejemplo-t">Para pensar en papel antes del bloque 2</p>
+    <p>Diez minutos, sin código. Es la jornada del 8 y 9 de noviembre de 2025 de la Premier, con sus pistas.</p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Local</th><th>Visita</th><th class="n">dif_elo</th><th class="n">Forma local</th><th class="n">Forma visita</th><th>Resultado</th></tr></thead>
+        <tbody>
+          <tr><td>Tottenham</td><td>Man United</td><td class="n">45</td><td class="n">1.4</td><td class="n">2.0</td><td>E</td></tr>
+          <tr><td>Everton</td><td>Fulham</td><td class="n">132</td><td class="n">1.0</td><td class="n">0.6</td><td>L</td></tr>
+          <tr><td>West Ham</td><td>Burnley</td><td class="n">39</td><td class="n">0.8</td><td class="n">1.2</td><td>L</td></tr>
+          <tr><td>Sunderland</td><td>Arsenal</td><td class="n">-37</td><td class="n">2.0</td><td class="n">3.0</td><td>E</td></tr>
+          <tr><td>Chelsea</td><td>Wolves</td><td class="n">311</td><td class="n">1.8</td><td class="n">0.4</td><td>L</td></tr>
+          <tr><td>Man City</td><td>Liverpool</td><td class="n">96</td><td class="n">2.4</td><td class="n">0.6</td><td>L</td></tr>
+          <tr><td>Nott'm Forest</td><td>Leeds</td><td class="n">99</td><td class="n">0.2</td><td class="n">0.8</td><td>L</td></tr>
+          <tr><td>Aston Villa</td><td>Bournemouth</td><td class="n">131</td><td class="n">2.4</td><td class="n">1.6</td><td>L</td></tr>
+          <tr><td>Brentford</td><td>Newcastle</td><td class="n">89</td><td class="n">1.8</td><td class="n">1.2</td><td>L</td></tr>
+          <tr><td>Crystal Palace</td><td>Brighton</td><td class="n">114</td><td class="n">1.4</td><td class="n">2.0</td><td>E</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fuente">Fuente: archivo E0 2025-26 de football-data.co.uk, pistas calculadas con tabla_de_pistas.</p>
+    <ol class="pasos">
+      <li><span>Dibuja un árbol con dos preguntas como máximo. Cada pregunta es de la forma "¿pista mayor que un número?".</span></li>
+      <li><span>Al final de cada rama escribe L, E o V.</span></li>
+      <li><span>Cuenta cuántos de los 10 partidos acierta tu árbol.</span></li>
+    </ol>
+    <p>Mientras trabajas, piensa en esto. ¿Qué pregunta separa mejor los L de los demás? ¿Puedes hacer una rama que diga E? ¿Tu árbol funcionaría igual en la jornada siguiente?</p>
+    <p>Guarda tu árbol. En la sección "Tu árbol" lo vas a probar con 566 partidos.</p>
+  </div>
+
+  <article class="bloque" id="b-mano"><p class="bloque-n"><span>Bloque 2 de 6</span><span class="bloque-barra" style="--p:33.3%" aria-hidden="true"></span></p>
+    <h3>Un árbol a mano</h3>
+    <p>Un árbol de decisión es una cadena de preguntas de sí o no. Cada pregunta es un <code>if</code>. Al final de cada camino hay un pronóstico.</p>
+    <p>El árbol más simple tiene una sola pregunta. Es tu regla de Elo. Si el local tiene más rating, gana el local.</p>
+    <div class="lado">
+      <div class="bloques" role="img" aria-label="Bloques: si dif_elo mayor que 0 entonces decir L, si no decir V">
+        <div class="bk c ctl"><span class="bk-cab">si <i class="slot">dif_elo &gt; 0</i> entonces</span><div class="bk-boca"><div class="bk">decir <i class="slot">L</i></div></div><span class="bk-medio">si no</span><div class="bk-boca"><div class="bk">decir <i class="slot">V</i></div></div><span class="bk-pie"></span></div>
+      </div>
+<figure class="codigo"><figcaption class="codigo-bar"><span>La regla a mano</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: La regla a mano"><code><span class="ln"><span class="t-k">def</span> <span class="t-f">regla_a_mano</span>(dif_elo):</span><span class="ln">    <span class="t-k">if</span> dif_elo &gt; <span class="t-n">0</span>:</span><span class="ln">        <span class="t-k">return</span> <span class="t-s">&quot;L&quot;</span></span><span class="ln">    <span class="t-k">else</span>:</span><span class="ln">        <span class="t-k">return</span> <span class="t-s">&quot;V&quot;</span></span></code></pre></div></figure>
+    </div>
+    <p>Ahora se mide con los 10 partidos de noviembre. Para filtrar dos fechas se filtra dos veces, como en la sesión 3.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Bloque 2. Un árbol a mano</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Bloque 2. Un árbol a mano"><code><span class="ln"><span class="t-sg"># 1. Filtrar la jornada del 8 y 9 de noviembre de 2025</span></span><span class="ln">jornada = pistas[pistas[<span class="t-s">&quot;fecha&quot;</span>] &gt;= <span class="t-s">&quot;2025-11-08&quot;</span>]</span><span class="ln">jornada = jornada[jornada[<span class="t-s">&quot;fecha&quot;</span>] &lt;= <span class="t-s">&quot;2025-11-09&quot;</span>]</span><span class="ln"><span class="t-sg"># 2. Preparar el contador</span></span><span class="ln">aciertos = <span class="t-n">0</span></span><span class="ln"><span class="t-sg"># 3. Recorrer los partidos</span></span><span class="ln"><span class="t-k">for</span> i, fila <span class="t-k">in</span> jornada.iterrows():</span><span class="ln m tn">    <span class="t-k">if</span> regla_a_mano(fila[<span class="t-s">&quot;dif_elo&quot;</span>]) == fila[<span class="t-s">&quot;resultado&quot;</span>]:</span><span class="ln">        aciertos = aciertos + <span class="t-n">1</span></span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">&quot;dif_elo &gt; 0 acierta&quot;</span>, aciertos, <span class="t-s">&quot;de&quot;</span>, <span class="t-b">len</span>(jornada))</span></code></pre><ol class="codigo-notas"><li style="--l:8"><span class="nl">Línea 8</span><span>¿La regla dijo lo mismo que pasó?</span></li></ol></div></figure>
+    <div class="prediccion" id="p-diez" data-opciones="5|*7|10"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Cuántos de los 10 acierta la regla <code>dif_elo &gt; 0</code>?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-diez-op" id="p-diez-op1" value="5"><label for="p-diez-op1">5</label><input type="radio" name="p-diez-op" id="p-diez-op2" value="7" data-ok="1"><label for="p-diez-op2">7</label><input type="radio" name="p-diez-op" id="p-diez-op3" value="10"><label for="p-diez-op3">10</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">dif_elo &gt; 0 acierta 7 de 10</pre><p class="porque">Los tres fallos son empates: Tottenham con Man United, Sunderland con Arsenal y Crystal Palace con Brighton. La regla solo dice L o V.</p></div></div>
+    <div class="pregunta" id="q-perfecto">
+      <p class="enunciado">¿Hay algún corte de <code>dif_elo</code> que acierte los 10 con esta regla?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">No. Tres partidos fueron empates y la regla solo dice L o V.</button><span class="porque" hidden>Pongas el corte donde lo pongas, esos tres empates siempre fallan. Como mucho llega a 7.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Sí, un corte de 40.</button><span class="porque" hidden>Con 40, West Ham, que ganó con 39, quedaría como V y fallaría. Y los empates siguen fallando.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Sí, un corte muy negativo.</button><span class="porque" hidden>Así todo es L y los tres empates fallan igual. Da 7 de 10.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Si en papel llegaste a 10 de 10 con otra pista, ojo. Una regla perfecta para 10 partidos casi siempre falla en los siguientes. Lo vas a comprobar muy pronto.</p></aside>
+  <p><a class="bloque-sig" href="#b-separar">Siguiente: bloque 3 de 6</a></p></article>
+
+  <article class="bloque" id="b-separar"><p class="bloque-n"><span>Bloque 3 de 6</span><span class="bloque-barra" style="--p:50.0%" aria-hidden="true"></span></p>
+    <h3>Entrenar y probar</h3>
+    <p>Para saber si una regla sirve, hay que probarla con partidos que no usaste para inventarla. Ya lo hiciste en la sesión 5. Elo aprendió con partidos anteriores a junio de 2026 y el Mundial quedó como examen.</p>
+    <p>Hoy haces lo mismo con la Premier. Se entrena con los partidos antes del 1 de enero de 2026. Se prueba con los de después, hasta el 24 de mayo.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Bloque 3. Separar para entrenar y probar</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Bloque 3. Separar para entrenar y probar"><code><span class="ln">COLUMNAS = [<span class="t-s">&quot;dif_elo&quot;</span>, <span class="t-s">&quot;forma_local&quot;</span>, <span class="t-s">&quot;forma_visita&quot;</span>]</span><span class="ln">FECHA_CORTE = <span class="t-s">&quot;2026-01-01&quot;</span></span><span class="ln"><span class="t-sg"># 1. Filtrar: el pasado entrena y el futuro prueba</span></span><span class="ln">entreno = pistas[pistas[<span class="t-s">&quot;fecha&quot;</span>] &lt; FECHA_CORTE]</span><span class="ln m tn">prueba = pistas[pistas[<span class="t-s">&quot;fecha&quot;</span>] &gt;= FECHA_CORTE]</span><span class="ln"><span class="t-sg"># 2. Calcular la exactitud de siempre local en la prueba</span></span><span class="ln">local_siempre = (prueba[<span class="t-s">&quot;resultado&quot;</span>] == <span class="t-s">&quot;L&quot;</span>).mean()</span><span class="ln"><span class="t-sg"># 3. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">&quot;Entrenar:&quot;</span>, <span class="t-b">len</span>(entreno), <span class="t-s">&quot;Probar:&quot;</span>, <span class="t-b">len</span>(prueba))</span><span class="ln"><span class="t-b">print</span>(prueba[<span class="t-s">&quot;resultado&quot;</span>].value_counts())</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Siempre gana el local: {local_siempre:.1%}&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:5"><span class="nl">Línea 5</span><span>Todo lo de 2026 queda guardado para el examen.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-local" data-opciones="42.6 %|*38.7 %|51.6 %"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Qué porcentaje acierta "siempre gana el local" en los 194 partidos de prueba?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-local-op" id="p-local-op1" value="42.6 %"><label for="p-local-op1">42.6 %</label><input type="radio" name="p-local-op" id="p-local-op2" value="38.7 %" data-ok="1"><label for="p-local-op2">38.7 %</label><input type="radio" name="p-local-op" id="p-local-op3" value="51.6 %"><label for="p-local-op3">51.6 %</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Entrenar: 566 Probar: 194
+resultado
+L    75
+E    62
+V    57
+Name: count, dtype: int64
+Siempre gana el local: 38.7%</pre><p class="porque">El local ganó 75 de 194. En la temporada completa 2025-26 ganó 42.6 %, pero esa media temporada tuvo 62 empates.</p></div></div>
+    <p class="fuente">Fuente: archivos E0 2024-25 y 2025-26 de football-data.co.uk, contado con pandas.</p>
+    <div class="pregunta" id="q-fecha">
+      <p class="enunciado">¿Por qué se separa por fecha y no eligiendo partidos al azar?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">En la vida real pronosticas el futuro con el pasado. Separar por fecha imita eso.</button><span class="porque" hidden>El sábado vas a pronosticar partidos que todavía no se jugaron, con lo que pasó antes.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque al azar saldrían menos partidos.</button><span class="porque" hidden>Al azar también puedes elegir 194. El problema es que el modelo aprendería de partidos de mayo para pronosticar enero.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque pandas no sabe elegir al azar.</button><span class="porque" hidden>pandas sí sabe, con sample. La razón es imitar cómo se pronostica de verdad.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Medir un modelo con los mismos partidos que usó para aprender es estudiar con el solucionario del examen. Lo viste en la sesión 5. Saca buena nota y no prueba nada.</p></aside>
+  <p><a class="bloque-sig" href="#b-arbol">Siguiente: bloque 4 de 6</a></p></article>
+</section>
+
+<section class="parte" id="tu-arbol" data-toc="Tu árbol">
+  <h2>Construye tu árbol</h2>
+  <p class="entrada">Antes de que la máquina busque, busca tú. Elige una pista y mueve el corte. El constructor cuenta cuántos partidos caen a cada lado y cuántos acierta tu árbol.</p>
+  <ol class="pasos">
+    <li><span>Con "Noviembre", arma tu árbol de papel. ¿Te da lo mismo que contaste?</span></li>
+    <li><span>Pasa a "Entreno". Tu árbol se queda igual, pero ahora lo miden 566 partidos.</span></li>
+    <li><span>Mejora tu árbol en el entreno. La regla de la máquina acierta 310. Con dos preguntas se puede llegar a 314.</span></li>
+    <li><span>Cuando estés conforme, pasa a "Prueba" una sola vez. Ese es el examen.</span></li>
+  </ol>
+
+  <div class="ca ancho" id="ca">
+    <p class="ca-t">El constructor de árboles</p>
+    <fieldset class="elige ca-datos" id="ca-datos">
+      <legend>¿Con qué partidos lo mides?</legend>
+      <input type="radio" name="ca-datos" id="ca-d-noviembre" value="noviembre" data-no-guardar><label for="ca-d-noviembre">Noviembre, 10</label>
+      <input type="radio" name="ca-datos" id="ca-d-entreno" value="entreno" data-no-guardar><label for="ca-d-entreno">Entreno, 566</label>
+      <input type="radio" name="ca-datos" id="ca-d-prueba" value="prueba" data-no-guardar><label for="ca-d-prueba">Prueba, 194</label>
+    </fieldset>
+    <div class="tablero">
+      <div class="eq tu"><span class="nom">Tu árbol</span><b id="ca-tu">0</b></div>
+      <div class="eq"><span class="nom">Siempre local</span><b id="ca-local">0</b></div>
+      <div class="eq"><span class="nom">La máquina</span><b id="ca-maq">0</b></div>
+      <p class="estado" id="ca-estado" aria-live="polite">Aciertos.</p>
+    </div>
+    <p class="ca-otros" id="ca-otros"></p>
+    <p class="ca-aviso" id="ca-aviso" role="status" hidden>Cambiaste el árbol mirando la prueba. Así elegiste con las respuestas a la vista y la prueba ya no es un examen limpio. Vuelve al entreno para mejorar tu árbol.</p>
+    <div id="ca-arbol"></div>
+    <div class="acciones">
+      <button type="button" class="sec" id="ca-mayoria">Poner la mayoría en cada hoja</button>
+      <button type="button" class="sec" id="ca-maquina">Poner la regla de la máquina</button>
+      <button type="button" class="sec" id="ca-borrar">Empezar de nuevo</button>
+    </div>
+  </div>
+  <p class="fuente">Fuente: archivos E0 2024-25 y 2025-26 de football-data.co.uk. El constructor guarda cuántos L, E y V hay en cada grupo de pistas, calculado con pandas. No guarda los partidos. "La máquina" es la regla del bloque 4: dif_elo mayor que 52.5 dice L y si no, V.</p>
+
+  <div class="respuesta" id="r-perfecta" data-acepta="221" data-tipo="numero" data-pista="Pregunta 1: forma_visita, corte 1.9. En el Sí pon E y en el No pon L. Después elige Entreno.">
+    <label class="enunciado" for="r-perfecta-in">En noviembre, "si forma_visita es mayor que 1.9, empate; si no, local" acierta 10 de 10. Ármala y pásala al entreno. ¿Cuántos de los 566 acierta?</label><div class="resp-fila"><input type="text" id="r-perfecta-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+    <p class="porque" hidden>221 de 566, o sea 39.0 %. Siempre local acierta 242. La regla perfecta de noviembre pierde contra el rival más simple. En la prueba da 76 de 194, 39.2 %. Aprendió de memoria 10 partidos.</p>
+  </div>
+  <aside class="nota dato"><p class="nota-t">Dato de fútbol</p>
+    <p>Nueve árboles distintos de dos preguntas llegan a 314 en el entreno. En la prueba sacan entre 85 y 90 de 194. Si tu árbol le gana a la máquina en la prueba por tres o cuatro partidos, puede ser suerte.</p>
+    <p class="fuente">Fuente: todos los árboles de dos preguntas del constructor, contados con pandas.</p>
+  </aside>
+</section>
+
+<section class="parte" id="maquina" data-toc="La máquina">
+  <h2>La máquina busca sola</h2>
+  <p class="entrada">En el constructor probaste algunos cortes. La máquina prueba todas las pistas y todos los cortes. Se queda con los que mejor separan los resultados del entreno.</p>
+  <p>La máquina no cuenta aciertos. Busca grupos lo más puros posible, con casi un solo resultado. Por eso en el constructor le puedes ganar por unos partidos en el entreno.</p>
+
+  <article class="bloque" id="b-arbol"><p class="bloque-n"><span>Bloque 4 de 6</span><span class="bloque-barra" style="--p:66.7%" aria-hidden="true"></span></p>
+    <h3>El árbol de decisión</h3>
+    <p>La herramienta se llama <code>DecisionTreeClassifier</code> y viene en la librería scikit-learn. La celda dada del cuaderno ya la importa.</p>
+    <ul>
+      <li><code>max_depth=2</code> permite dos preguntas seguidas como máximo.</li>
+      <li><code>random_state=0</code> fija el azar, así tu árbol sale igual que el de esta página.</li>
+      <li><code>fit</code> entrena. Mira las pistas y los resultados del entreno.</li>
+      <li><code>predict</code> pronostica. Recibe pistas y devuelve L, E o V.</li>
+    </ul>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Bloque 4. El árbol de decisión</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Bloque 4. El árbol de decisión"><code><span class="ln"><span class="t-sg"># 1. Preparar entradas y respuesta</span></span><span class="ln tn">entradas = entreno[COLUMNAS]</span><span class="ln tn">respuesta = entreno[<span class="t-s">&quot;resultado&quot;</span>]</span><span class="ln"><span class="t-sg"># 2. Calcular: entrenar el árbol con el entreno</span></span><span class="ln">arbol = DecisionTreeClassifier(max_depth=<span class="t-n">2</span>,</span><span class="ln">                               random_state=<span class="t-n">0</span>)</span><span class="ln m tn">arbol.fit(entradas, respuesta)</span><span class="ln"><span class="t-sg"># 3. Calcular: pronosticar partidos que no vio</span></span><span class="ln">pronostico = arbol.predict(prueba[COLUMNAS])</span><span class="ln">exactitud = (pronostico == prueba[<span class="t-s">&quot;resultado&quot;</span>]).mean()</span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(export_text(arbol, feature_names=COLUMNAS))</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Exactitud en la prueba: {exactitud:.1%}&quot;</span>)</span><span class="ln"><span class="t-b">print</span>(pd.Series(pronostico).value_counts())</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>Una tabla: tres columnas de pistas.</span></li><li style="--l:3"><span class="nl">Línea 3</span><span>Una columna: lo que pasó.</span></li><li style="--l:7"><span class="nl">Línea 7</span><span>Aquí la máquina busca sus reglas.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-pista" data-opciones="*dif_elo|forma_local|forma_visita"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Qué pista usará el árbol para su primera pregunta?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-pista-op" id="p-pista-op1" value="dif_elo" data-ok="1"><label for="p-pista-op1">dif_elo</label><input type="radio" name="p-pista-op" id="p-pista-op2" value="forma_local"><label for="p-pista-op2">forma_local</label><input type="radio" name="p-pista-op" id="p-pista-op3" value="forma_visita"><label for="p-pista-op3">forma_visita</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">|--- dif_elo &lt;= 52.50
+|   |--- dif_elo &lt;= 17.50
+|   |   |--- class: V
+|   |--- dif_elo &gt;  17.50
+|   |   |--- class: V
+|--- dif_elo &gt;  52.50
+|   |--- dif_elo &lt;= 302.00
+|   |   |--- class: L
+|   |--- dif_elo &gt;  302.00
+|   |   |--- class: L
+
+Exactitud en la prueba: 43.8%
+L    129
+V     65
+Name: count, dtype: int64</pre><p class="porque">Usa dif_elo en las tres preguntas. Las dos formas no le sirvieron. Pronostica L en 129 partidos y V en 65. Nunca dice E.</p></div></div>
+    <p>En el cuaderno, <code>plot_tree</code> dibuja el mismo árbol como cajas. Así se ven:</p>
+    <div class="maq" role="group" aria-label="El árbol de profundidad 2 dibujado como cajas">
+      <div class="maq-caja maq-raiz"><b>dif_elo &lt;= 52.5</b><br>gini = 0.649<br>samples = 566<br>value = [135, 242, 189]<br>class = L</div>
+      <div class="maq-hijos">
+        <div class="maq-lado">
+          <p class="maq-si">True: 52.5 o menos</p>
+          <div class="maq-caja v"><b>dif_elo &lt;= 17.5</b><br>gini = 0.556<br>samples = 167<br>value = [33, 33, 101]<br>class = V</div>
+          <div class="maq-hojas">
+            <div class="maq-caja v">gini = 0.477<br>samples = 106<br>value = [16, 17, 73]<br>class = V</div>
+            <div class="maq-caja v">gini = 0.643<br>samples = 61<br>value = [17, 16, 28]<br>class = V</div>
+          </div>
+        </div>
+        <div class="maq-lado">
+          <p class="maq-si">False: más de 52.5</p>
+          <div class="maq-caja l"><b>dif_elo &lt;= 302.0</b><br>gini = 0.612<br>samples = 399<br>value = [102, 209, 88]<br>class = L</div>
+          <div class="maq-hojas">
+            <div class="maq-caja l">gini = 0.622<br>samples = 378<br>value = [100, 191, 87]<br>class = L</div>
+            <div class="maq-caja l">gini = 0.254<br>samples = 21<br>value = [2, 18, 1]<br>class = L</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p><code>samples</code> dice cuántos partidos del entreno llegan a la caja. <code>value</code> cuenta cuántos E, L y V hay entre ellos, en orden alfabético. <code>class</code> es lo que dice la caja, la mayoría. De <code>gini</code> te encargas en la tarea con IA.</p>
+    <p class="fuente">Fuente: plot_tree del árbol de profundidad 2, entrenado con los 566 partidos de la Premier antes del 1 de enero de 2026.</p>
+    <div class="pregunta" id="q-izquierda">
+      <p class="enunciado">Las dos cajas de abajo a la izquierda dicen V. ¿Para qué sirve entonces la pregunta <code>dif_elo &lt;= 17.5</code>?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Separa un grupo más puro, aunque la mayoría no cambie.</button><span class="porque" hidden>La caja de 106 tiene 73 V de 106. La de 61 está más mezclada. La máquina busca grupos puros, no solo cambiar el pronóstico.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Para que el árbol diga empate.</button><span class="porque" hidden>Las dos cajas dicen V. Este árbol nunca dice E.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Para nada, es un error de la máquina.</button><span class="porque" hidden>No es un error. Con max_depth=2 la máquina usa sus dos preguntas si eso separa mejor, aunque el pronóstico quede igual.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota idea"><p class="nota-t">Idea clave</p><p>En la práctica es una sola regla. Si dif_elo pasa de 52.5, gana el local. Si no, gana la visita. La máquina encontró tu regla de Elo con el corte en 52.5 en lugar de 0. No es magia. Contó.</p></aside>
+  <p><a class="bloque-sig" href="#b-memoria">Siguiente: bloque 5 de 6</a></p></article>
+
+  <article class="bloque" id="b-memoria"><p class="bloque-n"><span>Bloque 5 de 6</span><span class="bloque-barra" style="--p:83.3%" aria-hidden="true"></span></p>
+    <h3>Cuando el árbol memoriza</h3>
+    <p>Un árbol más profundo hace más preguntas. Con muchas preguntas, cada hoja termina con muy pocos partidos. El árbol se aprende cada partido del entreno de memoria.</p>
+    <p>Ya te pasó en el constructor. Tu regla de noviembre acertó 10 de 10 en los partidos que miraste. En el entreno acertó 221 de 566. Memorizar no es aprender.</p>
+    <p>Este código entrena árboles de varias profundidades y mide cada uno con los partidos que vio y con los nuevos.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Bloque 5. Cuando el árbol memoriza</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Bloque 5. Cuando el árbol memoriza"><code><span class="ln"><span class="t-sg"># 1. Preparar las listas</span></span><span class="ln">profundidades = [<span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">3</span>, <span class="t-n">4</span>, <span class="t-n">6</span>, <span class="t-n">10</span>, <span class="t-n">20</span>]</span><span class="ln">en_entreno = []</span><span class="ln">en_prueba = []</span><span class="ln"><span class="t-sg"># 2. Recorrer las profundidades</span></span><span class="ln"><span class="t-k">for</span> p <span class="t-k">in</span> profundidades:</span><span class="ln">    a = DecisionTreeClassifier(max_depth=p,</span><span class="ln">                               random_state=<span class="t-n">0</span>)</span><span class="ln">    a.fit(entradas, respuesta)</span><span class="ln">    <span class="t-sg"># 3. Calcular la exactitud en los dos grupos</span></span><span class="ln m tn">    ex_e = (a.predict(entradas) == respuesta).mean()</span><span class="ln">    ex_p = (a.predict(prueba[COLUMNAS])</span><span class="ln">            == prueba[<span class="t-s">&quot;resultado&quot;</span>]).mean()</span><span class="ln">    en_entreno.append(ex_e)</span><span class="ln">    en_prueba.append(ex_p)</span><span class="ln">    <span class="t-sg"># 4. Mostrar</span></span><span class="ln">    <span class="t-b">print</span>(<span class="t-s">f&quot;profundidad {p}: entreno {ex_e:.1%},&quot;</span></span><span class="ln">          <span class="t-s">f&quot; prueba {ex_p:.1%}&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:11"><span class="nl">Línea 11</span><span>Medido con los partidos que vio.</span></li></ol></div></figure>
+<pre class="salida">profundidad 1: entreno 54.8%, prueba 43.8%
+profundidad 2: entreno 54.8%, prueba 43.8%
+profundidad 3: entreno 56.0%, prueba 44.3%
+profundidad 4: entreno 56.9%, prueba 45.9%
+profundidad 6: entreno 60.2%, prueba 45.4%
+profundidad 10: entreno 70.7%, prueba 37.6%
+profundidad 20: entreno 96.1%, prueba 40.2%</pre>
+    <p>Sin <code>max_depth</code>, el árbol pregunta hasta que no puede más:</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Sin límite</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Sin límite"><code><span class="ln">sin_limite = DecisionTreeClassifier(random_state=<span class="t-n">0</span>)</span><span class="ln">sin_limite.fit(entradas, respuesta)</span><span class="ln">ex_e = (sin_limite.predict(entradas) == respuesta).mean()</span><span class="ln">ex_p = (sin_limite.predict(prueba[COLUMNAS])</span><span class="ln">        == prueba[<span class="t-s">&quot;resultado&quot;</span>]).mean()</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;sin límite: entreno {ex_e:.1%}, prueba {ex_p:.1%}&quot;</span>)</span><span class="ln tn"><span class="t-b">print</span>(<span class="t-s">&quot;profundidad:&quot;</span>, sin_limite.get_depth())</span></code></pre><ol class="codigo-notas"><li style="--l:7"><span class="nl">Línea 7</span><span>get_depth dice cuántas preguntas seguidas hizo.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-sinlimite" data-opciones="54.8 %|70.7 %|*97.7 %"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Cuánto acierta el árbol sin límite en el entreno?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-sinlimite-op" id="p-sinlimite-op1" value="54.8 %"><label for="p-sinlimite-op1">54.8 %</label><input type="radio" name="p-sinlimite-op" id="p-sinlimite-op2" value="70.7 %"><label for="p-sinlimite-op2">70.7 %</label><input type="radio" name="p-sinlimite-op" id="p-sinlimite-op3" value="97.7 %" data-ok="1"><label for="p-sinlimite-op3">97.7 %</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">sin límite: entreno 97.7%, prueba 40.7%
+profundidad: 26</pre><p class="porque">Con 26 preguntas seguidas casi cada partido tiene su propia hoja. Acierta 97.7 % de lo que vio, pero solo 40.7 % de lo nuevo.</p></div></div>
+
+    <div class="md" id="md">
+      <p class="md-t">Mueve la profundidad</p>
+      <div class="md-ley" aria-hidden="true"><span>Entreno, partidos que vio</span><span class="P">Prueba, partidos nuevos</span><span class="D">Siempre local en la prueba, 38.7 %</span></div>
+      <figure class="grafico"><svg id="md-svg" role="img" aria-label="Exactitud en el entreno y en la prueba según la profundidad del árbol"></svg></figure>
+      <label class="ca-l" for="md-k">Profundidad: <output id="md-v">2</output></label>
+      <input type="range" id="md-k" min="0" max="7" step="1" value="1" data-no-guardar>
+      <p class="md-txt" id="md-txt" aria-live="polite"></p>
+    </div>
+    <p class="fuente">Fuente: salidas de los dos códigos de arriba, con la Premier 2024-25 y 2025-26 de football-data.co.uk. La profundidad 26 es el árbol sin límite.</p>
+
+    <div class="pregunta" id="q-cuatro">
+      <p class="enunciado">La profundidad 4 da 45.9 % en la prueba y la 6 da 45.4 %. ¿La 4 es mejor?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">No se puede decir. Con 194 partidos, 0.5 % es un solo partido.</button><span class="porque" hidden>194 por 0.005 da casi 1. Un partido de diferencia es suerte, como 7 caras en 10 monedas.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Sí, porque 45.9 es más que 45.4.</button><span class="porque" hidden>Es más, pero por un partido. Con otra media temporada podría salir al revés.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">No, la 6 es mejor porque hace más preguntas.</button><span class="porque" hidden>Más preguntas no es mejor. Mira la profundidad 10. Acierta menos que siempre local.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>No elijas la profundidad mirando la prueba. Si eliges la mejor en la prueba, la prueba deja de ser un examen limpio. Las profundidades 1 a 3 son una elección honesta y simple.</p></aside>
+  <p><a class="bloque-sig" href="#b-elo">Siguiente: bloque 6 de 6</a></p></article>
+
+  <article class="bloque" id="b-elo"><p class="bloque-n"><span>Bloque 6 de 6</span><span class="bloque-barra" style="--p:100.0%" aria-hidden="true"></span></p>
+    <h3>¿Le gana a Elo solo?</h3>
+    <p>Un modelo nuevo se compara con rivales simples, en los mismos partidos. Elo solo es tu regla del bloque 2: <code>dif_elo &gt; 0</code>.</p>
+<figure class="codigo"><figcaption class="codigo-bar"><span>Bloque 6. ¿Le gana a Elo solo?</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Bloque 6. ¿Le gana a Elo solo?"><code><span class="ln"><span class="t-sg"># 1. Preparar el contador</span></span><span class="ln">aciertos_elo = <span class="t-n">0</span></span><span class="ln"><span class="t-sg"># 2. Recorrer la prueba con la regla a mano</span></span><span class="ln"><span class="t-k">for</span> i, fila <span class="t-k">in</span> prueba.iterrows():</span><span class="ln">    <span class="t-k">if</span> regla_a_mano(fila[<span class="t-s">&quot;dif_elo&quot;</span>]) == fila[<span class="t-s">&quot;resultado&quot;</span>]:</span><span class="ln">        aciertos_elo = aciertos_elo + <span class="t-n">1</span></span><span class="ln"><span class="t-sg"># 3. Calcular</span></span><span class="ln">ex_elo = aciertos_elo / <span class="t-b">len</span>(prueba)</span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">&quot;En los&quot;</span>, <span class="t-b">len</span>(prueba), <span class="t-s">&quot;partidos de prueba&quot;</span>)</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Siempre local: {local_siempre:.1%}&quot;</span>)</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Elo, dif_elo &gt; 0: {ex_elo:.1%}&quot;</span>)</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Árbol de profundidad 2: {exactitud:.1%}&quot;</span>)</span></code></pre></div></figure>
+    <div class="prediccion" id="p-elo" data-opciones="*Por 2 partidos|Por 20 partidos|Por 50 partidos"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Por cuánto le gana el árbol a Elo en los 194 partidos?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-elo-op" id="p-elo-op1" value="Por 2 partidos" data-ok="1"><label for="p-elo-op1">Por 2 partidos</label><input type="radio" name="p-elo-op" id="p-elo-op2" value="Por 20 partidos"><label for="p-elo-op2">Por 20 partidos</label><input type="radio" name="p-elo-op" id="p-elo-op3" value="Por 50 partidos"><label for="p-elo-op3">Por 50 partidos</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">En los 194 partidos de prueba
+Siempre local: 38.7%
+Elo, dif_elo &gt; 0: 42.8%
+Árbol de profundidad 2: 43.8%</pre><p class="porque">Elo acierta 83 y el árbol 85. Son dos partidos de 194.</p></div></div>
+    <p>La semana que viene entra un rival nuevo, el favorito de la casa de apuestas. Es el equipo con la cuota más baja. El cuaderno trae una celda que ya lo mide.</p>
+    <p>El árbol le gana a siempre local por 10 partidos y a Elo por 2. Pierde contra la casa por 1. Ninguno acierta ni la mitad.</p>
+    <div class="barras" role="img" aria-label="Exactitud en 194 partidos: siempre local 38.7, Elo 42.8, árbol 43.8, favorito de la casa 44.3 por ciento">
+      <div class="fila"><span>Siempre local</span><span class="b" style="--v:38.7"></span><b>38.7 %</b></div>
+      <div class="fila"><span>Elo</span><span class="b" style="--v:42.8"></span><b>42.8 %</b></div>
+      <div class="fila acento"><span>Árbol</span><span class="b" style="--v:43.8"></span><b>43.8 %</b></div>
+      <div class="fila pred"><span>La casa</span><span class="b" style="--v:44.3"></span><b>44.3 %</b></div>
+    </div>
+    <p class="fuente">194 partidos de la Premier del 1 de enero al 24 de mayo de 2026: 75, 83, 85 y 86 aciertos. La casa usa las cuotas B365H y B365A del archivo E0 2025-26 de football-data.co.uk. Contado con pandas.</p>
+    <div class="pregunta" id="q-vale">
+      <p class="enunciado">El árbol le gana a Elo por dos partidos. ¿Qué aprendiste?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">La máquina llegó sola a la regla de Elo, y las formas no ayudaron.</button><span class="porque" hidden>Dos partidos de 194 no prueban que sea mejor. Lo valioso es que encontró la regla sin que se la dieras, y que más pistas no siempre ayudan.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Que el árbol es mucho mejor que Elo.</button><span class="porque" hidden>Un partido más o menos es suerte. Con otra media temporada podría ganar Elo.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Que la casa de apuestas adivina casi todo.</button><span class="porque" hidden>La casa acierta 44.3 %, menos de la mitad. En la sesión 8 vas a ver por qué igual gana dinero.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota idea"><p class="nota-t">Idea clave</p><p>En fútbol los resultados tienen mucho azar. Un modelo honesto muchas veces gana por poco. Si alguien te muestra un modelo que acierta 70 %, pregúntale con qué partidos lo midió.</p></aside>
+  </article>
+</section>
+
+<section class="parte" id="ejemplo" data-toc="Ejemplo">
+  <h2>El árbol de principio a fin</h2>
+  <p class="entrada">Este es el patrón de todo modelo de esta fase: separar, entrenar, pronosticar y medir. Solo cambia lo que va entre los paréntesis.</p>
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ejemplo resuelto: profundidad 2</p>
+<figure class="codigo"><figcaption class="codigo-bar"><span>Ejemplo resuelto</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Ejemplo resuelto"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos: la tabla pistas del bloque 1</span></span><span class="ln"><span class="t-sg"># 2. Filtrar</span></span><span class="ln">entreno = pistas[pistas[<span class="t-s">&quot;fecha&quot;</span>] &lt; FECHA_CORTE]</span><span class="ln">prueba = pistas[pistas[<span class="t-s">&quot;fecha&quot;</span>] &gt;= FECHA_CORTE]</span><span class="ln"><span class="t-sg"># 3. Calcular</span></span><span class="ln">arbol = DecisionTreeClassifier(max_depth=<span class="t-n">2</span>,</span><span class="ln">                               random_state=<span class="t-n">0</span>)</span><span class="ln">arbol.fit(entreno[COLUMNAS], entreno[<span class="t-s">&quot;resultado&quot;</span>])</span><span class="ln">pronostico = arbol.predict(prueba[COLUMNAS])</span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln">acierto = pronostico == prueba[<span class="t-s">&quot;resultado&quot;</span>]</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Prueba: {acierto.mean():.1%}&quot;</span>)</span></code></pre></div></figure>
+<pre class="salida">Prueba: 43.8%</pre>
+  </div>
+
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ahora tú: un paso en blanco</p>
+    <p>Profundidad 4. Llena el paso 3.</p>
+<figure class="codigo" id="hueco-4" data-huecos><figcaption class="codigo-bar"><span>Con un hueco</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Con un hueco"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos: la tabla pistas del bloque 1</span></span><span class="ln"><span class="t-sg"># 2. Filtrar</span></span><span class="ln">entreno = pistas[pistas[<span class="t-s">&quot;fecha&quot;</span>] &lt; FECHA_CORTE]</span><span class="ln">prueba = pistas[pistas[<span class="t-s">&quot;fecha&quot;</span>] &gt;= FECHA_CORTE]</span><span class="ln"><span class="t-sg"># 3. Calcular</span></span><span class="ln">arbol = <input type="text" class="hueco" id="hueco-4-h1" aria-label="Hueco 1" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="DecisionTreeClassifier" style="--w:22">(max_depth=<input type="text" class="hueco" id="hueco-4-h2" aria-label="Hueco 2" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="4" style="--w:1">,</span><span class="ln">                               random_state=<span class="t-n">0</span>)</span><span class="ln">arbol.<input type="text" class="hueco" id="hueco-4-h3" aria-label="Hueco 3" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="fit" style="--w:3">(entreno[COLUMNAS], entreno[<span class="t-s">&quot;resultado&quot;</span>])</span><span class="ln">pronostico = arbol.<input type="text" class="hueco" id="hueco-4-h4" aria-label="Hueco 4" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="predict" style="--w:7">(prueba[COLUMNAS])</span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln">acierto = pronostico == prueba[<span class="t-s">&quot;resultado&quot;</span>]</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Prueba: {acierto.mean():.1%}&quot;</span>)</span></code></pre></div><div class="huecos-acc acciones"><button type="button" class="huecos-ok">Comprobar huecos</button></div><p class="fb huecos-fb" aria-live="polite"></p></figure>
+<pre class="salida">Prueba: 45.9%</pre>
+  </div>
+
+  <div class="ejemplo">
+    <p class="ejemplo-t">Ahora tú: dos pasos en blanco</p>
+    <p>Profundidad 10. Llena los pasos 3 y 4. En el paso 4 mide también la exactitud en el entreno.</p>
+<figure class="codigo" id="hueco-10" data-huecos><figcaption class="codigo-bar"><span>Con dos huecos</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Con dos huecos"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos: la tabla pistas del bloque 1</span></span><span class="ln"><span class="t-sg"># 2. Filtrar</span></span><span class="ln">entreno = pistas[pistas[<span class="t-s">&quot;fecha&quot;</span>] &lt; FECHA_CORTE]</span><span class="ln">prueba = pistas[pistas[<span class="t-s">&quot;fecha&quot;</span>] &gt;= FECHA_CORTE]</span><span class="ln"><span class="t-sg"># 3. Calcular</span></span><span class="ln">arbol = <input type="text" class="hueco" id="hueco-10-h1" aria-label="Hueco 1" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="DecisionTreeClassifier" style="--w:22">(max_depth=<input type="text" class="hueco" id="hueco-10-h2" aria-label="Hueco 2" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="10" style="--w:2">,</span><span class="ln">                               random_state=<span class="t-n">0</span>)</span><span class="ln">arbol.<input type="text" class="hueco" id="hueco-10-h3" aria-label="Hueco 3" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="fit" style="--w:3">(entreno[COLUMNAS], entreno[<span class="t-s">&quot;resultado&quot;</span>])</span><span class="ln">pronostico = arbol.<input type="text" class="hueco" id="hueco-10-h4" aria-label="Hueco 4" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="predict" style="--w:7">(prueba[COLUMNAS])</span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln">en_e = arbol.<input type="text" class="hueco" id="hueco-10-h5" aria-label="Hueco 5" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="predict" style="--w:7">(entreno[COLUMNAS])</span><span class="ln">acierto_e = en_e == <input type="text" class="hueco" id="hueco-10-h6" aria-label="Hueco 6" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="entreno" style="--w:7">[<span class="t-s">&quot;resultado&quot;</span>]</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Entreno: {acierto_e.mean():.1%}&quot;</span>)</span><span class="ln">acierto = pronostico == <input type="text" class="hueco" id="hueco-10-h7" aria-label="Hueco 7" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="prueba" style="--w:6">[<span class="t-s">&quot;resultado&quot;</span>]</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Prueba: {acierto.mean():.1%}&quot;</span>)</span></code></pre></div><div class="huecos-acc acciones"><button type="button" class="huecos-ok">Comprobar huecos</button></div><p class="fb huecos-fb" aria-live="polite"></p></figure>
+<pre class="salida">Entreno: 70.7%
+Prueba: 37.6%</pre>
+    <div class="pregunta" id="q-diez">
+      <p class="enunciado">La profundidad 10 acierta 37.6 % en la prueba. ¿Contra quién pierde?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Contra siempre local, que acierta 38.7 %.</button><span class="porque" hidden>Un modelo con 1024 hojas posibles pierde contra la regla más simple. Memorizó el entreno.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Contra nadie, 70.7 % es muy alto.</button><span class="porque" hidden>70.7 % es en el entreno, con partidos que ya vio. La nota que vale es la de la prueba.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Solo contra la casa de apuestas.</button><span class="porque" hidden>También pierde contra Elo, 42.8 %, y contra siempre local, 38.7 %.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+  </div>
+</section>
+
+<section class="parte" id="practica" data-toc="Cuaderno">
+  <h2>Tu cuaderno de la semana</h2>
+  <p class="entrada">El cuaderno trae los seis bloques, el ejemplo y la misión. Las dos celdas dadas del inicio cargan la Premier y las funciones de las sesiones 2 y 5.</p>
+  <div class="colab"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-07.ipynb">Abrir el cuaderno en Colab</a><p class="colab-nota">Se abre con tu cuenta de Google. Antes de escribir, guarda una copia: Archivo, luego Guardar una copia en Drive.</p></div>
+  <p>El árbol usa <code>random_state=0</code>, así que tus números deben salir iguales a los de esta página. Si no salen iguales, revisa que corriste las celdas en orden. Ordena estos tres programas antes de teclearlos.</p>
+
+  <div class="parsons" id="pz-forma" data-solucion="[[&quot;def forma(lista):&quot;], [&quot;    ultimos = lista[-5:]&quot;], [&quot;    if len(ultimos) == 0:&quot;], [&quot;        return 1.4&quot;], [&quot;    return sum(ultimos) / len(ultimos)&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena la función que calcula la forma de un equipo. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-forma-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-forma-tb"><li data-d="0"><button type="button" class="pz-l" data-t="        return 1.4">        return 1.4</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    return sum(ultimos) / len(ultimos)">    return sum(ultimos) / len(ultimos)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="def forma(lista):">def forma(lista):</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    ultimos = lista[-5:]">    ultimos = lista[-5:]</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    if len(ultimos) == 0:">    if len(ultimos) == 0:</button></li><li data-d="1"><button type="button" class="pz-l" data-t="    ultimos = lista[:5]">    ultimos = lista[:5]</button></li></ol></div><div><p class="pz-t" id="pz-forma-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-forma-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>La forma mira los cinco últimos partidos, lista[-5:]. La línea lista[:5] toma los cinco primeros de la temporada, que dicen poco de cómo llega hoy el equipo.</p></div>
+
+  <div class="parsons" id="pz-separar" data-solucion="[[&quot;entreno = pistas[pistas[\&quot;fecha\&quot;] &lt; FECHA_CORTE]&quot;, &quot;prueba = pistas[pistas[\&quot;fecha\&quot;] &gt;= FECHA_CORTE]&quot;], [&quot;local_siempre = (prueba[\&quot;resultado\&quot;] == \&quot;L\&quot;).mean()&quot;], [&quot;print(len(entreno), len(prueba), local_siempre)&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena para separar el pasado del futuro y medir siempre local en la prueba. Las dos primeras líneas pueden ir en cualquier orden. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-separar-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-separar-tb"><li data-d="0"><button type="button" class="pz-l" data-t="prueba = pistas[pistas[&quot;fecha&quot;] &gt;= FECHA_CORTE]">prueba = pistas[pistas[&quot;fecha&quot;] &gt;= FECHA_CORTE]</button></li><li data-d="0"><button type="button" class="pz-l" data-t="local_siempre = (prueba[&quot;resultado&quot;] == &quot;L&quot;).mean()">local_siempre = (prueba[&quot;resultado&quot;] == &quot;L&quot;).mean()</button></li><li data-d="0"><button type="button" class="pz-l" data-t="print(len(entreno), len(prueba), local_siempre)">print(len(entreno), len(prueba), local_siempre)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="entreno = pistas[pistas[&quot;fecha&quot;] &lt; FECHA_CORTE]">entreno = pistas[pistas[&quot;fecha&quot;] &lt; FECHA_CORTE]</button></li><li data-d="1"><button type="button" class="pz-l" data-t="prueba = pistas[pistas[&quot;fecha&quot;] &lt; FECHA_CORTE]">prueba = pistas[pistas[&quot;fecha&quot;] &lt; FECHA_CORTE]</button></li></ol></div><div><p class="pz-t" id="pz-separar-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-separar-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>El entreno lleva lo de antes de la fecha de corte y la prueba lo de después. La línea que sobra arma una prueba igual al entreno. El examen tendría las mismas preguntas que estudiaste.</p></div>
+
+  <div class="parsons" id="pz-entrenar" data-solucion="[[&quot;entradas = entreno[COLUMNAS]&quot;, &quot;respuesta = entreno[\&quot;resultado\&quot;]&quot;], [&quot;arbol = DecisionTreeClassifier(max_depth=2)&quot;], [&quot;arbol.fit(entradas, respuesta)&quot;], [&quot;pronostico = arbol.predict(prueba[COLUMNAS])&quot;], [&quot;print((pronostico == prueba[\&quot;resultado\&quot;]).mean())&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena para entrenar un árbol y medirlo con partidos nuevos. Las dos primeras líneas pueden ir en cualquier orden. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-entrenar-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-entrenar-tb"><li data-d="1"><button type="button" class="pz-l" data-t="arbol.fit(prueba[COLUMNAS], prueba[&quot;resultado&quot;])">arbol.fit(prueba[COLUMNAS], prueba[&quot;resultado&quot;])</button></li><li data-d="0"><button type="button" class="pz-l" data-t="respuesta = entreno[&quot;resultado&quot;]">respuesta = entreno[&quot;resultado&quot;]</button></li><li data-d="0"><button type="button" class="pz-l" data-t="arbol.fit(entradas, respuesta)">arbol.fit(entradas, respuesta)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="entradas = entreno[COLUMNAS]">entradas = entreno[COLUMNAS]</button></li><li data-d="0"><button type="button" class="pz-l" data-t="arbol = DecisionTreeClassifier(max_depth=2)">arbol = DecisionTreeClassifier(max_depth=2)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="print((pronostico == prueba[&quot;resultado&quot;]).mean())">print((pronostico == prueba[&quot;resultado&quot;]).mean())</button></li><li data-d="0"><button type="button" class="pz-l" data-t="pronostico = arbol.predict(prueba[COLUMNAS])">pronostico = arbol.predict(prueba[COLUMNAS])</button></li></ol></div><div><p class="pz-t" id="pz-entrenar-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-entrenar-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>Primero se crea el árbol, después se entrena con el entreno y al final se pronostica la prueba. Imprime 0.4381443298969072, el 43.8 % de siempre. La línea que sobra entrena con los partidos del examen.</p></div>
+</section>
+
+<section class="parte campo" id="mision" data-toc="Misión">
+  <h2>Misión para el sábado 27 de febrero</h2>
+  <p class="entrada">El entregable es tu cuaderno "Mi árbol": la tabla de pistas con una pista nueva, tu árbol elegido con su dibujo y su regla en palabras, y una tabla que lo compara con los rivales en los 194 partidos de prueba.</p>
+
+  <div class="niveles">
+    <div class="nivel" data-nivel="calentamiento"><header class="nivel-cab"><h3>Calentamiento</h3><p>1 hora. Obligatorio</p></header>
+      <div class="ejercicio" data-donde="papel" data-ia="sin">
+        <h4>C1. Mover el corte</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-sin">Sin IA</span></p>
+        <p>15 minutos. Usa la tabla de noviembre de "Para pensar en papel". Aplica la regla "si dif_elo es mayor que el corte, L; si no, V". Cuenta los aciertos con los cortes -100, -50, 0, 50 y 100.</p>
+        <p>¿Cuál es el mejor corte? ¿Por qué la máquina eligió 52.5 y no 0? Hazlo en papel primero. Después compruébalo con el constructor.</p>
+        <div class="respuesta" id="r-c1" data-acepta="3" data-tipo="numero" data-pista="Con corte 100, solo dicen L los partidos con dif_elo mayor que 100. Cuenta cuántos de esos ganó el local.">
+          <label class="enunciado" for="r-c1-in">¿Cuántos acierta el corte 100?</label><div class="resp-fila"><input type="text" id="r-c1-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>3 de 10: Everton, Chelsea y Aston Villa. Los otros cortes dan 7, 7, 7 y 6. En noviembre casi todas las diferencias son positivas, así que los cortes bajos empatan. La máquina eligió 52.5 mirando 566 partidos, no 10.</p>
+        </div>
+      </div>
+      <div class="ejercicio" data-donde="papel" data-ia="sin">
+        <h4>C2. Conjuntos y porcentajes</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-sin">Sin IA</span></p>
+        <p>15 minutos. En los 194 partidos de prueba el árbol dijo L en 129. De esos, el local ganó 61, hubo 35 empates y la visita ganó 33. El árbol dijo V en 65. De esos, la visita ganó 24, hubo 27 empates y el local ganó 14.</p>
+        <ol class="pasos">
+          <li><span>¿Qué porcentaje acierta el árbol cuando dice L? ¿Y cuando dice V?</span></li>
+          <li><span>¿Cuántos aciertos tiene en total? ¿Qué exactitud da?</span></li>
+          <li><span>¿Cuántos empates hubo en la prueba? ¿Cuántos acertó el árbol?</span></li>
+        </ol>
+        <div class="respuesta" id="r-c2" data-acepta="43.8" data-tipo="numero" data-tolerancia="0.05" data-pista="Acierta cuando dice L y gana el local, y cuando dice V y gana la visita. Suma esos dos y divide entre 194.">
+          <label class="enunciado" for="r-c2-in">¿Qué exactitud da en total, en porcentaje con un decimal?</label><div class="resp-fila"><input type="text" id="r-c2-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>61 + 24 = 85 aciertos. 85 / 194 = 43.8 %. Cuando dice L acierta 61 / 129 = 47.3 % y cuando dice V, 24 / 65 = 36.9 %. Hubo 35 + 27 = 62 empates y acertó 0, porque nunca dice E.</p>
+        </div>
+        <p class="fuente">Fuente: los pronósticos del árbol del bloque 4 contados con value_counts.</p>
+      </div>
+      <div class="ejercicio" data-donde="codigo" data-ia="sin">
+        <h4>C3. La tabla de profundidades</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-sin">Sin IA</span></p>
+        <p>20 minutos. En el cuaderno, corre el for del bloque 5 con las profundidades 1, 3, 5, 8 y 15. Anota en una tabla el entreno y la prueba de cada una, junto con las del bloque 5.</p>
+        <p>Dibuja las dos líneas con la celda que viene lista. ¿Desde qué profundidad empieza a memorizar?</p>
+        <div class="respuesta" id="r-c3" data-acepta="88.7" data-tipo="numero" data-tolerancia="0.05" data-pista="Es la exactitud en el entreno, no en la prueba.">
+          <label class="enunciado" for="r-c3-in">¿Cuánto acierta en el entreno la profundidad 15?</label><div class="resp-fila"><input type="text" id="r-c3-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>88.7 %, y en la prueba 39.2 %. La 5 da 58.0 % y 44.3 %. La 8 da 65.4 % y 42.8 %. Hasta la 6, la prueba sube o baja por uno a tres partidos. Desde la 8 baja mientras el entreno sigue subiendo.</p>
+        </div>
+      </div>
+      <div class="ejercicio" data-donde="codigo" data-ia="sin">
+        <h4>C4. Contar la raíz</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-sin">Sin IA</span></p>
+        <p>10 minutos. La primera caja de <code>plot_tree</code> dice <code>samples = 566</code> y una lista <code>value</code>. Comprueba esos números con <code>value_counts()</code> en la columna de resultados del entreno.</p>
+        <div class="respuesta" id="r-c4" data-acepta="242" data-tipo="numero" data-pista="Cuenta solo las filas del entreno con resultado L.">
+          <label class="enunciado" for="r-c4-in">¿Cuántos partidos del entreno ganó el local?</label><div class="resp-fila"><input type="text" id="r-c4-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>L 242, V 189 y E 135, que suman 566. En la caja la lista va en orden alfabético, E, L, V: [135, 242, 189].</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="nivel" data-nivel="partido"><header class="nivel-cab"><h3>Partido</h3><p>1.5 horas. Obligatorio</p></header>
+      <div class="ejercicio" data-donde="codigo" data-ia="pistas">
+        <h4>P1. Mi árbol con una pista nueva</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-pistas">IA para pistas</span></p>
+        <p>1.5 horas. Este es el entregable. Vas a darle al árbol dos pistas más y ver si le sirven.</p>
+        <ol class="pasos">
+          <li><span>Agrega a la tabla el promedio de goles a favor del local en sus últimos cinco partidos. Haz lo mismo para la visita. Llámalas <code>goles_local_5</code> y <code>goles_visita_5</code>. Copia <code>tabla_de_pistas</code> y agrega un tercer diccionario, <code>goles = {}</code>, que funcione igual que <code>puntos</code>.</span></li>
+          <li><span>Entrena árboles de profundidad 1 a 5 con las cinco pistas. Usa la misma fecha de corte.</span></li>
+          <li><span>Elige una profundidad y explica por qué en una línea. No la elijas solo por ser la mejor en la prueba.</span></li>
+          <li><span>Dibuja tu árbol con <code>plot_tree</code> y escribe su regla en palabras.</span></li>
+          <li><span>Arma una tabla con cuatro filas: tu árbol, el árbol de tres pistas, Elo solo y siempre local, todos en los mismos 194 partidos.</span></li>
+          <li><span>Escribe una frase honesta: ¿tu árbol le gana a Elo o no, y por cuántos partidos?</span></li>
+        </ol>
+        <p>El cuaderno trae cada parte con huecos y una pista plegada. Si tu árbol no mejora, el entregable vale igual. Una pista que no ayuda también es un resultado, siempre que la comparación sea honesta.</p>
+        <div class="respuesta" id="r-p1" data-acepta="43.8" data-tipo="numero" data-tolerancia="0.05" data-pista="Si te sale otro número, revisa que goles[local] agregue fila['goles_local'] al final de la lista y que entrenaste con entreno_2.">
+          <label class="enunciado" for="r-p1-in">Cuando termines: ¿qué exactitud en la prueba da el árbol de profundidad 3 con las cinco pistas?</label><div class="resp-fila"><input type="text" id="r-p1-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>43.8 %, igual que el de tres pistas. Las profundidades 1 y 2 también dan 43.8 %, la 4 da 39.7 % y la 5 da 40.2 %. El árbol de profundidad 3 usa los goles en algunas ramas, pero acierta lo mismo. Mira su dibujo: una hoja tiene samples = 1. Eso es memorizar.</p>
+        </div>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 1, la tabla con goles</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo una tabla de la Premier llamada partidos, ordenada por fecha, con las columnas local, visita, goles_local y goles_visita. Tengo que completar una función tabla_de_pistas_2(partidos) que recorre los partidos con iterrows y arma una fila por partido con fecha, dif_elo, forma_local, forma_visita y resultado. Para la forma usa un diccionario puntos, donde cada equipo tiene la lista de sus puntos, y la función forma(lista), que devuelve el promedio de los últimos cinco números de la lista, o 1.4 si está vacía. Tengo que agregar dos pistas, goles_local_5 y goles_visita_5, que son el promedio de goles a favor de cada equipo en sus últimos cinco partidos. Debo hacerlo con un tercer diccionario goles que funcione igual que puntos, y la función tiene siete huecos ____ para eso. Sé que la fila debe tener solo lo que se sabía antes del partido. No entiendo qué va en la fila y qué va al final del for, ni si a la visita le toca goles_local o goles_visita.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Tengo una tabla de la Premier llamada partidos, ordenada por fecha, con las columnas local, visita, goles_local y goles_visita. Tengo que completar una función tabla_de_pistas_2(partidos) que recorre los partidos con iterrows y arma una fila por partido con fecha, dif_elo, forma_local, forma_visita y resultado. Para la forma usa un diccionario puntos, donde cada equipo tiene la lista de sus puntos, y la función forma(lista), que devuelve el promedio de los últimos cinco números de la lista, o 1.4 si está vacía. Tengo que agregar dos pistas, goles_local_5 y goles_visita_5, que son el promedio de goles a favor de cada equipo en sus últimos cinco partidos. Debo hacerlo con un tercer diccionario goles que funcione igual que puntos, y la función tiene siete huecos ____ para eso. Sé que la fila debe tener solo lo que se sabía antes del partido. No entiendo qué va en la fila y qué va al final del for, ni si a la visita le toca goles_local o goles_visita.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 2, las profundidades</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Ya tengo la tabla pistas_2 con fecha, cinco pistas y la columna resultado, que vale L si gana el local, E si empatan y V si gana la visita. Las cinco pistas están en la lista COLUMNAS_2. Con FECHA_CORTE = &quot;2026-01-01&quot; separé entreno_2, los partidos antes de esa fecha, y prueba_2, los de después. Tengo un for que entrena un DecisionTreeClassifier para cada profundidad de 1 a 5 y mide la exactitud en el entreno y en la prueba. Me faltan los datos que van dentro de fit y la línea que pronostica la prueba. No sé qué va primero en fit, ni dónde uso entreno_2 y dónde prueba_2. Después tengo que elegir una profundidad y explicarla en una línea, sin elegirla solo por ser la mejor en la prueba.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Ya tengo la tabla pistas_2 con fecha, cinco pistas y la columna resultado, que vale L si gana el local, E si empatan y V si gana la visita. Las cinco pistas están en la lista COLUMNAS_2. Con FECHA_CORTE = &quot;2026-01-01&quot; separé entreno_2, los partidos antes de esa fecha, y prueba_2, los de después. Tengo un for que entrena un DecisionTreeClassifier para cada profundidad de 1 a 5 y mide la exactitud en el entreno y en la prueba. Me faltan los datos que van dentro de fit y la línea que pronostica la prueba. No sé qué va primero en fit, ni dónde uso entreno_2 y dónde prueba_2. Después tengo que elegir una profundidad y explicarla en una línea, sin elegirla solo por ser la mejor en la prueba.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 3, la tabla comparativa</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Ya entrené mi árbol de cinco pistas y lo dibujé con plot_tree. Tengo que escribir su regla en palabras y no sé cómo leer las preguntas de las cajas del dibujo. También tengo que armar un DataFrame comparar con una columna modelo y una columna exactitud, con cuatro filas: mi árbol de cinco pistas, el árbol de tres pistas, Elo con la regla dif_elo &gt; 0 y siempre local, todos medidos en los mismos 194 partidos de prueba. Las exactitudes ya las calculé en celdas anteriores, guardadas en las variables mi_ex, exactitud, ex_elo y local_siempre, pero no recuerdo cuál es cuál. Al final tengo que escribir si mi árbol le gana a Elo y por cuántos partidos de 194. No sé cómo pasar una diferencia en porcentaje a número de partidos.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Ya entrené mi árbol de cinco pistas y lo dibujé con plot_tree. Tengo que escribir su regla en palabras y no sé cómo leer las preguntas de las cajas del dibujo. También tengo que armar un DataFrame comparar con una columna modelo y una columna exactitud, con cuatro filas: mi árbol de cinco pistas, el árbol de tres pistas, Elo con la regla dif_elo &gt; 0 y siempre local, todos medidos en los mismos 194 partidos de prueba. Las exactitudes ya las calculé en celdas anteriores, guardadas en las variables mi_ex, exactitud, ex_elo y local_siempre, pero no recuerdo cuál es cuál. Al final tengo que escribir si mi árbol le gana a Elo y por cuántos partidos de 194. No sé cómo pasar una diferencia en porcentaje a número de partidos.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+    </div>
+
+    <div class="nivel" data-nivel="extra"><header class="nivel-cab"><h3>Tiempo extra</h3><p>1 hora. Opcional, elige uno</p></header>
+      <p>Elige uno. Puedes usar tu asistente de IA como quieras.</p>
+      <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción A</p>
+        <h4>¿Funciona en LaLiga?</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
+        <p>Repite el árbol de profundidad 2 con LaLiga 2024-25 y 2025-26, con la misma fecha de corte. El cuaderno trae la dirección de los archivos.</p>
+        <p>¿Le gana a siempre local? ¿En qué valor corta dif_elo? Compáralo con el 52.5 de la Premier y piensa por qué cambia. Una pista. En la sesión 4 viste en qué liga pesa más jugar de local.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Quiero repetir mi árbol de decisión de profundidad 2 con LaLiga 2024-25 y 2025-26, en lugar de la Premier. Tengo la función cargar(url), que lee un archivo de football-data.co.uk, y la función tabla_de_pistas(partidos), que devuelve una tabla con fecha, dif_elo, forma_local, forma_visita y resultado, con L, E o V. Ya junté las dos temporadas en laliga y armé la tabla pistas_sp. Me falta separar ent_sp y pru_sp con FECHA_CORTE = &quot;2026-01-01&quot;, entrenar el árbol con la lista COLUMNAS, que tiene dif_elo, forma_local y forma_visita, y medir si le gana a la regla de siempre local. En la Premier el árbol cortó dif_elo en 52.5. Quiero entender por qué en LaLiga ese corte puede cambiar y qué tiene que ver con cuánto pesa jugar de local en cada liga.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Quiero repetir mi árbol de decisión de profundidad 2 con LaLiga 2024-25 y 2025-26, en lugar de la Premier. Tengo la función cargar(url), que lee un archivo de football-data.co.uk, y la función tabla_de_pistas(partidos), que devuelve una tabla con fecha, dif_elo, forma_local, forma_visita y resultado, con L, E o V. Ya junté las dos temporadas en laliga y armé la tabla pistas_sp. Me falta separar ent_sp y pru_sp con FECHA_CORTE = &quot;2026-01-01&quot;, entrenar el árbol con la lista COLUMNAS, que tiene dif_elo, forma_local y forma_visita, y medir si le gana a la regla de siempre local. En la Premier el árbol cortó dif_elo en 52.5. Quiero entender por qué en LaLiga ese corte puede cambiar y qué tiene que ver con cuánto pesa jugar de local en cada liga.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+      <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción B</p>
+        <h4>Un bosque de árboles</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
+        <p>Pídele a tu asistente de IA que te explique qué es <code>RandomForestClassifier</code>. Entrena uno con 200 árboles de profundidad 3 y compáralo con tu árbol en la prueba.</p>
+        <p>Pregúntale también cómo pueden salir 200 árboles distintos si todos aprenden de los mismos 566 partidos. Después cuenta: ¿por cuántos partidos de 194 gana o pierde el bosque?</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Quiero entender qué es RandomForestClassifier de scikit-learn. Ya sé entrenar un DecisionTreeClassifier con fit(entradas, respuesta), donde entradas tiene las columnas dif_elo, forma_local y forma_visita de 566 partidos de entreno, y respuesta es la columna resultado con L, E o V. Pronostico la tabla prueba, de 194 partidos, con predict(prueba[COLUMNAS]). La exactitud de mi árbol de profundidad 2 en la prueba está en la variable exactitud. Quiero entrenar un bosque de 200 árboles de profundidad 3 con los mismos datos y compararlo con mi árbol en la misma prueba. No entiendo cómo pueden salir 200 árboles distintos si todos aprenden de los mismos 566 partidos. También quiero pasar la diferencia de exactitud a número de partidos de 194.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Quiero entender qué es RandomForestClassifier de scikit-learn. Ya sé entrenar un DecisionTreeClassifier con fit(entradas, respuesta), donde entradas tiene las columnas dif_elo, forma_local y forma_visita de 566 partidos de entreno, y respuesta es la columna resultado con L, E o V. Pronostico la tabla prueba, de 194 partidos, con predict(prueba[COLUMNAS]). La exactitud de mi árbol de profundidad 2 en la prueba está en la variable exactitud. Quiero entrenar un bosque de 200 árboles de profundidad 3 con los mismos datos y compararlo con mi árbol en la misma prueba. No entiendo cómo pueden salir 200 árboles distintos si todos aprenden de los mismos 566 partidos. También quiero pasar la diferencia de exactitud a número de partidos de 194.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+      <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción C</p>
+        <h4>La tabla de confusión y los empates</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
+        <p>Usa <code>pd.crosstab</code> para cruzar dos cosas. En las filas va lo que pasó y en las columnas lo que dijo el árbol. ¿Dónde se equivoca más?</p>
+        <p>El árbol nunca dice empate y hubo 62. Pídele a tu asistente de IA que te explique <code>class_weight="balanced"</code>. Entrena un árbol de profundidad 3 con esa opción. ¿Cuántos empates acierta ahora? ¿Qué le pasó a la exactitud? ¿Por qué?</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 1, la tabla de confusión</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo la tabla prueba con 194 partidos de la Premier y una columna resultado que vale L si gana el local, E si empatan y V si gana la visita. Tengo la Series dijo con lo que pronosticó mi árbol de decisión para esos mismos partidos, con el mismo índice que prueba. Quiero usar pd.crosstab para hacer una tabla con lo que pasó en las filas y lo que dijo el árbol en las columnas. No sé qué le paso a crosstab ni en qué orden. Después quiero leer la tabla y decir dónde se equivoca más mi árbol.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Tengo la tabla prueba con 194 partidos de la Premier y una columna resultado que vale L si gana el local, E si empatan y V si gana la visita. Tengo la Series dijo con lo que pronosticó mi árbol de decisión para esos mismos partidos, con el mismo índice que prueba. Quiero usar pd.crosstab para hacer una tabla con lo que pasó en las filas y lo que dijo el árbol en las columnas. No sé qué le paso a crosstab ni en qué orden. Después quiero leer la tabla y decir dónde se equivoca más mi árbol.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 2, los empates</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Mi árbol de decisión de profundidad 2 pronostica partidos de la Premier con L, E o V, pero nunca dice E, y en los 194 partidos de prueba hubo 62 empates. Quiero entender qué hace la opción class_weight=&quot;balanced&quot; de DecisionTreeClassifier. Voy a entrenar un árbol de profundidad 3 con esa opción, con entradas y respuesta del entreno, y contar cuántos empates acierta en la prueba. No entiendo por qué la exactitud total puede cambiar cuando el árbol empieza a decir empate.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Mi árbol de decisión de profundidad 2 pronostica partidos de la Premier con L, E o V, pero nunca dice E, y en los 194 partidos de prueba hubo 62 empates. Quiero entender qué hace la opción class_weight=&quot;balanced&quot; de DecisionTreeClassifier. Voy a entrenar un árbol de profundidad 3 con esa opción, con entradas y respuesta del entreno, y contar cuántos empates acierta en la prueba. No entiendo por qué la exactitud total puede cambiar cuando el árbol empieza a decir empate.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+    </div>
+  </div>
+
+  <h3>Tarea con IA</h3>
+  <div class="ejercicio" data-donde="codigo" data-ia="libre">
+    <h4>Leer las cajas del árbol</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
+    <p>20 minutos. La IA explica las palabras. Tú compruebas cada número contando.</p>
+    <ol class="pasos">
+      <li><span>En el cuaderno, copia el texto de la caja de la izquierda del primer nivel del dibujo del bloque 4.</span></li>
+      <li><span>Abre la caja "Prompt para tu IA" de abajo y copia el mensaje en tu asistente. Al final, donde va tu intento, pega el texto de la caja del árbol.</span></li>
+      <li><span>Sin IA, filtra el entreno con <code>dif_elo &lt;= 52.5</code> y cuenta los resultados con <code>value_counts()</code>.</span></li>
+      <li><span>Comprueba que coinciden con <code>samples</code> y <code>value</code> de la caja.</span></li>
+      <li><span>Explica en voz alta por qué esa caja dice V.</span></li>
+      <li><span>Anota en tu bitácora qué te explicó la IA de gini, con tus palabras.</span></li>
+    </ol>
+    <div class="respuesta" id="r-caja" data-acepta="167" data-tipo="numero" data-pista="Cuenta las filas del entreno con dif_elo de 52.5 o menos.">
+      <label class="enunciado" for="r-caja-in">¿Cuántos partidos te salieron en el filtro?</label><div class="resp-fila"><input type="text" id="r-caja-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>167: V 101, E 33 y L 33. Es la caja con value = [33, 33, 101]. Dice V porque V es la mayoría, 101 de 167.</p>
+    </div>
+    <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Entrené un árbol de decisión de profundidad 2 con 566 partidos de la Premier para pronosticar L si gana el local, E si empatan y V si gana la visita. Las pistas son dif_elo, forma_local y forma_visita. Dibujé el árbol con plot_tree y cada caja tiene las líneas gini, samples, value y class. Abajo, donde va mi intento, pego el texto de la caja de la izquierda del primer nivel. Quiero entender qué significan gini, samples y value con un ejemplo de fútbol, sin código. Después voy a comprobar yo los números contando con value_counts, así que no los cuentes tú. Al final hazme una pregunta para ver si entendí gini.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Entrené un árbol de decisión de profundidad 2 con 566 partidos de la Premier para pronosticar L si gana el local, E si empatan y V si gana la visita. Las pistas son dif_elo, forma_local y forma_visita. Dibujé el árbol con plot_tree y cada caja tiene las líneas gini, samples, value y class. Abajo, donde va mi intento, pego el texto de la caja de la izquierda del primer nivel. Quiero entender qué significan gini, samples y value con un ejemplo de fútbol, sin código. Después voy a comprobar yo los números contando con value_counts, así que no los cuentes tú. Al final hazme una pregunta para ver si entendí gini.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+  </div>
+
+  <aside class="marcador" id="marcador"><p class="tarjeta">El Marcador</p><p>Pronostica con tu árbol al menos tres partidos de la Premier de este fin de semana. El cuaderno trae una celda que calcula las pistas de cualquier partido de 2026-27. Anota la letra del árbol en la columna modelo. Si la celda te da problemas, usa tu modelo de goles de la sesión 6 y avísale a Alen.</p><ul class="marcador-cols" aria-label="Columnas del Marcador"><li><code>fecha</code></li><li><code>partido</code></li><li><code>lean</code></li><li><code>alen</code></li><li><code>modelo</code></li><li><code>resultado</code></li><li><code>confianza</code></li></ul><p class="marcador-como">Los nombres de las columnas van así, en minúsculas. El partido se escribe <code>Local - Visita</code>. En <code>lean</code>, <code>alen</code>, <code>modelo</code> y <code>resultado</code> va una sola letra: <code>L</code> si gana el local, <code>E</code> si empatan, <code>V</code> si gana la visita. En <code>confianza</code> escribes dudo, más o menos o seguro.</p><p>Alen te compartió el Marcador, una hoja de Google. Búscalo en tu Google Drive, en Compartidos conmigo.</p></aside>
+</section>
+
+<section class="parte" id="ayuda" data-toc="Ayuda">
+  <h2>Ayuda</h2>
+  <aside class="reglas" id="reglas-ia"><h3>Cómo usar tu asistente de IA</h3><p>Sirve cualquier asistente que puedas usar con tu cuenta. Estas siete reglas valen para todos.</p><ol><li><span><b>Primero tú.</b> Intenta 10 minutos y anota qué crees que pasa antes de preguntar.</span></li><li><span><b>Pide pistas y no soluciones.</b> Pega tu intento y el error, y pregunta dónde mirar.</span></li><li><span><b>La regla de explicar.</b> No te quedes con una línea que no puedas explicar en voz alta. Alen elegirá dos líneas al azar en la próxima reunión.</span></li><li><span><b>Escribe, no pegues.</b> En la parte de código tecleas tú. Copiar y pegar solo vale en la parte con IA libre.</span></li><li><span><b>La IA se equivoca.</b> Ejecuta el código y comprueba un resultado a mano.</span></li><li><span><b>Hazte preguntar.</b> Termina cada conversación pidiendo tres preguntas de repaso.</span></li><li><span><b>Bitácora.</b> Anota en el cuaderno una línea por conversación: qué preguntaste y qué aprendiste.</span></li></ol><p class="prompt-t">Cada ejercicio con IA de la misión trae su propio prompt, listo para copiar. Para cualquier otra duda, pega este mensaje al empezar la conversación y completa las dos últimas partes:</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+[Escribe aquí tu problema con tus palabras]
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>El mensaje le pide a tu asistente que haga de tutor socrático: te enseña con preguntas en lugar de darte la respuesta. Puedes escribirle "muestra mi progreso", "más fácil" o "más difícil". Con "guarda el estado" te da un bloque de texto para seguir otro día en una conversación nueva.</p></aside>
+  <aside class="atasco" id="atasco"><h3>Si te atascas</h3><ol><li><span><b>La regla de los 15 minutos.</b> Si llevas 15 minutos en lo mismo, para. Lee otra vez el error, despacio.</span></li><li><span><b>Busca tu error aquí.</b> Estos son los tres más probables esta semana.<dl class="errores">
+      <dt>ValueError: could not convert string to float: 'Man United'</dt>
+      <dd>Pusiste una columna de texto en las entradas, como local o visita. El árbol solo acepta números. Usa solo las columnas de COLUMNAS.</dd>
+      <dt>ValueError: Expected a 2-dimensional container but got &lt;class 'pandas.core.series.Series'&gt; instead.</dt>
+      <dd>Escribiste prueba["dif_elo"] con un solo par de corchetes. Eso es una columna suelta. Las entradas son siempre una tabla: prueba[["dif_elo"]].</dd>
+      <dt>NotFittedError: This DecisionTreeClassifier instance is not fitted yet. Call 'fit' with appropriate arguments before using this estimator.</dt>
+      <dd>Llamaste a predict antes de fit. Primero se entrena y después se pronostica. Ejecuta la celda del fit.</dd>
+    </dl></span></li><li><span><b>Pide una pista a tu asistente de IA.</b> Pega el mensaje inicial, tu código y el error. Pregunta dónde mirar, no pidas la solución.</span></li><li><span><b>Escríbele a Alen.</b> Mándale una captura de la celda con el error. Dile qué intentaste.</span></li></ol></aside>
+  <p>Otro error posible es <code>KeyError: "None of [Index(['forma'], dtype='object')] are in the [columns]"</code>. El nombre de una pista está mal escrito. Copia los nombres de COLUMNAS. Si sale <code>ZeroDivisionError</code>, tu función forma no revisa la lista vacía.</p>
+
+  <h3>Palabras en inglés de hoy</h3>
+  <dl class="glosario">
+    <dt><code>tree</code></dt><dd>árbol. Una cadena de preguntas de sí o no.</dd>
+    <dt><code>DecisionTreeClassifier</code></dt><dd>árbol de decisión que clasifica. Pone cada partido en L, E o V.</dd>
+    <dt><code>fit</code></dt><dd>ajustar. Entrena el árbol con pistas y resultados.</dd>
+    <dt><code>predict</code></dt><dd>pronosticar. Recibe pistas y devuelve L, E o V.</dd>
+    <dt><code>max_depth</code></dt><dd>profundidad máxima. Cuántas preguntas seguidas puede hacer el árbol.</dd>
+    <dt><code>random_state</code></dt><dd>estado del azar, la semilla. Hace que el árbol salga igual cada vez.</dd>
+    <dt><code>plot_tree</code></dt><dd>dibujar el árbol. Muestra cada pregunta como una caja.</dd>
+    <dt><code>export_text</code></dt><dd>exportar como texto. Escribe las reglas del árbol con sangrías.</dd>
+    <dt><code>feature_names</code></dt><dd>nombres de las pistas. Así el dibujo dice dif_elo y no x[0].</dd>
+    <dt><code>get_depth</code></dt><dd>dar la profundidad. Dice cuántas preguntas seguidas hizo el árbol.</dd>
+    <dt><code>samples</code></dt><dd>muestras. Cuántos partidos llegan a esa caja.</dd>
+    <dt><code>value</code></dt><dd>valor. Cuántos de cada resultado hay en la caja, en orden E, L, V.</dd>
+    <dt><code>gini</code></dt><dd>qué tan mezclada está la caja. 0 es una caja con un solo resultado.</dd>
+    <dt><code>class</code></dt><dd>clase. El pronóstico de la caja, la mayoría.</dd>
+    <dt><code>concat</code></dt><dd>de concatenate, encadenar. Junta dos tablas en una.</dd>
+    <dt><code>to_datetime</code></dt><dd>a fecha y hora. Convierte texto como 24/05/2026 en una fecha que se puede ordenar.</dd>
+    <dt><code>dayfirst</code></dt><dd>el día primero. Avisa que la fecha viene como día, mes y año.</dd>
+    <dt>feature</dt><dd>pista o característica. Lo que el modelo sabe antes del partido.</dd>
+    <dt>train y test</dt><dd>entreno y prueba. Los partidos para aprender y los partidos para el examen.</dd>
+    <dt>scikit-learn</dt><dd>la librería de Python para aprendizaje automático. Se importa como sklearn.</dd>
+  </dl>
+
+  <h3>Lo nuevo de hoy</h3>
+  <div class="tabla">
+    <table class="stack">
+      <thead><tr><th>Escribes</th><th>Qué hace</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td><code>lista[-5:]</code></td><td>Los cinco últimos elementos.</td><td><code>[1, 3, 0, 0, 0]</code></td></tr>
+        <tr><td><code>lista + [x]</code></td><td>Una lista nueva con x al final.</td><td><code>pts_l + [3]</code></td></tr>
+        <tr><td><code>from sklearn.tree import ...</code></td><td>Trae las herramientas del árbol.</td><td><code>DecisionTreeClassifier</code></td></tr>
+        <tr><td><code>DecisionTreeClassifier(max_depth=2, random_state=0)</code></td><td>Crea un árbol vacío de dos preguntas como máximo.</td><td><code>arbol = ...</code></td></tr>
+        <tr><td><code>arbol.fit(entradas, respuesta)</code></td><td>Entrena con una tabla de pistas y una columna de resultados.</td><td><code>arbol.fit(entreno[COLUMNAS], entreno["resultado"])</code></td></tr>
+        <tr><td><code>arbol.predict(tabla)</code></td><td>Pronostica una letra por fila.</td><td><code>arbol.predict(prueba[COLUMNAS])</code></td></tr>
+        <tr><td><code>export_text(arbol, feature_names=COLUMNAS)</code></td><td>Las reglas del árbol como texto.</td><td><code>|--- dif_elo &lt;= 52.50</code></td></tr>
+        <tr><td><code>plot_tree(arbol, ...)</code></td><td>El árbol como dibujo de cajas.</td><td><code>filled=True, rounded=True</code></td></tr>
+        <tr><td><code>pd.concat([a, b])</code></td><td>Junta dos tablas, una debajo de la otra.</td><td>dos temporadas en una</td></tr>
+        <tr><td><code>pd.to_datetime(col, dayfirst=True)</code></td><td>Convierte texto en fechas que se ordenan bien.</td><td><code>24/05/2026</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="parte noche" id="entregables-parte" data-toc="Entregables">
+  <h2>Para el sábado 27 de febrero</h2>
+  <p class="entregables-cuenta" data-cuenta="entregables" aria-live="polite"></p><ul class="entregables" id="entregables">
+    <li><input type="checkbox" id="e-papel"><label for="e-papel">C1 y C2 resueltos en papel, con foto en el cuaderno.</label></li>
+    <li><input type="checkbox" id="e-c3"><label for="e-c3">La tabla de profundidades de C3 con su gráfico de dos líneas.</label></li>
+    <li><input type="checkbox" id="e-pistas"><label for="e-pistas">Tu tabla de pistas tiene goles_local_5 y goles_visita_5, y entrenaste solo con partidos antes del 1 de enero de 2026.</label></li>
+    <li><input type="checkbox" id="e-arbol"><label for="e-arbol">El dibujo de tu árbol, su regla en palabras y la tabla comparativa: tu árbol, el de tres pistas, Elo y siempre local.</label></li>
+    <li><input type="checkbox" id="e-frase"><label for="e-frase">Una frase honesta: ¿tu árbol le gana a Elo o no, y por cuántos partidos?</label></li>
+    <li><input type="checkbox" id="e-marcador"><label for="e-marcador">Tus pronósticos del fin de semana en el Marcador y una línea de bitácora por cada conversación con tu asistente de IA.</label></li>
+  </ul>
+</section>
+</main>
+<footer class="pie">
+<div class="pie-in">
+<p>Taller de fútbol y datos, verano 2027. Sesión 7 de 12.</p>
+<p>Esta página guarda tus respuestas y tus marcas solo en este navegador. Nadie más las ve.</p>
+</div>
+</footer>
+<script>
+/* Taller de fútbol y datos. Comportamiento común a las 13 páginas.
+   Cada componente arranca dentro de su propio try, así un error en uno
+   no apaga los demás. La página funciona sin localStorage. */
+{
+const doc = document, raiz = doc.documentElement;
+raiz.classList.add('js');
+const SES = doc.body.dataset.sesion || 'xx';
+const PRE = 'taller-lean:s' + SES + ':';
+
+/* Memoria del navegador, siempre dentro de try */
+let hayMemoria = false;
+try {
+  const k = PRE + '__prueba';
+  localStorage.setItem(k, '1'); localStorage.removeItem(k); hayMemoria = true;
+} catch (e) { hayMemoria = false; }
+const get = (id, def) => {
+  if (!hayMemoria) return def;
+  try { const v = localStorage.getItem(PRE + id); return v === null ? def : JSON.parse(v); }
+  catch (e) { return def; }
+};
+const set = (id, v) => {
+  if (!hayMemoria) return;
+  try { localStorage.setItem(PRE + id, JSON.stringify(v)); } catch (e) {}
+};
+const del = (id) => {
+  if (!hayMemoria) return;
+  try { localStorage.removeItem(PRE + id); } catch (e) {}
+};
+
+/* Normaliza texto para comparar respuestas */
+const norm = s => String(s).toLowerCase().normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '').replace(/[\u201c\u201d]/g, '"')
+  .replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+const sinEspacios = s => norm(s).replace(/\s+/g, '');
+const numero = s => {
+  const t = String(s).trim().replace(/\s|%/g, '').replace(',', '.');
+  return t === '' || isNaN(+t) ? null : +t;
+};
+
+/* Copiar con plan B: si el portapapeles falla, selecciona el texto */
+const copiar = (texto, nodo, aviso) => {
+  const plan = () => {
+    try {
+      const r = doc.createRange(); r.selectNodeContents(nodo);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch (e) {}
+    if (aviso) aviso('Texto seleccionado. Cópialo con Ctrl+C o con el menú de tu celular.');
+  };
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { plan(); return; }
+    navigator.clipboard.writeText(texto).then(
+      () => { if (aviso) aviso('Copiado.'); }, plan);
+  } catch (e) { plan(); }
+};
+
+const textoDeCodigo = pre => [...pre.querySelectorAll('.ln')].map(l => {
+  const c = l.cloneNode(true);
+  c.querySelectorAll('input.hueco').forEach(i => i.replaceWith(i.value || '____'));
+  return c.textContent;
+}).join('\n');
+
+const avisador = (cont, cls) => {
+  let p = cont.querySelector('.' + cls);
+  return msg => {
+    if (!p) { p = doc.createElement('p'); p.className = cls; p.setAttribute('aria-live', 'polite'); cont.appendChild(p); }
+    p.textContent = msg;
+  };
+};
+
+const arranca = (nombre, fn) => { try { fn(); } catch (e) { console.error('Componente ' + nombre, e); } };
+
+/* 1. Campos que se guardan solos: todo input, textarea o select con id */
+arranca('campos', () => {
+  doc.querySelectorAll('main input[id], main textarea[id], main select[id]').forEach(el => {
+    if (el.hasAttribute('data-no-guardar')) return;
+    const v = get('campo:' + el.id);
+    if (v !== undefined) {
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!v;
+      else el.value = v;
+    }
+    const guarda = () => {
+      if (el.type === 'radio') {
+        doc.querySelectorAll('input[type=radio][name="' + el.name + '"]').forEach(r => { if (r.id) set('campo:' + r.id, r.checked); });
+      } else set('campo:' + el.id, el.type === 'checkbox' ? el.checked : el.value);
+    };
+    el.addEventListener('change', guarda);
+    if (el.type !== 'checkbox' && el.type !== 'radio') el.addEventListener('input', guarda);
+  });
+});
+
+/* 2. Botones de copiar en código y en el mensaje inicial de IA */
+arranca('copiar', () => {
+  doc.querySelectorAll('[data-copiar]').forEach(b => {
+    const caja = b.closest('.codigo, .prompt');
+    if (!caja) return;
+    const pre = caja.querySelector('pre');
+    const aviso = avisador(caja, 'copiado-aviso');
+    b.addEventListener('click', () => {
+      const t = caja.classList.contains('codigo') ? textoDeCodigo(pre) : pre.textContent;
+      copiar(t, pre, aviso);
+    });
+  });
+});
+
+/* 3. Cajas de predicción: primero comprometerse, después ver la salida */
+arranca('prediccion', () => {
+  doc.querySelectorAll('.prediccion[id]').forEach(box => {
+    const btn = box.querySelector('.pred-ver');
+    const real = box.querySelector('.pred-real');
+    const tu = box.querySelector('.pred-tu');
+    const fb = box.querySelector('.pred-fb');
+    const campo = () => {
+      const t = box.querySelector('textarea, input[type=text]');
+      if (t) return t.value.trim();
+      const r = box.querySelector('input[type=radio]:checked');
+      return r ? r.value : '';
+    };
+    const muestra = () => {
+      const v = campo();
+      box.classList.add('vista');
+      if (real) real.hidden = false;
+      if (tu) tu.textContent = 'Tú dijiste: ' + v;
+      const salida = box.querySelector('.salida');
+      if (fb && salida) {
+        const r = box.querySelector('input[type=radio]:checked');
+        const igual = r ? r.dataset.ok === '1'
+          : sinEspacios(v) === sinEspacios(salida.textContent);
+        fb.className = 'fb pred-fb ' + (igual ? 'ok' : '');
+        fb.textContent = igual ? 'Coincide con tu predicción.'
+          : 'Compara tu predicción con la salida. Busca la línea que hace la diferencia.';
+      }
+      btn.textContent = 'Salida a la vista';
+      btn.disabled = true;
+    };
+    if (get('pred:' + box.id) && campo()) muestra();
+    btn.addEventListener('click', () => {
+      if (!campo()) {
+        fb.className = 'fb pred-fb no';
+        fb.textContent = 'Primero escribe o elige lo que crees. Equivocarte aquí no cuenta para nada.';
+        const f = box.querySelector('textarea, input'); if (f) f.focus();
+        return;
+      }
+      set('pred:' + box.id, 1);
+      muestra();
+    });
+  });
+});
+
+/* 4. Opción múltiple: respuesta inmediata con la razón, sin puntaje */
+arranca('pregunta', () => {
+  doc.querySelectorAll('.pregunta').forEach(q => {
+    const fb = q.querySelector('.fb');
+    q.querySelectorAll('.op').forEach(op => {
+      op.addEventListener('click', () => {
+        const bien = op.dataset.ok === '1';
+        q.querySelectorAll('.op').forEach(o => { o.removeAttribute('data-r'); o.setAttribute('aria-pressed', 'false'); });
+        op.dataset.r = bien ? 'ok' : 'no';
+        op.setAttribute('aria-pressed', 'true');
+        const porque = op.parentElement.querySelector('.porque');
+        fb.className = 'fb ' + (bien ? 'ok' : 'no');
+        fb.innerHTML = '';
+        const b = doc.createElement('b');
+        b.textContent = bien ? 'Sí. ' : 'Todavía no. ';
+        fb.appendChild(b);
+        fb.appendChild(doc.createTextNode(porque ? porque.textContent : ''));
+      });
+    });
+  });
+});
+
+/* 5. Respuesta corta: texto o número, con tolerancia */
+arranca('respuesta', () => {
+  doc.querySelectorAll('.respuesta[id]').forEach(r => {
+    const inp = r.querySelector('input');
+    const fb = r.querySelector('.fb');
+    const ver = r.querySelector('.resp-ver');
+    const porque = r.querySelector('.porque');
+    const acepta = (r.dataset.acepta || '').split('|');
+    const tol = +(r.dataset.tolerancia || 0);
+    let intentos = 0;
+    const revisa = () => {
+      const v = inp.value;
+      if (!v.trim()) { fb.className = 'fb no'; fb.textContent = 'Escribe tu respuesta primero.'; return; }
+      let bien;
+      if (r.dataset.tipo === 'numero') {
+        const n = numero(v);
+        bien = n !== null && acepta.some(a => Math.abs(n - numero(a)) <= tol + 1e-9);
+      } else bien = acepta.some(a => sinEspacios(a) === sinEspacios(v));
+      intentos++;
+      fb.className = 'fb ' + (bien ? 'ok' : 'no');
+      fb.textContent = bien ? 'Sí. ' + (porque ? porque.textContent : '')
+        : (r.dataset.pista && intentos === 1 ? 'Todavía no. Pista: ' + r.dataset.pista : 'Todavía no. Revisa la cuenta paso a paso.');
+      if (!bien && intentos >= 2 && ver) ver.hidden = false;
+    };
+    r.querySelector('.resp-ok').addEventListener('click', revisa);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); revisa(); } });
+    if (ver) ver.addEventListener('click', () => {
+      fb.className = 'fb';
+      fb.textContent = 'Respuesta: ' + acepta[0] + '. ' + (porque ? porque.textContent : '');
+    });
+  });
+});
+
+/* 6. Huecos en ejemplos incompletos */
+arranca('huecos', () => {
+  doc.querySelectorAll('.codigo[data-huecos]').forEach(c => {
+    const btn = c.querySelector('.huecos-ok');
+    const fb = c.querySelector('.huecos-fb');
+    btn.addEventListener('click', () => {
+      const hs = [...c.querySelectorAll('input.hueco')];
+      let buenos = 0, vacios = 0;
+      hs.forEach(h => {
+        h.classList.remove('ok', 'no');
+        if (!h.value.trim()) { vacios++; return; }
+        const ok = h.dataset.acepta.split('|').some(a => sinEspacios(a) === sinEspacios(h.value));
+        h.classList.add(ok ? 'ok' : 'no'); if (ok) buenos++;
+      });
+      const malos = hs.length - buenos;
+      fb.textContent = vacios ? (vacios === 1 ? 'Te falta llenar 1 hueco.' : 'Te faltan llenar ' + vacios + ' huecos.')
+        : !malos ? 'Todos los huecos están bien. Ahora escríbelo ' + (window.TL_EDITOR || 'en Colab') + ' y ejecútalo.'
+        : malos === 1 ? 'Hay 1 hueco que no coincide. Está marcado en rojo.'
+        : 'Hay ' + malos + ' huecos que no coinciden. Están marcados en rojo.';
+    });
+  });
+});
+
+/* 7. Problemas de Parsons: tocar para mover, teclado para ordenar */
+arranca('parsons', () => {
+  doc.querySelectorAll('.parsons[id]').forEach(pz => {
+    const banco = pz.querySelector('.pz-banco');
+    const prog = pz.querySelector('.pz-prog');
+    const fb = pz.querySelector('.pz-fb');
+    const mover = pz.querySelector('.pz-mover');
+    const lineas = [...banco.querySelectorAll('li')];
+    const original = lineas.slice();
+    let sel = null;
+    const vacio = (ol, txt) => {
+      const v = ol.querySelector('.pz-vacio');
+      const hay = ol.querySelectorAll('li:not(.pz-vacio)').length > 0;
+      if (!hay && !v) { const p = doc.createElement('li'); p.className = 'pz-vacio'; p.textContent = txt; ol.appendChild(p); }
+      if (hay && v) v.remove();
+    };
+    const refresca = () => {
+      vacio(banco, 'Ya usaste todas las líneas.');
+      vacio(prog, 'Toca una línea de arriba para ponerla aquí.');
+      prog.querySelectorAll('.pz-l').forEach(b => b.setAttribute('aria-pressed', b === sel ? 'true' : 'false'));
+      mover.hidden = !sel;
+      prog.querySelectorAll('li').forEach(li => li.classList.remove('mal'));
+    };
+    const elegir = b => { sel = b; refresca(); if (b) b.focus(); };
+    const mueve = d => {
+      if (!sel) return;
+      const li = sel.parentElement;
+      if (d < 0 && li.previousElementSibling) prog.insertBefore(li, li.previousElementSibling);
+      if (d > 0 && li.nextElementSibling) prog.insertBefore(li.nextElementSibling, li);
+      sel.focus(); fb.textContent = ''; refresca();
+    };
+    const quita = () => {
+      if (!sel) return;
+      const li = sel.parentElement;
+      const i = original.indexOf(li);
+      const despues = original.slice(i + 1).find(x => x.parentElement === banco);
+      banco.insertBefore(li, despues || null);
+      const b = sel; sel = null; refresca(); b.focus(); fb.textContent = '';
+    };
+    lineas.forEach(li => {
+      const b = li.querySelector('.pz-l');
+      b.addEventListener('click', () => {
+        if (li.parentElement === banco) {
+          prog.appendChild(li); fb.textContent = ''; elegir(b);
+        } else elegir(sel === b ? null : b);
+      });
+      b.addEventListener('keydown', e => {
+        if (li.parentElement !== prog) return;
+        if (e.key === 'ArrowUp') { e.preventDefault(); sel = b; mueve(-1); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); sel = b; mueve(1); }
+        else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); sel = b; quita(); }
+      });
+    });
+    pz.querySelector('.pz-sube').addEventListener('click', () => mueve(-1));
+    pz.querySelector('.pz-baja').addEventListener('click', () => mueve(1));
+    pz.querySelector('.pz-quita').addEventListener('click', quita);
+    pz.querySelector('.pz-reset').addEventListener('click', () => {
+      original.forEach(li => banco.appendChild(li)); sel = null; fb.textContent = ''; fb.className = 'fb pz-fb'; refresca();
+    });
+    pz.querySelector('.pz-check').addEventListener('click', () => {
+      const r = revisarParsons(pz, [...prog.querySelectorAll('li:not(.pz-vacio)')]);
+      fb.className = 'fb pz-fb ' + (r.ok ? 'ok' : 'no');
+      fb.textContent = r.msg;
+      if (r.mal) r.mal.classList.add('mal');
+    });
+    refresca();
+  });
+});
+
+/* Revisión de Parsons. Compara el texto de cada línea, así dos líneas
+   iguales valen lo mismo. Las líneas con el mismo grupo (data-g)
+   pueden ir en cualquier orden entre ellas. */
+function revisarParsons(pz, usadas) {
+  const sol = JSON.parse(pz.dataset.solucion);
+  const total = sol.length;
+  const txt = li => li.querySelector('.pz-l').dataset.t;
+  if (usadas.some(li => li.dataset.d === '1'))
+    return { ok: false, msg: 'Una de tus líneas sobra. Hay una que no debe estar en el programa.', mal: usadas.find(li => li.dataset.d === '1') };
+  if (usadas.length < total)
+    return { ok: false, msg: 'Faltan líneas. Usaste ' + usadas.length + ' de ' + total + '.' };
+  let i = 0;
+  for (const grupo of sol) {
+    const tramo = usadas.slice(i, i + grupo.length);
+    const a = tramo.map(txt).sort().join('\n'), b = grupo.slice().sort().join('\n');
+    if (a !== b) {
+      const k = tramo.findIndex((li, j) => !grupo.includes(txt(li)));
+      const mal = tramo[k < 0 ? 0 : k];
+      return { ok: false, msg: 'El orden no da todavía. Revisa la línea ' + (usadas.indexOf(mal) + 1) + ' de tu programa: ¿puede ir ahí si Python lee de arriba hacia abajo?', mal };
+    }
+    i += grupo.length;
+  }
+  const extra = pz.querySelector('.pz-porque');
+  return { ok: true, msg: 'Correcto. ' + (extra ? extra.textContent : '') };
+}
+
+/* 8. Lista de entregables: cuenta lo marcado */
+arranca('entregables', () => {
+  doc.querySelectorAll('.entregables').forEach(ul => {
+    const cuenta = doc.querySelector('[data-cuenta="' + ul.id + '"]');
+    const act = () => {
+      const cs = ul.querySelectorAll('input[type=checkbox]');
+      const n = [...cs].filter(c => c.checked).length;
+      if (cuenta) cuenta.textContent = n + ' de ' + cs.length + ' listos';
+    };
+    ul.addEventListener('change', act); act();
+  });
+});
+
+/* 9. Notas al costado del código en pantallas anchas: evita que se monten */
+arranca('notas', () => {
+  const notas = [...doc.querySelectorAll('.codigo.con-notas .codigo-notas')];
+  if (!notas.length) return;
+  const acomoda = () => notas.forEach(ol => {
+    let fondo = 0;
+    ol.querySelectorAll('li').forEach(li => {
+      li.style.marginTop = '0px';
+      if (getComputedStyle(li).position !== 'absolute') return;
+      const top = li.offsetTop;
+      if (top < fondo + 8) li.style.marginTop = (fondo + 8 - top) + 'px';
+      fondo = li.offsetTop + li.offsetHeight;
+    });
+    if (getComputedStyle(ol).display === 'block') ol.style.minHeight = (fondo + 12) + 'px';
+    else ol.style.minHeight = '';
+  });
+  const roNotas = new ResizeObserver(acomoda);
+  roNotas.observe(doc.body);
+});
+
+/* 10. Tablas .stack: en el celular cada celda muestra el nombre de su columna */
+const etiquetaTablas = () => {
+  doc.querySelectorAll('table.stack td:not([data-l])').forEach(c => {
+    let i = 0, p = c;
+    while ((p = p.previousElementSibling)) i += p.colSpan;
+    const h = c.closest('table').rows[0].cells[i];
+    c.dataset.l = h ? h.textContent : '';
+  });
+};
+arranca('tablas', etiquetaTablas);
+
+/* API pequeña para el JavaScript propio de cada página */
+window.TL = {
+  sesion: SES, memoria: hayMemoria, get, set, del, copiar, norm,
+  etiquetarTablas: etiquetaTablas,
+  /* Dibuja un gráfico al ancho de su contenedor y lo vuelve a dibujar si cambia */
+  dibujar(el, fn) {
+    const ro = new ResizeObserver(() => { try { fn(el.clientWidth); } catch (e) { console.error(e); } });
+    ro.observe(el);
+  },
+  esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+};
+}
+
+</script>
+<script>
+{
+
+/* El constructor de árboles. Los datos son conteos de L, E y V por
+   grupo de pistas, calculados con pandas. No hay filas de partidos. */
+const CORTES = [
+  [-150, -125, -100, -75, -50, -25, 0, 25, 50, 52.5, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 325, 350],
+  [0.1, 0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 1.9, 2.1, 2.3, 2.5, 2.7, 2.9],
+  [0.1, 0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 1.9, 2.1, 2.3, 2.5, 2.7, 2.9]
+];
+const PISTAS = ["dif_elo", "forma_local", "forma_visita"];
+const PARES = [[0, 1], [0, 2], [1, 2]];
+const DIMS = [[23, 16], [23, 16], [16, 16]];
+const CLASES = ["L", "E", "V"];
+const TOTAL = {noviembre: 10, entreno: 566, prueba: 194};
+const NOMBRE = {noviembre: "los 10 partidos de noviembre", entreno: "los 566 partidos del entreno", prueba: "los 194 partidos de prueba"};
+const RAW = {
+noviembre: ["000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000100000000100000000000000000000000000000000010000000000000000000000000000000000000000100000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100100000100000000000000000000000000000000000000000000000000000000000010000000000000000000000000100000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000100000000000100000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000100000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+entreno: ["000012001000000000000000000000000000000000000000011000000002001000000000000000000000000000000000001001001000000000001000000000000000000000000000001101001002002001001001000010000000000000000000001111000200002001111102000000000000000000000000002101010011012000012011101001010100000000000000001111001003002100100211002101001000000000000000001015202002035003124203020113000000000000000000001102002212232110112214100000111001110000000000000000000000000010001001000001010000000000000000021221320000121111121653202310210100001000000010202200201200001811110728113400122201220000000000002100121200102412312253322161600100100000000222000000010120311500002320501100242211320111000201000001100000202111320202520223210200111322000000000000000100111221300002213312201100300330000000000000000010400000000251200001100020100000000000000000100101010100001200021120210300000100000200000000010000001100010000000200011300000000000100000000000000000000100000010001010010100101000000000000000000000000100210000100100100200001000000000000000000010000000000000000000200200100000000000000000000000000000000100000000200100100000000", "000000000000000000000000001000000000002010000000000000000000000000000000000002001001010000000000000000000000000000001001000000000000001000000001000000000000001001000000001001001012100002000001000000000001000000001110001000202102000110000001000000010000000000001012010101112002102001000020000000000000001002111103002101000003200010000100000000000011003006111032201114012212005011000000000000000000011002214303120100313201032010000001000000000000000000000001000001020000001000000000000010020000020113011541512221521110120200000002000100100200310513201937101400312001013011000310102000120221111221003343223512410220010200000311240200100201110204351200512320201110100100000000101400010101130201331414323201210000000100000000001101201320313100311211222100210000000000000100010400100110100021021000200020000000000000000100110310000000122110101400110100100000000000000000000321000211100000000100000000000000000000000000010100000120001000000100000001000000000000000000110000200100301100000000000000000000000000000000100000000200110000000100000000000000000000000000200100000200000000000000000000000000000000000000", "002000010000001104003011001001000000011000000100001000100100112104011312000200011001114010000000010210020211001002101121101201100001001000000000010000100000001000120214300101203001012101000000001501000212131003111426033102000013011011000000100100200110420202021700303112311001000001000010000110000410022101002302012221212100222111000013320111100111311032233938412132545202101011000003120110210000001301115252413400100102101200000000000200111110011210422130112404212031001100000100120100000021221302000000220300521211012010000110100300000410300121210101000100000101100200000100100100010300210112200100200020100200000010000200000100000001002000220201331000210000000000000100000000000000000000000000000000000000000000000000100100000000000000000100101001100010010000000211"],
+prueba: ["000001111000000101000000000000000000000000000000000000000010000000000000000000000000000000000000010000001010001010000001010000000000000000000000000010000000010000000000000000000000000000000000000010001000010000103001000000000000000000000000000010000000110001011000000020000000000000000000000000010000000110000020000000020000000010000000000101001200101100000010100000021000000000000000000002001010000000102012100000000100000000000000000000000000000000000000000000000000000000000000000000010010000110101000101100001100000000000000000010000002001300000112000010200200000000000000001000000101100001031112000111000000000010000000000000000101100101001120010002100000000000000000000000000000400011010201000110011010000000000000000100000000000000001110001010101000000110000000000000000000100200200100000000000110010000000010000000000100100101000211000000100111000000000000000000000000000000000000220200001200000000000000000000000000010000000001100200100001000001000000000000000000000000000000000010000000100110000000000000000000000000000000000010000000000010000000000000000000000000100000000100000000000000000000", "000000000000000000000000111000001001100000000000000000000000000000000000000000000000000010000000000000000000000000010010000001010000002010000000000000000000000000000000000000000010010000000000000000000000000000000010002100000001011001000000000000000000010000110002010000000000000010000010000000000000010000010110000000010020000010000000000000200000001000010102000000000121000200000000000000000002000002110101000000010101000001000000000000000000000000000000000000000000000000000000000000000000000120111001000000300000000001000000000000010000100100103201110001110000100000000000000000111011101011000000111020000002000100000000000000001100001211010110101001000000000000000000000001011010001110000110210000300000000000000000010000000001000001011110200000000100000000000000000100100100000110100110000000000110000000000000000100200201200000000002010010000000000000000000000100010000000001200100110100000000000000000000000000100000010002100100100001000000000000000000010000000100000110000000000000000000000000000000000000010010000000000000000000000000000000000000000100000000000000100000000000000000000000000000", "000000000000000000000010000000000001000000000000000000110002010000000001100000000001020000000000000000000000001001020000111000000000002000000000000000100000000112021001000000000000000310000000000000200000010100211110100000200111001000000000000001010201111010000401201000111000100000000000000100101001000112101002012120000100000001000010000100012000200211111121121002120012000001000000000000110000000000211300010000000000000011000000020200000010001010100000420001110001000010000000000000100101101101000022000000100130000000000000000000000110000010200101000111100100100000000000000000000100000000000010000000000000000000000000000000010010000111010100000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000"]
+};
+const H = {};
+Object.keys(RAW).forEach(s => { H[s] = RAW[s].map(t => Array.from(t, c => +c)); });
+const $ = id => document.getElementById(id);
+const esc = TL.esc;
+const fmt = (f, k) => String(CORTES[f][k]);
+const pct = (a, n) => (n ? a / n * 100 : 0).toFixed(1) + " %";
+
+/* Cuenta L, E y V de los partidos que cumplen todas las condiciones.
+   Una condición es {f, k, lado}: lado 1 es "mayor que el corte". */
+function contar(datos, conds) {
+  const fs = [...new Set(conds.map(c => c.f))].sort();
+  const pi = fs.length === 2
+    ? PARES.findIndex(p => p[0] === fs[0] && p[1] === fs[1])
+    : PARES.findIndex(p => p.includes(fs[0]));
+  const [a, b] = PARES[pi], nb = DIMS[pi][1], M = H[datos][pi];
+  const pasa = (f, i) => conds.every(c => c.f !== f || (c.lado ? i > c.k : i <= c.k));
+  const r = [0, 0, 0];
+  for (let i = 0; i < DIMS[pi][0]; i++) {
+    if (!pasa(a, i)) continue;
+    for (let j = 0; j < nb; j++) {
+      if (!pasa(b, j)) continue;
+      const o = (i * nb + j) * 3;
+      r[0] += M[o]; r[1] += M[o + 1]; r[2] += M[o + 2];
+    }
+  }
+  return r;
+}
+const mayoria = r => CLASES[r.indexOf(Math.max(...r))];
+const kDe = (f, v) => CORTES[f].indexOf(v);
+
+const INICIO = () => ({datos: "noviembre", raiz: {f: 0, k: kDe(0, 0)}, ramas: [{et: "V"}, {et: "L"}]});
+function valido(s) {
+  try {
+    const okQ = q => q && Number.isInteger(q.f) && q.f >= 0 && q.f < 3 && Number.isInteger(q.k) && q.k >= 0 && q.k < CORTES[q.f].length;
+    const okEt = e => CLASES.includes(e);
+    if (!TOTAL[s.datos] || !okQ(s.raiz) || !Array.isArray(s.ramas) || s.ramas.length !== 2) return false;
+    return s.ramas.every(r => r.f === undefined ? okEt(r.et) : okQ(r) && Array.isArray(r.et) && r.et.length === 2 && r.et.every(okEt));
+  } catch (e) { return false; }
+}
+let E = TL.get("arbol", null);
+if (!valido(E)) E = INICIO();
+const guardar = () => TL.set("arbol", E);
+
+/* Las hojas del árbol: cada una con sus condiciones y su letra. */
+function hojas() {
+  const out = [];
+  E.ramas.forEach((r, lado) => {
+    const base = [{f: E.raiz.f, k: E.raiz.k, lado}];
+    if (r.f === undefined) out.push({id: String(lado), conds: base, et: r.et, rama: r, i: null});
+    else [0, 1].forEach(l2 => out.push({id: "" + lado + l2, conds: base.concat([{f: r.f, k: r.k, lado: l2}]), et: r.et[l2], rama: r, i: l2}));
+  });
+  return out;
+}
+function aciertosDe(datos, lista) {
+  return lista.reduce((s, h) => s + contar(datos, h.conds)[CLASES.indexOf(h.et)], 0);
+}
+
+const opcionesPista = f => PISTAS.map((p, i) => `<option value="${i}"${i === f ? " selected" : ""}>${p}</option>`).join("");
+function htmlPregunta(id, q, titulo) {
+  return `<div class="ca-q">
+    <p class="ca-q-t">${titulo}</p>
+    <div class="ca-fila">
+      <label class="ca-l" for="ca-f-${id}">Pista<select id="ca-f-${id}" data-q="${id}">${opcionesPista(q.f)}</select></label>
+      <label class="ca-l" for="ca-k-${id}">Corte: <output id="ca-v-${id}">${fmt(q.f, q.k)}</output>
+        <input type="range" id="ca-k-${id}" data-q="${id}" min="0" max="${CORTES[q.f].length - 1}" step="1" value="${q.k}"></label>
+    </div>
+    <p class="ca-frase" id="ca-p-${id}"></p>
+  </div>`;
+}
+function htmlHoja(id) {
+  return `<div class="ca-hoja">
+    <p class="ca-n" id="ca-n-${id}"></p>
+    <div class="ca-mix" id="ca-m-${id}" role="img"><span class="L"></span><span class="E"></span><span class="V"></span></div>
+    <p class="ca-cnt" id="ca-c-${id}"></p>
+    <fieldset class="elige ca-et"><legend>Esta hoja dice</legend>${CLASES.map(c =>
+      `<input type="radio" name="ca-e-${id}" id="ca-e-${id}-${c}" value="${c}" data-h="${id}"><label for="ca-e-${id}-${c}">${c}</label>`).join("")}</fieldset>
+    <p class="ca-ac" id="ca-a-${id}"></p>
+  </div>`;
+}
+const LADO = ["No", "Sí"];
+function construir() {
+  const foco = document.activeElement && document.activeElement.id;
+  const ramas = E.ramas.map((r, lado) => {
+    let dentro;
+    if (r.f === undefined) {
+      dentro = htmlHoja(String(lado)) +
+        `<button type="button" class="sec" data-agregar="${lado}">Agregar otra pregunta aquí</button>`;
+    } else {
+      dentro = `<div class="ca-sub">` + htmlPregunta("s" + lado, r, "Pregunta 2, en el " + LADO[lado]) +
+        `<div class="ca-ramas">${[0, 1].map(l2 => `<div class="ca-rama"><p class="ca-rama-t" id="ca-rt-${lado}${l2}"></p>${htmlHoja("" + lado + l2)}</div>`).join("")}</div>
+        <button type="button" class="sec" data-quitar="${lado}">Quitar la pregunta 2</button></div>`;
+    }
+    return `<div class="ca-rama"><p class="ca-rama-t" id="ca-rt-${lado}"></p>${dentro}</div>`;
+  }).join("");
+  $("ca-arbol").innerHTML = htmlPregunta("r", E.raiz, "Pregunta 1") + `<div class="ca-ramas">${ramas}</div>`;
+  if (foco && $(foco)) $(foco).focus();
+  actualizar();
+}
+function pregunta(id) { return id === "r" ? E.raiz : E.ramas[+id.slice(1)]; }
+function frase(q) { return `${PISTAS[q.f]} > ${fmt(q.f, q.k)}`; }
+function actualizar() {
+  const d = E.datos, n = TOTAL[d];
+  document.querySelectorAll('input[name="ca-datos"]').forEach(r => { r.checked = r.value === d; });
+  ["r", "s0", "s1"].forEach(id => {
+    const q = id === "r" ? E.raiz : (E.ramas[+id.slice(1)].f === undefined ? null : E.ramas[+id.slice(1)]);
+    if (!q || !$("ca-k-" + id)) return;
+    const k = $("ca-k-" + id);
+    k.max = CORTES[q.f].length - 1; k.value = q.k;
+    k.setAttribute("aria-valuetext", "corte " + fmt(q.f, q.k));
+    $("ca-f-" + id).value = q.f;
+    $("ca-v-" + id).textContent = fmt(q.f, q.k);
+    $("ca-p-" + id).textContent = `¿${PISTAS[q.f]} mayor que ${fmt(q.f, q.k)}?`;
+  });
+  [0, 1].forEach(lado => {
+    $("ca-rt-" + lado).textContent = lado ? `Sí: más de ${fmt(E.raiz.f, E.raiz.k)}` : `No: ${fmt(E.raiz.f, E.raiz.k)} o menos`;
+    const r = E.ramas[lado];
+    if (r.f !== undefined) [0, 1].forEach(l2 => {
+      $("ca-rt-" + lado + l2).textContent = l2 ? `Sí: más de ${fmt(r.f, r.k)}` : `No: ${fmt(r.f, r.k)} o menos`;
+    });
+  });
+  const lista = hojas();
+  lista.forEach(h => {
+    const c = contar(d, h.conds), t = c[0] + c[1] + c[2];
+    const ok = c[CLASES.indexOf(h.et)];
+    $("ca-n-" + h.id).textContent = t === 1 ? "1 partido" : t + " partidos";
+    const m = $("ca-m-" + h.id);
+    [...m.children].forEach((s, i) => { s.style.width = (t ? c[i] / t * 100 : 0) + "%"; });
+    m.setAttribute("aria-label", `L ${c[0]}, E ${c[1]}, V ${c[2]}`);
+    $("ca-c-" + h.id).innerHTML = CLASES.map((x, i) => `<span class="${x}">${x} ${c[i]}</span>`).join("");
+    CLASES.forEach(x => { $(`ca-e-${h.id}-${x}`).checked = x === h.et; });
+    $("ca-a-" + h.id).textContent = t ? `Acierta ${ok} de ${t}. La mayoría es ${mayoria(c)}.` : "No llega ningún partido.";
+  });
+  const tu = aciertosDe(d, lista);
+  const local = contar(d, [{f: 0, k: 0, lado: 0}])[0] + contar(d, [{f: 0, k: 0, lado: 1}])[0];
+  const k52 = kDe(0, 52.5), k0 = kDe(0, 0);
+  const maq = contar(d, [{f: 0, k: k52, lado: 0}])[2] + contar(d, [{f: 0, k: k52, lado: 1}])[0];
+  const elo = contar(d, [{f: 0, k: k0, lado: 0}])[2] + contar(d, [{f: 0, k: k0, lado: 1}])[0];
+  $("ca-tu").textContent = tu;
+  $("ca-local").textContent = local;
+  $("ca-maq").textContent = maq;
+  $("ca-estado").textContent = `Aciertos en ${NOMBRE[d]}. Tu árbol: ${pct(tu, n)}.`;
+  $("ca-otros").textContent = `Siempre local ${pct(local, n)}, la máquina ${pct(maq, n)}, Elo con dif_elo > 0 acierta ${elo}.` +
+    (d === "prueba" ? " El favorito de la casa de apuestas acierta 86 de 194, 44.3 %." : "");
+}
+function cambio() {
+  if (E.datos === "prueba") $("ca-aviso").hidden = false;
+  guardar();
+}
+function ponerMayoria() {
+  const ref = E.datos === "prueba" ? "entreno" : E.datos;
+  hojas().forEach(h => {
+    const m = mayoria(contar(ref, h.conds));
+    if (h.i === null) h.rama.et = m; else h.rama.et[h.i] = m;
+  });
+}
+
+const caja = $("ca");
+caja.addEventListener("input", ev => {
+  const t = ev.target;
+  if (t.type === "range" && t.dataset.q) {
+    pregunta(t.dataset.q).k = +t.value; cambio(); actualizar();
+  }
+});
+caja.addEventListener("change", ev => {
+  const t = ev.target;
+  if (t.name === "ca-datos") {
+    E.datos = t.value; $("ca-aviso").hidden = true; guardar(); actualizar(); return;
+  }
+  if (t.tagName === "SELECT" && t.dataset.q) {
+    const q = pregunta(t.dataset.q);
+    q.f = +t.value; q.k = Math.floor(CORTES[q.f].length / 2);
+    if (q.f === 0) q.k = kDe(0, 0);
+    cambio(); actualizar(); return;
+  }
+  if (t.type === "radio" && t.dataset.h) {
+    const h = hojas().find(x => x.id === t.dataset.h);
+    if (h.i === null) h.rama.et = t.value; else h.rama.et[h.i] = t.value;
+    cambio(); actualizar();
+  }
+});
+caja.addEventListener("click", ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  if (b.dataset.agregar !== undefined) {
+    const lado = +b.dataset.agregar, et = E.ramas[lado].et;
+    const f = E.raiz.f === 0 ? 2 : 0;
+    E.ramas[lado] = {f, k: f === 0 ? kDe(0, 0) : 7, et: [et, et], antes: et};
+    cambio(); construir();
+    $("ca-f-s" + lado).focus();
+  } else if (b.dataset.quitar !== undefined) {
+    const lado = +b.dataset.quitar;
+    const r = E.ramas[lado];
+    E.ramas[lado] = {et: CLASES.includes(r.antes) ? r.antes : r.et[0]};
+    cambio(); construir();
+    const ag = caja.querySelector(`[data-agregar="${lado}"]`); if (ag) ag.focus();
+  } else if (b.id === "ca-mayoria") {
+    ponerMayoria(); guardar(); actualizar();
+    $("ca-estado").textContent += E.datos === "prueba" ? " Puse la mayoría del entreno en cada hoja." : " Cada hoja dice ahora su mayoría.";
+  } else if (b.id === "ca-maquina") {
+    E.raiz = {f: 0, k: kDe(0, 52.5)}; E.ramas = [{et: "V"}, {et: "L"}];
+    guardar(); construir();
+  } else if (b.id === "ca-borrar") {
+    const d = E.datos; E = INICIO(); E.datos = d;
+    cambio(); construir();
+  }
+});
+construir();
+
+/* La profundidad: entreno y prueba, de las salidas del bloque 5. */
+const MD = {
+  p: [1, 2, 3, 4, 6, 10, 20, 26],
+  e: [54.8, 54.8, 56.0, 56.9, 60.2, 70.7, 96.1, 97.7],
+  t: [43.8, 43.8, 44.3, 45.9, 45.4, 37.6, 40.2, 40.7],
+  a: [85, 85, 86, 89, 88, 73, 78, 79]
+};
+const LOCAL_N = 75;
+const LOCAL = 38.7;
+const svg = $("md-svg"), rango = $("md-k");
+let ancho = 600;
+function dibujarMD() {
+  const w = ancho, h = 250, iz = 42, de = 16, ar = 16, ab = 40;
+  const k = +rango.value;
+  const x = i => iz + (w - iz - de) * i / (MD.p.length - 1);
+  const y = v => ar + (h - ar - ab) * (100 - v) / 70;
+  let s = "";
+  [40, 60, 80, 100].forEach(v => {
+    s += `<line class="eje" x1="${iz}" x2="${w - de}" y1="${y(v)}" y2="${y(v)}"></line><text x="0" y="${y(v) + 4}">${v} %</text>`;
+  });
+  MD.p.forEach((p, i) => { s += `<text x="${x(i)}" y="${h - 18}" text-anchor="middle">${p}</text>`; });
+  s += `<text x="${(iz + w - de) / 2}" y="${h - 2}" text-anchor="middle">profundidad</text>`;
+  s += `<line class="md-g" x1="${x(k)}" x2="${x(k)}" y1="${ar}" y2="${h - ab}"></line>`;
+  s += `<line class="md-l" x1="${iz}" x2="${w - de}" y1="${y(LOCAL)}" y2="${y(LOCAL)}"></line>`;
+  const linea = (arr, c) => `<polyline class="${c}" points="${arr.map((v, i) => x(i) + "," + y(v)).join(" ")}"></polyline>`;
+  s += linea(MD.e, "md-e") + linea(MD.t, "md-p");
+  MD.p.forEach((p, i) => {
+    const r = i === k ? 8 : 4;
+    s += `<circle class="md-pe" cx="${x(i)}" cy="${y(MD.e[i])}" r="${r}"></circle><circle class="md-pp" cx="${x(i)}" cy="${y(MD.t[i])}" r="${r}"></circle>`;
+  });
+  const ax = Math.min(Math.max(x(k), iz + 20), w - de - 20);
+  s += `<text class="etq" x="${ax}" y="${y(MD.e[k]) - 18}" text-anchor="middle">${MD.e[k]}</text>`;
+  s += `<text class="etq" x="${ax}" y="${y(MD.t[k]) + 26}" text-anchor="middle">${MD.t[k]}</text>`;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.innerHTML = s;
+  const p = MD.p[k], dif = (MD.e[k] - MD.t[k]).toFixed(1);
+  $("md-v").textContent = k === MD.p.length - 1 ? "26, sin límite" : String(p);
+  rango.setAttribute("aria-valuetext", "profundidad " + p);
+  const gana = MD.a[k] - LOCAL_N;
+  let juicio = MD.a[k] < LOCAL_N
+    ? `Acierta ${MD.a[k]} de 194 y pierde contra siempre local, que acierta ${LOCAL_N}.`
+    : `Acierta ${MD.a[k]} de 194, ${gana} más que siempre local.`;
+  if (+dif > 15) juicio += " Memorizó. Las dos líneas se separan.";
+  $("md-txt").innerHTML = `Profundidad <b>${p}</b>. Con los partidos que vio acierta <b>${MD.e[k]} %</b>. Con los nuevos, <b>${MD.t[k]} %</b>. La diferencia es ${dif} puntos. ${juicio}`;
+}
+TL.dibujar(svg, w => { ancho = Math.max(280, w); dibujarMD(); });
+rango.addEventListener("input", dibujarMD);
+
+}
+</script>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

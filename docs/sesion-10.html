@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sesión 10. Las reglas del juego</title>
+<meta name="claude:search" content="Página de la sesión 10 de un taller de programación con fútbol para un estudiante de secundaria. Tiene un laboratorio interactivo para comparar reglas de puntaje de un juego de pronósticos, y enseña a leer las respuestas de un formulario de Google desde una app de Streamlit con tres pestañas. Diseño de camiseta blanca con banda roja y tablero de estadio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap">
+<style>
+/* Taller de fútbol y datos. Sistema de diseño común a las 13 páginas.
+   Dirección: la camiseta blanquirroja. Fondo blanco, banda roja en
+   diagonal, amarilla de tarjeta para predecir, roja de tarjeta para
+   errores, tablero de estadio para el código. De noche, partido nocturno. */
+
+:root{
+  --bg:#ffffff; --ink:#16110f; --ink-2:#5b524c;
+  --panel:#f3f0ec; --panel-2:#e7e1da; --line:#d8d1ca;
+  --rojo:#c8102e; --rojo-t:#b20d28; --sobre-rojo:#ffffff;
+  --amarilla:#ffd100; --amarilla-f:#fff6c9; --sobre-amarilla:#16110f;
+  --error:#cf0a1f; --error-f:#fde9eb;
+  --ok:#0f6b37; --ok-f:#e3f3e8;
+  --code-bg:#1b1416; --code-ink:#f4eee8; --code-2:#b3a69f; --code-line:#3a2c31;
+  --foco:#16110f;
+  --f-disp:"Big Shoulders Display","Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;
+  --f-txt:"Atkinson Hyperlegible Next","Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-mono:"Atkinson Hyperlegible Mono",ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --r:6px; --arriba:0px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#130b0e; --ink:#f4ede6; --ink-2:#bcafa7;
+    --panel:#1f1418; --panel-2:#2b1c22; --line:#3f2d34;
+    --rojo:#d01d38; --rojo-t:#ff7a87; --sobre-rojo:#ffffff;
+    --amarilla:#ffd84a; --amarilla-f:#2d2511; --sobre-amarilla:#16110f;
+    --error:#ff6474; --error-f:#3b131a;
+    --ok:#62d08d; --ok-f:#12291b;
+    --code-bg:#0b0608; --code-ink:#f4eee8; --code-2:#a99b94; --code-line:#2e2025;
+    --foco:#ffd84a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#130b0e; --ink:#f4ede6; --ink-2:#bcafa7;
+  --panel:#1f1418; --panel-2:#2b1c22; --line:#3f2d34;
+  --rojo:#d01d38; --rojo-t:#ff7a87; --sobre-rojo:#ffffff;
+  --amarilla:#ffd84a; --amarilla-f:#2d2511; --sobre-amarilla:#16110f;
+  --error:#ff6474; --error-f:#3b131a;
+  --ok:#62d08d; --ok-f:#12291b;
+  --code-bg:#0b0608; --code-ink:#f4eee8; --code-2:#a99b94; --code-line:#2e2025;
+  --foco:#ffd84a;
+  color-scheme:dark;
+}
+
+/* Base */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--arriba) + 16px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--f-txt);overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,pre,table,blockquote,fieldset{margin:0}
+h1,h2,h3{font-family:var(--f-disp);font-weight:800;line-height:1.05;letter-spacing:0}
+h1{font-size:clamp(36px,7vw,56px)}
+h2{font-size:clamp(32px,5vw,46px)}
+h3{font-size:clamp(25px,3.4vw,30px)}
+h4{font:700 18px/1.3 var(--f-txt)}
+ul,ol{padding-left:1.3em}
+li+li{margin-top:6px}
+a{color:var(--rojo-t);text-underline-offset:3px;text-decoration-thickness:2px}
+code,kbd{font-family:var(--f-mono);font-size:.92em}
+:not(pre)>code{background:var(--panel-2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:4px;padding:0 6px;background:var(--bg)}
+b,strong{font-weight:700}
+img,svg{max-width:100%}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.saltar{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 14px;z-index:20;border-radius:var(--r)}
+.saltar:focus{top:12px}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Espaciado vertical dentro de cada contenedor */
+:is(.parte,.bloque,.nota,.nivel,.ejercicio,.prediccion,.pregunta,.respuesta,.parsons,.atasco,.reglas,.marcador,.pred-real,.ejemplo)>*+*{margin-top:14px}
+:is(.parte)>h2+*{margin-top:18px}
+.parte>p,.bloque>p,.ejercicio>p,.nota>p{max-width:66ch}
+
+/* Botones */
+button,.btn{font:700 16px/1.2 var(--f-txt);min-height:44px;padding:10px 18px;border-radius:4px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button.sec,.btn.sec{background:transparent;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:not(:disabled):active{transform:translateY(1px)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text],input[type=number],textarea,select{font:16px/1.4 var(--f-mono);min-height:44px;width:100%;padding:9px 11px;border:2px solid var(--ink-2);border-radius:4px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}
+input[type=text]:focus,textarea:focus{border-color:var(--ink)}
+
+/* Cabecera: la banda roja en diagonal */
+.cab-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(5vw,16px) 0;font:700 15px/1.3 var(--f-txt);color:var(--ink-2)}
+.cab{--s:clamp(26px,6vw,80px);background:var(--rojo);color:var(--sobre-rojo);clip-path:polygon(0 0,100% var(--s),100% 100%,0 calc(100% - var(--s)));margin-top:10px;padding:calc(var(--s) + 18px) max(5vw,16px) calc(var(--s) + 22px)}
+.cab-in{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 28px;align-items:end}
+.cab-kick{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:700 16px/1.2 var(--f-txt)}
+.cab-ses{background:var(--sobre-rojo);color:#9e0b24;padding:5px 10px;border-radius:3px}
+.cab h1{grid-column:1;margin-top:14px;max-width:18ch;color:var(--sobre-rojo)}
+.cab-fin{grid-column:1;margin-top:16px;max-width:60ch;font-size:18px}
+.cab-fin b{display:block;font:800 20px/1.1 var(--f-disp)}
+.cab-num{grid-column:2;grid-row:1/span 3;font:900 clamp(110px,20vw,230px)/.78 var(--f-disp);color:transparent;-webkit-text-stroke:3px var(--sobre-rojo);align-self:center;user-select:none}
+@media (max-width:600px){
+  .cab-in{grid-template-columns:minmax(0,1fr) auto}
+  .cab-num{grid-row:1;font-size:72px;-webkit-text-stroke-width:2px}
+  .cab h1{grid-column:1/-1}
+  .cab-fin{grid-column:1/-1}
+}
+
+/* Franja bajo la cabecera: mapa, índice y Colab */
+.franja{padding:6px max(5vw,16px) 0}
+.franja-in{max-width:1160px;margin:0 auto;display:grid;gap:18px}
+
+/* Mapa del proyecto */
+.mapa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr) minmax(0,4fr) minmax(0,4fr);gap:10px}
+.fase-t{font:700 14px/1.2 var(--f-txt);color:var(--ink-2);margin-bottom:6px}
+.fase-t .largo{display:none}
+.fase ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:4px}
+.fase li{margin:0;aspect-ratio:1;max-height:52px;display:grid;place-items:center;border:2px solid var(--line);border-radius:3px;font:800 clamp(16px,3vw,24px)/1 var(--f-disp);color:var(--ink-2)}
+.fase li.hecha{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fase li.hoy{background:var(--amarilla);border-color:var(--ink);color:var(--sobre-amarilla);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.mapa-pie{grid-column:1/-1;font-size:15px;color:var(--ink-2)}
+@media (min-width:760px){.fase-t .largo{display:inline}.fase-t .corto{display:none}}
+
+/* Mapa detallado */
+.mapa-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.mapa-det section{border-top:6px solid var(--ink);padding-top:10px}
+.mapa-det section.f0{border-color:var(--amarilla)}
+.mapa-det section.f3{border-color:var(--rojo)}
+.mapa-det h3{font-size:24px}
+.mapa-det ol{list-style:none;padding:0;margin-top:10px}
+.mapa-det li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);margin:0;font-size:16px;line-height:1.35}
+.mapa-det li .n{font:800 26px/1 var(--f-disp)}
+.mapa-det li .f{display:block;font-size:14px;color:var(--ink-2)}
+.mapa-det li.hoy{background:var(--amarilla-f);box-shadow:inset 4px 0 var(--amarilla);padding-left:6px}
+
+/* Índice */
+.indice{background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.indice ol{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.indice li{margin:0;flex:none}
+.indice a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.indice a:hover,.indice a:focus-visible{border-bottom-color:var(--rojo)}
+@media (min-width:900px){:root{--arriba:48px}.indice{position:sticky;top:0}}
+
+/* Partes de la página */
+.parte{display:grid;grid-template-columns:minmax(16px,1fr) minmax(0,760px) minmax(16px,1fr);padding-block:clamp(36px,6vw,72px);align-content:start}
+.parte>*{grid-column:2}
+.parte>.ancho{grid-column:1/-1;width:min(1160px,100% - 32px);justify-self:center}
+.parte+.parte{border-top:1px solid var(--line)}
+.parte.campo{background:var(--panel);border-top-color:transparent}
+.parte.noche{--bg:#1b1416;--ink:#f4eee8;--ink-2:#c0b3ab;--panel:#271c20;--panel-2:#33262b;--line:#46353b;--foco:#ffd84a;--rojo-t:#ff8a95;background:var(--bg);color:var(--ink);border-top-color:transparent}
+.entrada{font-size:19px;max-width:60ch}
+.parte>h3{margin-top:40px}
+.parte>h2+h3{margin-top:18px}
+
+/* Bloque de lección */
+.bloque{border-top:3px solid var(--ink);padding-top:16px}
+.bloque+.bloque{margin-top:44px}
+.bloque-n{display:flex;align-items:center;gap:12px;font:700 15px/1.2 var(--f-txt);color:var(--ink-2)}
+.bloque-barra{flex:1;max-width:160px;height:6px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.bloque-barra::before{content:"";display:block;height:100%;width:var(--p);background:var(--rojo)}
+.bloque-sig{display:inline-flex;min-height:44px;align-items:center;font-weight:700}
+
+/* Notas: idea clave, cuidado, dato de fútbol */
+.nota{border-left:6px solid var(--ink);background:var(--panel);padding:14px 16px;border-radius:0 var(--r) var(--r) 0}
+.nota-t{font:800 20px/1.1 var(--f-disp)}
+.nota.cuidado{border-left-color:var(--error);background:var(--error-f)}
+.nota.dato{border-left-color:var(--rojo);background:var(--panel)}
+.nota.dato .nota-t{color:var(--rojo-t)}
+.fuente{font-size:14px;color:var(--ink-2);line-height:1.4}
+.parte>.fuente,.bloque>.fuente{margin-top:6px}
+
+/* Código */
+.codigo{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);overflow:hidden;--foco:#ffd84a}
+.codigo-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 14px;border-bottom:1px solid var(--code-line);font:700 14px/1.2 var(--f-txt);color:var(--code-2)}
+.codigo-bar button,.copiar{min-height:40px;padding:6px 14px;font-size:14px;background:transparent;color:var(--code-ink);border:1px solid var(--code-line)}
+.codigo-cuerpo{position:relative}
+.codigo pre{margin:0;padding:12px 0;overflow-x:auto;font:15px/1.6 var(--f-mono);tab-size:4}
+.codigo code{display:block;width:max-content;min-width:100%;counter-reset:ln;font-size:inherit}
+.ln{display:block;padding-right:18px;counter-increment:ln;white-space:pre;min-height:1.6em}
+.ln::before{content:counter(ln);display:inline-block;width:2.2em;margin-right:1em;text-align:right;color:var(--code-2);opacity:.75;user-select:none;-webkit-user-select:none}
+.ln.m{background:rgba(255,209,0,.15);box-shadow:inset 4px 0 #ffd100}
+.ln.tn::before{opacity:1;color:#16110f;background:#ffd100;border-radius:0 3px 3px 0;padding-right:4px;font-weight:700}
+.t-k{color:#ff8e9a;font-weight:700}
+.t-s{color:#ffd84a}
+.t-c{color:#ad9f98;font-style:italic}
+.t-n{color:#93d2ff}
+.t-b{color:#ffb878}
+.t-f{color:#ffffff;font-weight:700}
+.t-sg{color:#16110f;background:#ffd100;font-weight:700;font-style:normal;padding:1px 6px;border-radius:3px}
+.codigo-notas{list-style:none;margin:0;padding:12px 14px 14px;display:grid;gap:10px;border-top:1px solid var(--code-line);font:15px/1.45 var(--f-txt)}
+.codigo-notas li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;margin:0}
+.codigo-notas .nl{background:#ffd100;color:#16110f;font:700 13px/1 var(--f-txt);padding:4px 6px;border-radius:3px;white-space:nowrap}
+@media (min-width:1000px){
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas{width:min(1060px,100vw - 48px);margin-left:calc(50% - min(530px,50vw - 24px))}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 17rem}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-notas{position:relative;display:block;border-top:0;border-left:1px solid var(--code-line);padding:0}
+  :is(.parte,.bloque,.prediccion,.ejemplo)>.codigo.con-notas .codigo-notas li{position:absolute;left:12px;right:12px;top:calc(12px + (var(--l) - 1) * 24px)}
+}
+input.hueco{font:inherit;color:#16110f;background:#fff6c9;border:0;border-bottom:3px solid #ffd100;border-radius:3px;padding:0 4px;min-height:0;height:1.5em;width:calc(var(--w,6) * 1ch + 14px);line-height:1.4;vertical-align:baseline}
+input.hueco.ok{background:#d9f2e1;border-bottom-color:#0f6b37}
+input.hueco.no{background:#ffd9dd;border-bottom-color:#cf0a1f}
+.huecos-acc{padding:0 14px 14px}
+.huecos-acc .fb{color:var(--code-ink)}
+.codigo .fb{padding:0 14px 14px;margin:0}
+.copiado-aviso{font:14px/1.3 var(--f-txt);color:var(--code-2);padding:0 14px 10px}
+.ejemplo-t{font:700 15px/1.2 var(--f-txt);color:var(--ink-2)}
+
+/* Salida de una celda */
+.salida{font:15px/1.5 var(--f-mono);background:var(--panel);border:2px solid var(--panel-2);border-left:6px solid var(--ink);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;overflow-x:auto;white-space:pre}
+.texto{font:15px/1.5 var(--f-mono);background:var(--panel);padding:12px 14px;border-radius:var(--r);overflow-x:auto;white-space:pre-wrap}
+
+/* Caja de predicción: tarjeta amarilla */
+.prediccion{background:var(--amarilla-f);border:2px solid var(--amarilla);border-radius:var(--r);padding:16px}
+.tarjeta{display:flex;align-items:center;gap:10px;font:800 21px/1.1 var(--f-disp)}
+.tarjeta::before{content:"";flex:none;width:15px;height:21px;border-radius:2px;background:var(--amarilla);border:1px solid rgba(0,0,0,.25);transform:rotate(-8deg)}
+.tarjeta.roja::before{background:var(--error)}
+.prediccion .enunciado{font-weight:700}
+.pred-real[hidden]{display:none}
+.js .prediccion:not(.vista) .pred-real{display:none}
+.pred-tu{font-size:15px;color:var(--ink-2)}
+.fb{font-size:16px;line-height:1.45}
+.fb:empty{display:none}
+.fb.ok{color:var(--ok)}
+.fb.no{color:var(--error)}
+.fb b{font-weight:700}
+
+/* Opciones en píldora: radio oculto y etiqueta visible */
+.elige{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.elige legend{font:700 15px/1.3 var(--f-txt);color:var(--ink-2);padding:0;margin-bottom:8px;width:100%}
+.elige input{position:absolute;opacity:0;width:1px;height:1px}
+.elige label{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid var(--ink-2);border-radius:4px;font-weight:700;cursor:pointer;background:var(--bg);color:var(--ink);text-align:center;line-height:1.2}
+.elige input:checked+label{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.elige input:focus-visible+label{outline:3px solid var(--foco);outline-offset:2px}
+.elige input:disabled+label{cursor:default;opacity:.8}
+
+/* Preguntas de opción múltiple y respuesta corta */
+.pregunta,.respuesta{border:2px solid var(--line);border-radius:var(--r);padding:16px;background:var(--bg)}
+.pregunta .de,.respuesta .de{font:700 14px/1.2 var(--f-txt);color:var(--ink-2)}
+.pregunta .enunciado,.respuesta .enunciado{display:block;font-weight:700}
+.ops{list-style:none;padding:0;display:grid;gap:8px}
+.ops li{margin:0}
+.op{width:100%;justify-content:flex-start;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:400;padding:10px 14px}
+.op:hover{border-color:var(--ink-2)}
+.op[data-r=ok]{border-color:var(--ok);background:var(--ok-f);font-weight:700}
+.op[data-r=no]{border-color:var(--error);background:var(--error-f)}
+.porque[hidden]{display:none}
+.repaso-lista{display:grid;gap:14px}
+.resp-fila{display:flex;gap:10px;flex-wrap:wrap}
+.resp-fila input{flex:1 1 12em;width:auto}
+
+/* Problema de Parsons */
+.parsons{border:2px solid var(--ink);border-radius:var(--r);padding:16px;background:var(--bg)}
+.pz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.pz-t{font:700 15px/1.2 var(--f-txt);color:var(--ink-2);margin-bottom:8px}
+.pz ol{list-style:none;margin:0;padding:8px;min-height:64px;border-radius:var(--r);display:grid;gap:6px;align-content:start}
+.pz-banco{background:var(--panel)}
+.pz-prog{background:var(--code-bg);counter-reset:pz}
+.pz li{margin:0;display:flex;gap:6px;align-items:stretch}
+.pz-prog li{counter-increment:pz}
+.pz-prog li::before{content:counter(pz);flex:none;width:1.6em;display:grid;place-items:center;color:var(--code-2);font:700 14px var(--f-mono)}
+.pz-l{flex:1;justify-content:flex-start;text-align:left;font:15px/1.35 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;border-radius:4px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.pz-prog .pz-l{background:#2a1f23;color:#f4eee8;border-color:#46353b}
+.pz-prog .pz-l[aria-pressed=true]{border-color:#ffd100;box-shadow:0 0 0 2px #ffd100}
+.pz-prog li.mal .pz-l{border-color:#ff6474;box-shadow:inset 5px 0 #ff6474}
+.pz-vacio{color:var(--code-2);font-size:15px;padding:10px}
+.pz-banco .pz-vacio{color:var(--ink-2)}
+.pz-mover{display:flex;flex-wrap:wrap;gap:8px}
+.pz-mover button{min-width:44px}
+
+/* Ejemplo resuelto y versiones con huecos */
+.ejemplo{border-left:6px solid var(--amarilla);padding-left:14px}
+
+/* Misión de la semana */
+.niveles{display:grid;gap:20px}
+.nivel{background:var(--bg);border-radius:var(--r);padding:0 16px 18px;border:2px solid var(--ink);overflow:hidden}
+.nivel-cab{margin:0 -16px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;background:var(--amarilla);color:var(--sobre-amarilla)}
+.nivel[data-nivel=partido] .nivel-cab{background:var(--rojo);color:var(--sobre-rojo)}
+.nivel[data-nivel=extra] .nivel-cab{background:var(--ink);color:var(--bg)}
+.nivel-cab h3{font-size:30px}
+.nivel-cab p{font-weight:700}
+.nivel>.nivel-cab+*{margin-top:16px}
+.ejercicio{border-top:1px solid var(--line);padding-top:14px}
+.nivel-cab+.ejercicio,.nivel-cab+p+.ejercicio{border-top:0;padding-top:0}
+.opcion-t{font:800 18px/1 var(--f-disp);color:var(--ink-2)}
+.etiquetas{display:flex;flex-wrap:wrap;gap:6px}
+.et{font:700 14px/1 var(--f-txt);padding:6px 9px;border-radius:3px;border:2px solid var(--ink-2);color:var(--ink)}
+.et.ia-sin{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.et.ia-pistas{background:var(--amarilla);border-color:var(--amarilla);color:var(--sobre-amarilla)}
+.et.ia-libre{border-color:var(--rojo);color:var(--rojo-t)}
+
+/* Reglas de IA, si te atascas, marcador, colab */
+.reglas,.atasco,.marcador{border:2px solid var(--ink);border-radius:var(--r);padding:18px}
+.reglas ol,.atasco>ol{padding-left:0;list-style:none;counter-reset:r;display:grid;gap:10px}
+.reglas ol>li,.atasco>ol>li{counter-increment:r;display:grid;grid-template-columns:2em minmax(0,1fr);gap:4px;margin:0}
+.reglas ol>li::before,.atasco>ol>li::before{content:counter(r);font:800 24px/1.1 var(--f-disp);color:var(--rojo-t)}
+.prompt-t{font-weight:700}
+.prompt{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);overflow:hidden;--foco:#ffd84a}
+.prompt pre{font:15px/1.5 var(--f-mono);padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.prompt pre.texto,.prompt .texto{background:transparent;color:inherit;border-radius:0;border:0}
+.errores{display:grid;gap:10px;margin-top:8px}
+.errores dt{font:700 15px/1.3 var(--f-mono);color:var(--error);overflow-wrap:anywhere}
+.errores dd{margin:2px 0 0}
+.marcador{border-color:var(--amarilla);border-width:3px}
+.marcador-cols{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
+.marcador-cols li{margin:0;font:700 14px/1 var(--f-txt);padding:7px 9px;background:var(--panel);border-radius:3px}
+.colab{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.colab .btn{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-rojo);font-size:18px;min-height:52px;padding:12px 22px}
+.colab-pend{border:2px dashed var(--ink-2);border-radius:var(--r);padding:12px 14px;font-weight:700}
+.colab-nota{font-size:15px;color:var(--ink-2)}
+.colab.mini .btn{font-size:16px;min-height:44px;padding:8px 16px}
+.colab.mini .colab-pend{border:0;padding:0;font-weight:400;font-size:15px;color:var(--ink-2)}
+
+/* Entregables */
+.entregables{list-style:none;padding:0;display:grid;gap:4px}
+.entregables li{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.entregables input,.casilla{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--ink);border-radius:4px;background:var(--bg);display:grid;place-items:center;cursor:pointer}
+.entregables input:checked{background:var(--ink)}
+.entregables input:checked::after{content:"";width:8px;height:15px;border:solid var(--bg);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.entregables label{cursor:pointer;padding-top:1px}
+.entregables input:checked+label{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:1px}
+.entregables-cuenta{font:800 24px/1 var(--f-disp)}
+
+/* Glosario y comandos */
+.glosario{display:grid;grid-template-columns:minmax(4.5em,max-content) minmax(0,1fr);gap:10px 16px;align-items:baseline}
+.glosario dt{font:700 16px/1.3 var(--f-mono)}
+.glosario dt code{background:none;padding:0}
+
+/* Tablas */
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:left;font-weight:700;border-bottom:3px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+.n,td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.marca td{background:var(--amarilla-f)}
+@media (max-width:600px){
+  table{font-size:15px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--ink-2);font-weight:700}
+  .stack td:empty{display:none}
+}
+caption{caption-side:bottom;text-align:left;font-size:14px;color:var(--ink-2);padding-top:6px}
+
+/* Barras y gráficos */
+.barras{display:grid;gap:8px}
+.barras .fila{display:grid;grid-template-columns:minmax(5em,9em) minmax(0,1fr) auto;gap:10px;align-items:center}
+.barras .b{height:26px;background:var(--panel-2);border-radius:3px;overflow:hidden}
+.barras .b::before{content:"";display:block;height:100%;width:calc(var(--v) * 1%);background:var(--ink)}
+.barras .acento .b::before{background:var(--rojo)}
+.barras .pred .b::before{background:var(--amarilla)}
+.barras .fila b{font-variant-numeric:tabular-nums;font-weight:700}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico .eje{stroke:var(--line);stroke-width:1}
+.grafico .serie{fill:var(--ink)}
+.grafico .serie-2{fill:var(--rojo)}
+.grafico .linea{fill:none;stroke:var(--rojo);stroke-width:3}
+.grafico text{font:13px var(--f-txt);fill:var(--ink-2)}
+.grafico .etq{fill:var(--ink);font-weight:700}
+
+/* Tablero de estadio */
+.tablero{background:var(--code-bg);color:#f4eee8;border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;align-items:end}
+.tablero .eq{display:grid;justify-items:center;text-align:center}
+.tablero .nom{font:700 14px/1.2 var(--f-txt);color:#c9bdb5}
+.tablero .eq b{font:900 clamp(44px,9vw,72px)/.95 var(--f-disp);color:#ffd84a;font-variant-numeric:tabular-nums}
+.tablero .eq.tu b{color:#ffffff}
+.tablero .estado{grid-column:1/-1;text-align:center;font:700 15px/1.3 var(--f-txt);color:#c9bdb5;margin:0}
+
+/* Lado a lado y bloques de colores tipo Scratch, dibujo propio */
+.lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:start}
+.lado>*{margin:0}
+.bloques{display:flex;flex-direction:column;align-items:flex-start;padding:16px;background:#f3f0ec;border-radius:var(--r);font:700 16px/1.25 var(--f-txt);gap:0}
+.bk{--c:#2b2326;position:relative;background:var(--c);color:#fff;padding:9px 14px;border-radius:5px;margin-bottom:3px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bk::after{content:"";position:absolute;left:16px;bottom:-6px;width:20px;height:6px;background:var(--c);border-radius:0 0 4px 4px;z-index:1}
+.bk.ev{--c:#c8102e;border-radius:20px 20px 5px 5px;padding-top:14px}
+.bk.var{--c:#6b4f3a}
+.bk.ctl{--c:#ffd100;color:#16110f}
+.bk.c{padding:0;background:transparent;display:block}
+.bk.c::after{display:none}
+.bk.c>.bk-cab,.bk.c>.bk-medio{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--c);padding:9px 14px;border-radius:5px 5px 0 0}
+.bk.c>.bk-medio{border-radius:0}
+.bk-boca{border-left:16px solid var(--c);padding:3px 0 3px 0;display:flex;flex-direction:column;align-items:flex-start}
+.bk-pie{display:block;height:14px;width:90px;background:var(--c);border-radius:0 0 5px 5px}
+.slot{font-style:normal;background:#fff;color:#16110f;border-radius:12px;padding:1px 9px;font-weight:700}
+.bk.ctl .slot{background:#fff}
+
+/* Pasos numerados */
+.pasos{list-style:none;padding:0;counter-reset:p;display:grid;gap:12px}
+.pasos>li{counter-increment:p;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;margin:0;align-items:start}
+.pasos>li::before{content:counter(p);display:grid;place-items:center;height:44px;background:var(--ink);color:var(--bg);font:800 26px/1 var(--f-disp);border-radius:4px}
+
+/* Pie de página */
+.pie{padding:28px max(5vw,16px) 40px;border-top:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.pie-in{max-width:1160px;margin:0 auto;display:grid;gap:6px}
+
+/* Prompt de IA por ejercicio */
+.prompt-ej{border-top:1px solid var(--line);padding-top:4px}
+.prompt-ej>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--rojo-t)}
+.prompt-ej>summary::before{content:"+";font:800 22px/1 var(--f-disp)}
+.prompt-ej[open]>summary::before{content:"-"}
+.prompt-ej>summary::-webkit-details-marker{display:none}
+.prompt-ej>*+*{margin-top:10px}
+.prompt-ej>p{font-size:15px}
+.prompt-ej .prompt pre{max-height:340px;overflow:auto}
+
+</style>
+<style>
+.reto{border-left:6px solid var(--amarilla);background:var(--amarilla-f);padding:16px 18px;border-radius:0 var(--r) var(--r) 0;display:grid;gap:10px}
+.reto h3{font-size:26px}
+.reto ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.reto label{font-weight:700}
+.reglas3{list-style:none;padding:0;display:grid;gap:10px}
+.reglas3 li{margin:0;border:2px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.reglas3 b{font:800 22px/1.1 var(--f-disp);display:block;margin-bottom:4px}
+
+.lab{display:grid;gap:16px;border:3px solid var(--ink);border-radius:var(--r);padding:16px}
+.lab-t{font:900 clamp(28px,5vw,38px)/1 var(--f-disp)}
+.lab-res{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
+.lab-res li{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:6px 10px;font:700 15px/1.2 var(--f-txt)}
+.lab-res b{font:900 20px/1 var(--f-disp);color:#ffd84a;margin-left:6px}
+.lab-ctrl{display:grid;gap:14px}
+.lab-ctrl.apagado fieldset{opacity:.5}
+.lab-pre{display:flex;flex-wrap:wrap;gap:8px}
+.lab-pre button.activo{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-rojo)}
+.lab-estado{font:700 18px/1.4 var(--f-txt)}
+.lab-ojo{border-left:6px solid var(--error);background:var(--error-f);padding:8px 12px;border-radius:0 4px 4px 0}
+.lab-ojo[hidden]{display:none}
+.lab-tabla{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.lab-fila{margin:0;display:grid;grid-template-columns:2em 3.4em minmax(0,1fr) auto 2.8em;grid-template-areas:"pos fl nom ch tot";align-items:center;gap:6px 10px;padding:8px 10px;border:2px solid var(--line);border-radius:var(--r);background:var(--bg);position:relative}
+.lab-fila.lider{border-color:var(--ink)}
+.lab-pos{grid-area:pos;font:900 28px/1 var(--f-disp)}
+.lab-fl{grid-area:fl;font:700 15px/1 var(--f-txt);display:inline-flex;align-items:center;gap:4px;color:var(--ink-2)}
+.lab-fl::before{content:"";display:inline-block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent}
+.lab-fl.sube{color:var(--ok)}
+.lab-fl.sube::before{border-bottom:10px solid var(--ok)}
+.lab-fl.baja{color:var(--error)}
+.lab-fl.baja::before{border-top:10px solid var(--error)}
+.lab-fl.igual::before{border:0;width:12px;height:3px;background:var(--ink-2)}
+.lab-nom{grid-area:nom;font:800 22px/1.05 var(--f-disp);min-width:0;overflow-wrap:anywhere}
+.lab-nom small{display:block;font:400 14px/1.3 var(--f-txt);color:var(--ink-2)}
+.lab-chips{grid-area:ch;display:flex;gap:4px}
+.lab-chip{min-width:44px;border:2px solid var(--line);border-radius:4px;text-align:center;padding:2px 4px;background:var(--bg);color:var(--ink)}
+.lab-chip small{display:block;font:13px/1.2 var(--f-mono)}
+.lab-chip b{display:block;font:900 20px/1.1 var(--f-disp)}
+.lab-chip.k-ex{background:var(--amarilla);border-color:var(--amarilla);color:var(--sobre-amarilla)}
+.lab-chip.k-re{background:var(--panel-2);border-color:var(--panel-2)}
+.lab-tot{grid-area:tot;font:900 34px/1 var(--f-disp);text-align:right}
+.lab-ley{font-size:15px;color:var(--ink-2)}
+@media (max-width:700px){
+  .lab{padding:12px}
+  .lab-fila{grid-template-columns:1.8em 3.2em minmax(0,1fr) 2.6em;grid-template-areas:"pos fl nom tot" "ch ch ch ch"}
+  .lab-chips{justify-content:space-between}
+  .lab-chip{flex:1 1 0;min-width:0}
+}
+
+.flujo{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;counter-reset:f}
+.flujo li{margin:0;border:2px solid var(--ink);border-radius:var(--r);padding:8px 12px 8px 46px;line-height:1.35;position:relative;counter-increment:f}
+.flujo li::before{content:counter(f);position:absolute;left:10px;top:8px;font:900 28px/1 var(--f-disp)}
+.flujo li.tu{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-rojo)}
+.flujo b{display:block;font:800 20px/1.1 var(--f-disp)}
+
+.app-mock{border:3px solid var(--ink);border-radius:14px;padding:12px;display:grid;gap:10px;max-width:440px}
+.app-mock .tit{font:900 26px/1.05 var(--f-disp)}
+.app-tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.app-tabs span{padding:6px 8px;font-size:15px;color:var(--ink-2)}
+.app-tabs span.on{color:var(--rojo-t);border-bottom:3px solid var(--rojo);font-weight:700;margin-bottom:-2px}
+.app-mock .campo{border:2px solid var(--line);border-radius:4px;padding:6px 10px;font-size:15px}
+.app-mock .tabla{font-size:13px}
+.app-mock th,.app-mock td{padding:4px 6px}
+</style>
+
+</head>
+<body data-sesion="10">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="cab-top"><span>Taller de fútbol y datos</span><span>Fase 3. La web</span></div><header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 10</span><span>sábado 13 de marzo de 2027</span></p><h1>¿Qué reglas hacen justo un juego de pronósticos?</h1><p class="cab-fin"><b>Al final tendrás</b>las reglas del juego escritas como función y una app que muestra lo que pronosticó cada jugador.</p><p class="cab-num" aria-hidden="true">10</p></div></header><div class="franja"><div class="franja-in"><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hecha">3</li><li class="hecha">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="hecha">5</li><li class="hecha">6</li><li class="hecha">7</li><li class="hecha">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="hecha">9</li><li class="hoy" aria-current="step">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 10 de 12. Fase 3. La web.</p></nav><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-10.ipynb">Abrir el cuaderno en Colab</a></div></div></div>
+<nav class="indice" aria-label="En esta página"><ol><li><a href="#repaso">Repaso</a></li><li><a href="#idea">Las reglas</a></li><li><a href="#funcion">La función</a></li><li><a href="#hoja">La hoja</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#practica">Tu app</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
+<main id="contenido">
+<section class="parte" id="repaso" data-toc="Repaso">
+  <h2>Repaso sin mirar</h2>
+  <p>No cuenta para nada. Responde sin mirar tus apuntes. Si fallas, lee el porqué.</p>
+  <div class="repaso-lista">
+    <div class="pregunta" id="rq-boton">
+      <p class="de">De la sesión 9</p>
+      <p class="enunciado">Aprietas "Pronosticar" y ves el pronóstico. Después cambias el equipo visitante. ¿Qué vale <code>st.button("Pronosticar")</code> en esa corrida?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false"><code>False</code></button><span class="porque" hidden>El botón vale True solo en la corrida justo después del clic. Cambiar el selector provoca una corrida nueva.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false"><code>True</code>, porque ya lo apretaste.</button><span class="porque" hidden>El botón no se queda apretado. Es como un gol: pasa una vez y el partido sigue.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Sale un error.</button><span class="porque" hidden>No hay error. El archivo corre completo y el botón vale False, así que el pronóstico desaparece.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="pregunta" id="rq-stlite">
+      <p class="de">De la sesión 9</p>
+      <p class="enunciado">¿Dónde corre Python cuando pruebas tu app en el editor stlite?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Dentro de tu navegador, en tu laptop.</button><span class="porque" hidden>Por eso el editor no necesita cuenta ni servidor.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">En un servidor de Streamlit.</button><span class="porque" hidden>Ese es el caso de la app publicada en .streamlit.app, la que abre tu familia.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">En Colab.</button><span class="porque" hidden>Colab es otro lugar. El editor stlite no usa Colab para nada.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="respuesta" id="rq-recta" data-acepta="3.49" data-tipo="numero" data-tolerancia="0.02" data-pista="Reemplaza x por 20. Primero 0.15 por 20, después suma 0.49.">
+      <p class="de">De la sesión 8</p>
+      <label class="enunciado" for="rq-recta-in">La recta de amarillas es y = 0.15 x + 0.49, donde x son las faltas. ¿Cuántas amarillas espera un partido con 20 faltas?</label><div class="resp-fila"><input type="text" id="rq-recta-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>0.15 por 20 es 3. Más 0.49 da 3.49, unas tres amarillas y media.</p>
+    </div>
+    <div class="respuesta" id="rq-simula" data-acepta="27" data-tipo="numero" data-pista="Divide los empates entre los partidos simulados y multiplica por 100.">
+      <p class="de">De la sesión 6</p>
+      <label class="enunciado" for="rq-simula-in">En 10 000 partidos simulados hubo 2 700 empates. ¿Qué probabilidad de empate da la simulación, en porcentaje?</label><div class="resp-fila"><input type="text" id="rq-simula-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>2 700 entre 10 000 es 0.27, o sea 27 %.</p>
+    </div>
+    <div class="respuesta" id="rq-resultado" data-acepta="E|&quot;E&quot;|'E'" data-pista="2 no es mayor que 2. ¿Qué pregunta el elif?">
+      <p class="de">De la sesión 2</p>
+      <label class="enunciado" for="rq-resultado-in">¿Qué devuelve <code>resultado(2, 2)</code>?</label><div class="resp-fila"><input type="text" id="rq-resultado-in" autocomplete="off" spellcheck="false"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>Devuelve "E". El primer if da False porque 2 no es mayor que 2. El elif da True porque son iguales. Hoy tu regla de puntaje usa esta función.</p>
+    </div>
+  </div>
+</section>
+
+<section class="parte" id="idea" data-toc="Las reglas">
+  <h2>Tú pones las reglas</h2>
+  <p class="entrada">Tu juego necesita reglas antes de que alguien envíe un pronóstico. Hoy las diseñas tú, con números. Después las escribes como una función de Python.</p>
+  <p>Estos son cinco partidos de práctica. Los equipos son de la Liga 1 2026. Los resultados son inventados.</p>
+  <div class="tabla">
+    <table>
+      <thead><tr><th></th><th>Partido</th><th class="n">Resultado</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>Alianza Lima contra Universitario</td><td class="n">1-1</td></tr>
+        <tr><td>P2</td><td>Sporting Cristal contra Melgar</td><td class="n">2-1</td></tr>
+        <tr><td>P3</td><td>Cienciano contra ADT</td><td class="n">2-0</td></tr>
+        <tr><td>P4</td><td>Sport Boys contra Cusco</td><td class="n">0-2</td></tr>
+        <tr><td>P5</td><td>UTC contra Atlético Grau</td><td class="n">1-0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fuente">Partidos de práctica inventados. Los equipos salen de datos/liga1_2026.csv.</p>
+
+  <p>Seis jugadores pronosticaron esos partidos. El Bot es tu modelo.py, el que pusiste en tu app en la sesión 9. Pronosticó el marcador más probable de cada partido.</p>
+  <div class="tabla">
+    <table>
+      <thead><tr><th>Jugador</th><th class="n">P1</th><th class="n">P2</th><th class="n">P3</th><th class="n">P4</th><th class="n">P5</th></tr></thead>
+      <tbody>
+        <tr><td>El Bot</td><td class="n">1-0</td><td class="n">1-1</td><td class="n">2-0</td><td class="n">1-0</td><td class="n">1-1</td></tr>
+        <tr><td>Rocketero</td><td class="n">1-1</td><td class="n">3-1</td><td class="n">1-0</td><td class="n">1-2</td><td class="n">2-1</td></tr>
+        <tr><td>ElProfe</td><td class="n">2-1</td><td class="n">2-1</td><td class="n">3-0</td><td class="n">0-1</td><td class="n">0-0</td></tr>
+        <tr><td>MamaGol</td><td class="n">1-1</td><td class="n">1-0</td><td class="n">1-0</td><td class="n">0-1</td><td class="n">1-1</td></tr>
+        <tr><td>TioPepe</td><td class="n">0-0</td><td class="n">2-0</td><td class="n">2-0</td><td class="n">1-1</td><td class="n">1-0</td></tr>
+        <tr><td>LaAbuela</td><td class="n">2-2</td><td class="n">1-0</td><td class="n">3-1</td><td class="n">1-3</td><td class="n">2-0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fuente">Pronósticos inventados para practicar. Los de El Bot salen del modelo.py del taller con datos/liga1_2026.csv. Si tu app da otros marcadores para estos partidos, cambiaste tu modelo o su semilla.</p>
+
+  <div class="reto">
+    <h3>Antes de ver ninguna regla</h3>
+    <p>Tú eres el árbitro. Mira las dos tablas cinco minutos, sin calcular nada exacto.</p>
+    <ol>
+      <li>¿Quién crees que pronosticó mejor? ¿Y quién peor?</li>
+      <li>LaAbuela nunca acierta un marcador exacto, pero casi siempre se acerca. TioPepe acierta dos exactos y falla feo en P4. ¿Quién merece quedar más arriba?</li>
+    </ol>
+    <label for="reto-arbitro">Tu orden y tu porqué</label>
+    <textarea id="reto-arbitro" rows="4" placeholder="1. ... porque ..."></textarea>
+  </div>
+
+  <h3>Tres reglas para comparar</h3>
+  <ul class="reglas3">
+    <li><b>Regla A, la clásica</b>3 puntos por marcador exacto. 1 punto si aciertas quién gana o el empate. 0 en otro caso.</li>
+    <li><b>Regla B, con diferencia</b>3 por exacto. 2 si aciertas el resultado y la diferencia de goles, como 2-0 cuando sale 3-1. 1 si solo aciertas el resultado.</li>
+    <li><b>Regla C, por cercanía</b>Suma cuántos goles te equivocaste en el local y en la visita. Tus puntos son 3 menos ese error, y nunca menos de 0.</li>
+  </ul>
+  <p>Un ejemplo a mano. TioPepe pronosticó 0-0 en P1 y salió 1-1.</p>
+  <ul>
+    <li>Regla A da 1. No es exacto, pero los dos son empate.</li>
+    <li>Regla B da 2. Los dos son empate y la diferencia es 0 en ambos.</li>
+    <li>Regla C da 1. Falló por 1 gol en el local y 1 en la visita. 3 menos 2 es 1.</li>
+  </ul>
+
+  <h3>El laboratorio de reglas</h3>
+  <p>Cambia los puntos y mira cómo se reordena la tabla. La flecha dice cuántos puestos subió o bajó cada jugador respecto a la regla A.</p>
+  <div class="lab ancho" id="lab">
+    <p class="lab-t">Resultados reales</p>
+    <ol class="lab-res" id="lab-res" aria-label="Resultados de los cinco partidos"></ol>
+    <div class="lab-ctrl" id="lab-ctrl"></div>
+    <div class="lab-pre" id="lab-pre">
+      <button type="button" class="sec" data-pre="a">Regla A</button>
+      <button type="button" class="sec" data-pre="b">Regla B</button>
+      <button type="button" class="sec" data-pre="c">Regla C</button>
+      <button type="button" class="sec" data-pre="52">5 y 2</button>
+    </div>
+    <p class="lab-estado" id="lab-estado" aria-live="polite"></p>
+    <p class="lab-ojo" id="lab-ojo" hidden></p>
+    <ol class="lab-tabla" id="lab-tabla" aria-label="Tabla de posiciones con la regla elegida"></ol>
+    <p class="lab-ley">En cada casilla, arriba va el pronóstico y abajo los puntos de ese partido. Amarillo es marcador exacto. Gris es otro partido que sumó. Si dos empatan en puntos, va primero quien tiene más exactos. Si empatan en todo, quedan en el orden de la tabla de pronósticos. En la sesión 11 decides qué hacer con esos empates.</p>
+  </div>
+  <p class="fuente">Datos: los cinco partidos de práctica y los seis jugadores de arriba. Un programa de Python comprobó las cuentas del laboratorio.</p>
+
+  <div class="pregunta" id="q-sube">
+    <p class="enunciado">Aprieta "Regla B". ¿Quién sube más puestos respecto a la regla A?</p>
+    <ul class="ops">
+      <li><button type="button" class="op" data-ok="1" aria-pressed="false">LaAbuela</button><span class="porque" hidden>Pasa del quinto al segundo puesto. No tiene ni un exacto, pero acierta resultado y diferencia en cuatro partidos.</span></li>
+      <li><button type="button" class="op" data-ok="0" aria-pressed="false">El Bot</button><span class="porque" hidden>El Bot sigue sexto. Sus puntos son un exacto y cuatro ceros, y la regla B premia lo de en medio.</span></li>
+      <li><button type="button" class="op" data-ok="0" aria-pressed="false">TioPepe</button><span class="porque" hidden>TioPepe ya estaba primero con la regla A. No puede subir más.</span></li>
+    </ul>
+  <p class="fb" aria-live="polite"></p></div>
+  <div class="respuesta" id="r-cinco" data-acepta="14" data-tipo="numero" data-pista="TioPepe tiene dos exactos y dos resultados acertados.">
+    <label class="enunciado" for="r-cinco-in">Aprieta "5 y 2": 5 por exacto y 2 por resultado. ¿Cuántos puntos tiene TioPepe?</label><div class="resp-fila"><input type="text" id="r-cinco-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+    <p class="porque" hidden>Dos exactos por 5 son 10. Dos resultados por 2 son 4. Total 14, y sigue primero. Subir los dos números casi no cambia la tabla. Lo que la cambia es cuántas veces vale un exacto comparado con un resultado.</p>
+  </div>
+  <p>Aprieta "Regla C". ElProfe gana el torneo y TioPepe baja al segundo puesto. Ojo con un detalle. La regla C le da 1 punto a quien pronostica 0-1 cuando sale 1-0. Se equivocó de ganador y suma igual. ¿Es justo? Discútelo con Alen.</p>
+  <aside class="nota idea"><p class="nota-t">Idea clave</p><p>La app de ejemplo usa la regla A. Puedes elegir otra si la defiendes con estos seis jugadores. Esa decisión es tuya y la escribes en el ejercicio C3.</p></aside>
+</section>
+
+<section class="parte" id="funcion" data-toc="La función">
+  <h2>La regla hecha función</h2>
+  <article class="bloque" id="bloque-1"><p class="bloque-n"><span>Bloque 1 de 5</span><span class="bloque-barra" style="--p:20.0%" aria-hidden="true"></span></p>
+    <h3>Una regla de puntaje es una función</h3>
+    <p>La regla recibe cuatro números: dos del pronóstico y dos del resultado real. Devuelve los puntos.</p>
+    <p>Para saber quién ganó usa <code>resultado</code>, tu función de la sesión 2. Devuelve "L", "E" o "V".</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>La regla A</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: La regla A"><code><span class="ln"><span class="t-k">def</span> <span class="t-f">puntos</span>(pron_l, pron_v, real_l, real_v):</span><span class="ln">    <span class="t-c"># Regla clasica: 3 por exacto, 1 por resultado</span></span><span class="ln m tn">    <span class="t-k">if</span> pron_l == real_l <span class="t-k">and</span> pron_v == real_v:</span><span class="ln tn">        <span class="t-k">return</span> <span class="t-n">3</span></span><span class="ln">    pron = resultado(pron_l, pron_v)</span><span class="ln">    real = resultado(real_l, real_v)</span><span class="ln tn">    <span class="t-k">if</span> pron == real:</span><span class="ln">        <span class="t-k">return</span> <span class="t-n">1</span></span><span class="ln tn">    <span class="t-k">return</span> <span class="t-n">0</span></span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>and pide que coincidan los dos goles.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>return entrega el 3 y la función termina.</span></li><li style="--l:7"><span class="nl">Línea 7</span><span>"L" con "L", "E" con "E" o "V" con "V".</span></li><li style="--l:9"><span class="nl">Línea 9</span><span>Solo llega aquí si los dos if fallaron.</span></li></ol></div></figure>
+    <p>Así la pruebas con tres pronósticos para un partido que terminó 2-1:</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Tres ejemplos</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Tres ejemplos"><code><span class="ln"><span class="t-sg"># 3. Calcular tres ejemplos con el real 2-1</span></span><span class="ln tn"><span class="t-k">for</span> pron <span class="t-k">in</span> [(<span class="t-n">2</span>, <span class="t-n">1</span>), (<span class="t-n">1</span>, <span class="t-n">0</span>), (<span class="t-n">1</span>, <span class="t-n">1</span>)]:</span><span class="ln tn">    pts = puntos(pron[<span class="t-n">0</span>], pron[<span class="t-n">1</span>], <span class="t-n">2</span>, <span class="t-n">1</span>)</span><span class="ln">    <span class="t-b">print</span>(<span class="t-s">f&quot;Pronóstico {pron[0]}-{pron[1]}: {pts} puntos&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>Cada pron es un par: goles del local y de la visita.</span></li><li style="--l:3"><span class="nl">Línea 3</span><span>pron[0] es el primer número del par.</span></li></ol></div></figure>
+<pre class="salida">Pronóstico 2-1: 3 puntos
+Pronóstico 1-0: 1 puntos
+Pronóstico 1-1: 0 puntos</pre>
+    <p>Sí, dice "1 puntos". En la sesión 11 lo arreglas con un if.</p>
+<figure class="codigo"><figcaption class="codigo-bar"><span>Predice</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Predice"><code><span class="ln"><span class="t-b">print</span>(puntos(<span class="t-n">0</span>, <span class="t-n">0</span>, <span class="t-n">2</span>, <span class="t-n">2</span>))</span></code></pre></div></figure>
+    <div class="prediccion" id="p-empate" data-opciones="0|*1|3"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Qué imprime?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-empate-op" id="p-empate-op1" value="0"><label for="p-empate-op1">0</label><input type="radio" name="p-empate-op" id="p-empate-op2" value="1" data-ok="1"><label for="p-empate-op2">1</label><input type="radio" name="p-empate-op" id="p-empate-op3" value="3"><label for="p-empate-op3">3</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">1</pre><p class="porque">No es exacto, porque 0 no es 2. Pero los dos son empate: resultado da "E" en ambos. Por eso devuelve 1.</p></div></div>
+    <div class="pregunta" id="q-and">
+      <p class="enunciado">¿Por qué el primer if usa <code>and</code> y no <code>or</code>?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Con or, pronosticar 2-0 daría 3 puntos en un partido que terminó 2-1.</button><span class="porque" hidden>Con or basta que coincida un solo número. Acertar los goles del local no es acertar el marcador.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">and es más rápido que or.</button><span class="porque" hidden>La velocidad no cambia nada aquí. Cambia qué pronósticos cuentan como exactos.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Da igual, los dos funcionan.</button><span class="porque" hidden>Prueba puntos(2, 0, 2, 1) con or. Devuelve 3, y el pronóstico no era exacto.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>El orden de los if importa. Si preguntas primero por el resultado, un marcador exacto devuelve 1 y la función nunca llega a la pregunta del exacto.</p></aside>
+    <div class="parsons" id="pz-puntos" data-solucion="[[&quot;if pron_l == real_l and pron_v == real_v:&quot;], [&quot;    return 3&quot;], [&quot;pron = resultado(pron_l, pron_v)&quot;, &quot;real = resultado(real_l, real_v)&quot;], [&quot;if pron == real:&quot;], [&quot;    return 1&quot;], [&quot;return 0&quot;]]"><p class="tarjeta">Ordena el código</p><p>Arma el cuerpo de la regla A. La primera línea, def puntos(pron_l, pron_v, real_l, real_v):, ya está escrita. Las dos líneas que llaman a resultado pueden ir en cualquier orden. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-puntos-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-puntos-tb"><li data-d="0"><button type="button" class="pz-l" data-t="return 0">return 0</button></li><li data-d="0"><button type="button" class="pz-l" data-t="if pron == real:">if pron == real:</button></li><li data-d="0"><button type="button" class="pz-l" data-t="if pron_l == real_l and pron_v == real_v:">if pron_l == real_l and pron_v == real_v:</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    return 3">    return 3</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    return 1">    return 1</button></li><li data-d="0"><button type="button" class="pz-l" data-t="pron = resultado(pron_l, pron_v)">pron = resultado(pron_l, pron_v)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="real = resultado(real_l, real_v)">real = resultado(real_l, real_v)</button></li><li data-d="1"><button type="button" class="pz-l" data-t="if pron_l == real_l or pron_v == real_v:">if pron_l == real_l or pron_v == real_v:</button></li></ol></div><div><p class="pz-t" id="pz-puntos-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-puntos-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>Primero el exacto, después el resultado y al final el 0. La línea con or sobra: daría 3 puntos con un solo número acertado.</p></div>
+  <p><a class="bloque-sig" href="#bloque-2">Siguiente: bloque 2 de 5</a></p></article>
+</section>
+
+<section class="parte" id="hoja" data-toc="La hoja">
+  <h2>El formulario y la hoja</h2>
+  <p class="entrada">Alen ya creó el formulario "Pronósticos en familia" y la hoja donde caen las respuestas. Tú no los construyes. Los revisas, los usas y los conectas a tu app.</p>
+  <h3>Lo que Alen deja listo antes de la llamada</h3>
+  <p>El formulario se llama "Pronósticos en familia". Tiene doce preguntas, con estos títulos exactos y en este orden:</p>
+  <div class="tabla">
+    <table class="stack">
+      <thead><tr><th>Título de la pregunta</th><th>Tipo</th></tr></thead>
+      <tbody>
+        <tr><td>Apodo</td><td>Respuesta corta, obligatoria.</td></tr>
+        <tr><td>Fecha</td><td>Desplegable con las opciones 1, 2 y 3, obligatoria.</td></tr>
+        <tr><td>P1 local, P1 visita, P2 local, P2 visita, y así hasta P5 visita</td><td>Diez respuestas cortas, obligatorias, que solo aceptan un número entero.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ol class="pasos">
+    <li><span>El formulario no pide correo y deja enviar más de una vez.</span></li>
+    <li><span>Las respuestas caen en una hoja de Google, en la pestaña "Respuestas de formulario 1".</span></li>
+    <li><span>La misma hoja tiene una segunda pestaña, "Partidos", con sus seis títulos en la fila 1.</span></li>
+    <li><span>Alen publicó las dos pestañas en la Web como CSV. Se vuelven a publicar solas cuando cambian.</span></li>
+    <li><span>Probó los enlaces con un envío llamado "Prueba" y después borró esa fila. Por eso la pestaña de respuestas empieza vacía.</span></li>
+    <li><span>Te compartió la hoja como editor y el formulario como colaborador. Te mandó tres enlaces: los dos CSV y el del formulario.</span></li>
+  </ol>
+  <article class="bloque" id="bloque-2"><p class="bloque-n"><span>Bloque 2 de 5</span><span class="bloque-barra" style="--p:40.0%" aria-hidden="true"></span></p>
+    <h3>El formulario llena la hoja</h3>
+    <p>Cada vez que alguien envía el formulario, Google agrega una fila a la hoja. Cada pregunta es una columna. El título de la pregunta es el nombre de la columna.</p>
+    <ol class="flujo" aria-label="El camino de un pronóstico, en seis pasos">
+      <li><b>Familia</b>Abre el formulario en el celular y envía apodo, fecha y diez goles.</li>
+      <li><b>Formulario</b>Agrega una fila a la pestaña "Respuestas de formulario 1".</li>
+      <li class="tu"><b>Pestaña Partidos</b>La escribes tú: los cinco partidos y, después, sus goles.</li>
+      <li><b>CSV publicado</b>Cada pestaña tiene un enlace que se lee como archivo CSV.</li>
+      <li><b>Tu app</b>La pruebas en el editor stlite y la pasas a GitHub.</li>
+      <li><b>Streamlit Cloud</b>Corre la app y la familia la abre con un enlace.</li>
+    </ol>
+    <p>Estas son las columnas de la pestaña de respuestas, en este orden:</p>
+<pre class="texto">Marca temporal, Apodo, Fecha,
+P1 local, P1 visita,
+P2 local, P2 visita,
+P3 local, P3 visita,
+P4 local, P4 visita,
+P5 local, P5 visita</pre>
+    <p>Si la cuenta de Google de Alen está en inglés, la primera columna se llama "Timestamp". Da igual, porque la app no la usa.</p>
+    <p>Una fila de ejemplo. Rocketero pronosticó 1-1 en P1, 3-1 en P2 y así:</p>
+<pre class="texto">16/03/2027 19:02:11, Rocketero, 1,
+1, 1, 3, 1, 1, 0, 1, 2, 2, 1</pre>
+    <p class="fuente">Fila de soluciones/sesion-10/respuestas_ejemplo.csv, un archivo de práctica con las mismas columnas que la hoja real.</p>
+    <p>La segunda pestaña, "Partidos", tiene estas seis columnas, en minúsculas. Cada título va en su propia casilla de la fila 1. Los goles quedan vacíos hasta que se juega el partido.</p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th class="n">fecha</th><th class="n">partido</th><th>local</th><th>visita</th><th class="n">goles_local</th><th class="n">goles_visita</th></tr></thead>
+        <tbody><tr><td class="n">1</td><td class="n">1</td><td>Alianza Lima</td><td>Universitario</td><td class="n"></td><td class="n"></td></tr></tbody>
+      </table>
+    </div>
+    <p>partido va de 1 a 5 y coincide con P1 a P5 del formulario. fecha es el mismo número que la persona elige en "Fecha".</p>
+    <div class="respuesta" id="r-dos-envios" data-acepta="2" data-tipo="numero" data-pista="¿El formulario borra algo cuando llega un envío nuevo?">
+      <label class="enunciado" for="r-dos-envios-in">MamaGol envía el formulario dos veces para la fecha 1. ¿Cuántas filas suyas hay en la hoja?</label><div class="resp-fila"><input type="text" id="r-dos-envios-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+      <p class="porque" hidden>Dos. El formulario no borra el envío anterior. Qué envío vale lo decides tú en el ejercicio C3.</p>
+    </div>
+    <div class="pregunta" id="q-titulos">
+      <p class="enunciado">¿Por qué las preguntas se llaman "P1 local" y no "Goles de Alianza Lima"?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Los equipos cambian cada semana y el código busca la columna por su nombre.</button><span class="porque" hidden>Si cambia el título, cambia la columna. El código buscaría una columna que ya no existe.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Google no acepta nombres de equipos.</button><span class="porque" hidden>Google acepta cualquier título. El problema es tu código, que lee los títulos letra por letra.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Para que el formulario sea más corto.</button><span class="porque" hidden>Los dos nombres ocupan una línea. Lo que importa es que el nombre no cambie.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Cambiar el título de una pregunta rompe la app. "P1 Local" con mayúscula ya es otra columna, y sale <code>KeyError: 'P1 Local'</code>.</p></aside>
+  <p><a class="bloque-sig" href="#bloque-3">Siguiente: bloque 3 de 5</a></p></article>
+
+  <article class="bloque" id="bloque-3"><p class="bloque-n"><span>Bloque 3 de 5</span><span class="bloque-barra" style="--p:60.0%" aria-hidden="true"></span></p>
+    <h3>La app lee la hoja publicada</h3>
+    <p>Alen publicó cada pestaña de la hoja como CSV. Eso da un enlace por pestaña. <code>pd.read_csv</code> lee ese enlace igual que lee un archivo.</p>
+    <p>El enlace se ve así, con otro código en lugar de XXXX:</p>
+<pre class="texto">https://docs.google.com/spreadsheets/d/e/XXXX/pub?gid=0&amp;single=true&amp;output=csv</pre>
+    <p>Para probar, las dos constantes apuntan a archivos de práctica. En el editor stlite pegas ahí los dos enlaces que te mandó Alen.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Leer la hoja</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Leer la hoja"><code><span class="ln tn">URL_RESPUESTAS = <span class="t-s">&quot;respuestas_ejemplo.csv&quot;</span></span><span class="ln">URL_PARTIDOS = <span class="t-s">&quot;partidos_ejemplo.csv&quot;</span></span><span class="ln"></span><span class="ln"></span><span class="ln m tn">@st.cache_data(ttl=<span class="t-n">60</span>)</span><span class="ln"><span class="t-k">def</span> <span class="t-f">leer</span>(url):</span><span class="ln">    <span class="t-c"># Guarda la tabla 60 segundos</span></span><span class="ln">    <span class="t-k">return</span> pd.read_csv(url)</span><span class="ln"></span><span class="ln"></span><span class="ln"><span class="t-sg"># 1. Cargar los datos</span></span><span class="ln">respuestas = leer(URL_RESPUESTAS)</span><span class="ln">partidos = leer(URL_PARTIDOS)</span><span class="ln tn"><span class="t-b">print</span>(<span class="t-b">len</span>(respuestas), <span class="t-s">&quot;envíos&quot;</span>)</span><span class="ln"><span class="t-b">print</span>(<span class="t-b">list</span>(respuestas[<span class="t-s">&quot;Apodo&quot;</span>]))</span></code></pre><ol class="codigo-notas"><li style="--l:1"><span class="nl">Línea 1</span><span>Aquí va el enlace de la pestaña de respuestas.</span></li><li style="--l:5"><span class="nl">Línea 5</span><span>Guarda lo que devuelve leer durante 60 segundos.</span></li><li style="--l:14"><span class="nl">Línea 14</span><span>print no sale en la app. Aquí sirve para probar.</span></li></ol></div></figure>
+<pre class="salida">6 envíos
+[&#x27;Rocketero&#x27;, &#x27;MamaGol&#x27;, &#x27;ElProfe&#x27;, &#x27;TioPepe&#x27;, &#x27;LaAbuela&#x27;, &#x27;MamaGol&#x27;]</pre>
+    <p>Si la pestaña de respuestas no tiene ninguna fila, la app se rompe con <code>KeyError: 'fecha'</code>. Por eso, en la misión, envías tu pronóstico antes de conectar la app.</p>
+    <p>Acuérdate de la sesión 9. Streamlit corre tu archivo completo en cada toque. Sin <code>@st.cache_data</code>, cada toque descarga la hoja otra vez. Con él, la app usa la tabla guardada hasta que pasan 60 segundos.</p>
+    <p>Probamos la app de ejemplo con un contador dentro de leer. Alguien abre la app y cambia el selector de jugador cinco veces.</p>
+    <div class="prediccion" id="p-descargas" data-opciones="1|5|*6|10"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">Sin @st.cache_data, ¿cuántas veces se descarga la pestaña de respuestas?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-descargas-op" id="p-descargas-op1" value="1"><label for="p-descargas-op1">1</label><input type="radio" name="p-descargas-op" id="p-descargas-op2" value="5"><label for="p-descargas-op2">5</label><input type="radio" name="p-descargas-op" id="p-descargas-op3" value="6" data-ok="1"><label for="p-descargas-op3">6</label><input type="radio" name="p-descargas-op" id="p-descargas-op4" value="10"><label for="p-descargas-op4">10</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Descargas sin cache_data: 6
+Descargas con cache_data: 1</pre><p class="porque">El archivo corre una vez al abrir y una vez por cada cambio: 1 más 5 da 6. Con cache_data, la primera descarga queda guardada y las otras cinco corridas la usan.</p></div></div>
+    <div class="pregunta" id="q-espera">
+      <p class="enunciado">Tu tío envía su pronóstico y dice que no aparece en la app. ¿Qué pasa?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Hay dos esperas. Google tarda unos minutos en publicar la hoja otra vez. Después la app puede usar la tabla vieja hasta 60 segundos.</button><span class="porque" hidden>Las dos esperas se suman. Pídele que vuelva a mirar en cinco minutos.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Alen tiene que aprobar cada envío.</button><span class="porque" hidden>Nadie aprueba nada. El formulario agrega la fila solo.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Se perdió el envío y tiene que mandarlo otra vez.</button><span class="porque" hidden>Si lo manda otra vez, habrá dos filas suyas. Primero espera unos minutos.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>El enlace que ves en el navegador, el que termina en /edit, es una página web y no un CSV. pandas intenta leerla y sale un <code>ParserError</code>. Usa el enlace que termina en output=csv.</p></aside>
+  <p><a class="bloque-sig" href="#bloque-4">Siguiente: bloque 4 de 5</a></p></article>
+</section>
+
+<section class="parte" id="ejemplo" data-toc="Ejemplo">
+  <h2>De ancha a larga</h2>
+  <article class="bloque" id="bloque-4"><p class="bloque-n"><span>Bloque 4 de 5</span><span class="bloque-barra" style="--p:80.0%" aria-hidden="true"></span></p>
+    <h3>Una fila por jugador y por partido</h3>
+    <p>La hoja tiene una fila por envío y diez columnas de goles. Es una tabla ancha. Para calcular puntos conviene una tabla larga: una fila por jugador y por partido.</p>
+    <p>Así se ve el envío de Rocketero en la tabla ancha:</p>
+    <div class="tabla">
+      <table>
+        <thead><tr><th>Apodo</th><th class="n">Fecha</th><th class="n">P1 local</th><th class="n">P1 visita</th><th class="n">P2 local</th><th class="n">P2 visita</th><th>...</th></tr></thead>
+        <tbody><tr><td>Rocketero</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">3</td><td class="n">1</td><td>...</td></tr></tbody>
+      </table>
+    </div>
+    <p>Y así queda en la tabla larga: cinco filas, una por partido.</p>
+<pre class="salida">       apodo  fecha  partido  pron_local  pron_visita
+0  Rocketero      1        1           1            1
+1  Rocketero      1        2           3            1
+2  Rocketero      1        3           1            0
+3  Rocketero      1        4           1            2
+4  Rocketero      1        5           2            1</pre>
+    <p class="fuente">Salida de a_lo_largo con soluciones/sesion-10/respuestas_ejemplo.csv, archivo de práctica.</p>
+    <p>Seis envíos por cinco partidos dan 30 filas. Dos for hacen el cambio. El de afuera recorre los envíos. El de adentro recorre los cinco partidos de cada envío.</p>
+    <div class="ejemplo">
+      <p class="ejemplo-t">Ejemplo resuelto</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>De ancha a larga</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: De ancha a larga"><code><span class="ln">NUM_PARTIDOS = <span class="t-n">5</span></span><span class="ln"></span><span class="ln"></span><span class="ln"><span class="t-k">def</span> <span class="t-f">a_lo_largo</span>(respuestas):</span><span class="ln">    <span class="t-c"># Una fila por jugador y por partido</span></span><span class="ln m tn">    filas = []</span><span class="ln tn">    <span class="t-k">for</span> i, fila <span class="t-k">in</span> respuestas.iterrows():</span><span class="ln tn">        <span class="t-k">for</span> n <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">1</span>, NUM_PARTIDOS + <span class="t-n">1</span>):</span><span class="ln tn">            filas.append({</span><span class="ln">                <span class="t-s">&quot;apodo&quot;</span>: fila[<span class="t-s">&quot;Apodo&quot;</span>],</span><span class="ln">                <span class="t-s">&quot;fecha&quot;</span>: fila[<span class="t-s">&quot;Fecha&quot;</span>],</span><span class="ln">                <span class="t-s">&quot;partido&quot;</span>: n,</span><span class="ln tn">                <span class="t-s">&quot;pron_local&quot;</span>: fila[<span class="t-s">f&quot;P{n} local&quot;</span>],</span><span class="ln">                <span class="t-s">&quot;pron_visita&quot;</span>: fila[<span class="t-s">f&quot;P{n} visita&quot;</span>],</span><span class="ln">            })</span><span class="ln tn">    <span class="t-k">return</span> pd.DataFrame(filas)</span><span class="ln"></span><span class="ln"></span><span class="ln">pronos = a_lo_largo(respuestas)</span><span class="ln"><span class="t-b">print</span>(<span class="t-b">len</span>(pronos), <span class="t-s">&quot;filas&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:6"><span class="nl">Línea 6</span><span>La lista vacía va antes de los dos for.</span></li><li style="--l:7"><span class="nl">Línea 7</span><span>Un envío por vuelta, como en la sesión 5.</span></li><li style="--l:8"><span class="nl">Línea 8</span><span>n vale 1, 2, 3, 4 y 5.</span></li><li style="--l:9"><span class="nl">Línea 9</span><span>append agrega una fila nueva al final.</span></li><li style="--l:13"><span class="nl">Línea 13</span><span>Con n = 3 pide la columna "P3 local".</span></li><li style="--l:16"><span class="nl">Línea 16</span><span>La lista de filas se vuelve tabla.</span></li></ol></div></figure>
+<pre class="salida">30 filas</pre>
+    </div>
+<figure class="codigo"><figcaption class="codigo-bar"><span>Predice</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Predice"><code><span class="ln">n = <span class="t-n">3</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;P{n} local&quot;</span>)</span></code></pre></div></figure>
+    <div class="prediccion" id="p-fstring"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-fstring-tu">¿Qué texto imprime?</label><textarea id="p-fstring-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">P3 local</pre><p class="porque">El f-string pone el valor de n donde están las llaves. Así un solo for arma los diez nombres de columna.</p></div></div>
+    <div class="pregunta" id="q-range">
+      <p class="enunciado">¿Por qué <code>range(1, NUM_PARTIDOS + 1)</code> y no <code>range(NUM_PARTIDOS)</code>?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">range(5) da 0, 1, 2, 3 y 4, y no existe la columna "P0 local".</button><span class="porque" hidden>range(1, 6) empieza en 1 y para antes del 6. Da 1 a 5, igual que P1 a P5.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Los dos dan 1 a 5.</button><span class="porque" hidden>range(5) empieza en 0. Pruébalo con print(list(range(5))).</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Para que el for dé una vuelta más.</button><span class="porque" hidden>Los dos dan cinco vueltas. Lo que cambia es dónde empiezan.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <div class="ejemplo">
+      <p class="ejemplo-t">Ahora tú: un paso en blanco</p>
+<figure class="codigo" id="hueco-visita" data-huecos><figcaption class="codigo-bar"><span>Con un hueco</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Con un hueco"><code><span class="ln"><span class="t-k">def</span> <span class="t-f">a_lo_largo</span>(respuestas):</span><span class="ln">    filas = []</span><span class="ln">    <span class="t-k">for</span> i, fila <span class="t-k">in</span> respuestas.iterrows():</span><span class="ln">        <span class="t-k">for</span> n <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">1</span>, NUM_PARTIDOS + <span class="t-n">1</span>):</span><span class="ln">            filas.append({</span><span class="ln">                <span class="t-s">&quot;apodo&quot;</span>: fila[<span class="t-s">&quot;Apodo&quot;</span>],</span><span class="ln">                <span class="t-s">&quot;fecha&quot;</span>: fila[<span class="t-s">&quot;Fecha&quot;</span>],</span><span class="ln">                <span class="t-s">&quot;partido&quot;</span>: n,</span><span class="ln">                <span class="t-s">&quot;pron_local&quot;</span>: fila[<span class="t-s">f&quot;P{n} local&quot;</span>],</span><span class="ln">                <span class="t-s">&quot;pron_visita&quot;</span>: fila[<span class="t-s">f&quot;P{n} </span><input type="text" class="hueco" id="hueco-visita-h1" aria-label="Hueco 1" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="visita" style="--w:6"><span class="t-s">&quot;],</span></span><span class="ln">            })</span><span class="ln">    <span class="t-k">return</span> pd.DataFrame(filas)</span></code></pre></div><div class="huecos-acc acciones"><button type="button" class="huecos-ok">Comprobar huecos</button></div><p class="fb huecos-fb" aria-live="polite"></p></figure>
+    </div>
+    <div class="ejemplo">
+      <p class="ejemplo-t">Ahora tú: dos pasos en blanco</p>
+<figure class="codigo" id="hueco-dos" data-huecos><figcaption class="codigo-bar"><span>Con dos huecos</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Con dos huecos"><code><span class="ln"><span class="t-k">def</span> <span class="t-f">a_lo_largo</span>(respuestas):</span><span class="ln">    filas = []</span><span class="ln">    <span class="t-k">for</span> i, fila <span class="t-k">in</span> respuestas.iterrows():</span><span class="ln">        <span class="t-k">for</span> n <span class="t-k">in</span> <span class="t-b">range</span>(<input type="text" class="hueco" id="hueco-dos-h1" aria-label="Hueco 1" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="1" style="--w:1">, NUM_PARTIDOS + <span class="t-n">1</span>):</span><span class="ln">            filas.<input type="text" class="hueco" id="hueco-dos-h2" aria-label="Hueco 2" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="append" style="--w:6">({</span><span class="ln">                <span class="t-s">&quot;apodo&quot;</span>: fila[<span class="t-s">&quot;Apodo&quot;</span>],</span><span class="ln">                <span class="t-s">&quot;fecha&quot;</span>: fila[<span class="t-s">&quot;Fecha&quot;</span>],</span><span class="ln">                <span class="t-s">&quot;partido&quot;</span>: n,</span><span class="ln">                <span class="t-s">&quot;pron_local&quot;</span>: fila[<span class="t-s">f&quot;P{n} local&quot;</span>],</span><span class="ln">                <span class="t-s">&quot;pron_visita&quot;</span>: fila[<span class="t-s">f&quot;P{n} visita&quot;</span>],</span><span class="ln">            })</span><span class="ln">    <span class="t-k">return</span> pd.DataFrame(filas)</span></code></pre></div><div class="huecos-acc acciones"><button type="button" class="huecos-ok">Comprobar huecos</button></div><p class="fb huecos-fb" aria-live="polite"></p></figure>
+    </div>
+    <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Si pones <code>filas = []</code> dentro del primer for, la lista se vacía en cada envío. Al final solo queda el último jugador.</p></aside>
+    <div class="parsons" id="pz-largo" data-solucion="[[&quot;filas = []&quot;], [&quot;for i, fila in respuestas.iterrows():&quot;], [&quot;    for n in range(1, NUM_PARTIDOS + 1):&quot;], [&quot;        goles = fila[f\&quot;P{n} local\&quot;]&quot;], [&quot;        filas.append(goles)&quot;], [&quot;print(len(filas))&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena las líneas para que el programa imprima 30 con los seis envíos de práctica. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-largo-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-largo-tb"><li data-d="0"><button type="button" class="pz-l" data-t="    for n in range(1, NUM_PARTIDOS + 1):">    for n in range(1, NUM_PARTIDOS + 1):</button></li><li data-d="0"><button type="button" class="pz-l" data-t="filas = []">filas = []</button></li><li data-d="0"><button type="button" class="pz-l" data-t="        goles = fila[f&quot;P{n} local&quot;]">        goles = fila[f&quot;P{n} local&quot;]</button></li><li data-d="1"><button type="button" class="pz-l" data-t="    for n in range(NUM_PARTIDOS):">    for n in range(NUM_PARTIDOS):</button></li><li data-d="0"><button type="button" class="pz-l" data-t="        filas.append(goles)">        filas.append(goles)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="for i, fila in respuestas.iterrows():">for i, fila in respuestas.iterrows():</button></li><li data-d="0"><button type="button" class="pz-l" data-t="print(len(filas))">print(len(filas))</button></li></ol></div><div><p class="pz-t" id="pz-largo-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-largo-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>Imprime 30: seis envíos por cinco partidos. La línea con range(NUM_PARTIDOS) sobra, porque empieza en 0 y pediría la columna "P0 local".</p></div>
+  <p><a class="bloque-sig" href="#bloque-5">Siguiente: bloque 5 de 5</a></p></article>
+</section>
+
+<section class="parte" id="practica" data-toc="Tu app">
+  <h2>Tu app con tres pestañas</h2>
+  <article class="bloque" id="bloque-5"><p class="bloque-n"><span>Bloque 5 de 5</span><span class="bloque-barra" style="--p:100.0%" aria-hidden="true"></span></p>
+    <h3>Unir con los partidos y repartir en pestañas</h3>
+    <p>Cada pronóstico sabe su fecha y su número de partido, pero no los equipos. <code>merge</code> le pega a cada fila los datos de su partido: equipos y goles reales.</p>
+    <p>merge busca en la tabla de partidos la fila con la misma fecha y el mismo número de partido. Por eso une por dos columnas.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Unir y armar pestañas</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Unir y armar pestañas"><code><span class="ln"><span class="t-sg"># 2. Preparar las tablas</span></span><span class="ln">pronos = a_lo_largo(respuestas)</span><span class="ln m tn">pronos = pronos.merge(partidos,</span><span class="ln tn">                      on=[<span class="t-s">&quot;fecha&quot;</span>, <span class="t-s">&quot;partido&quot;</span>])</span><span class="ln"></span><span class="ln"><span class="t-sg"># 3. Armar la pantalla con pestanas</span></span><span class="ln tn">tab_modelo, tab_fecha, tab_reglas = st.tabs(</span><span class="ln">    [<span class="t-s">&quot;El modelo&quot;</span>, <span class="t-s">&quot;Pronósticos&quot;</span>, <span class="t-s">&quot;Reglas&quot;</span>])</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>Pega a cada pronóstico su partido.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>on dice por qué columnas se unen.</span></li><li style="--l:7"><span class="nl">Línea 7</span><span>Tres nombres, tres pestañas.</span></li></ol></div></figure>
+    <p>Lo que va dentro de una pestaña lleva sangría debajo de <code>with</code>. Es como la boca de un bloque de Scratch. Así se ve la pestaña de reglas de la app de ejemplo:</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>La pestaña Reglas</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: La pestaña Reglas"><code><span class="ln tn"><span class="t-k">with</span> tab_reglas:</span><span class="ln tn">    st.markdown(<span class="t-s">&quot;**3 puntos** si aciertas el marcador.&quot;</span>)</span><span class="ln">    st.markdown(<span class="t-s">&quot;**1 punto** si aciertas quién gana.&quot;</span>)</span><span class="ln">    st.markdown(<span class="t-s">&quot;**0 puntos** en otro caso.&quot;</span>)</span><span class="ln">    st.write(<span class="t-s">&quot;Ejemplos con el partido real 2-1:&quot;</span>)</span><span class="ln">    <span class="t-k">for</span> pron <span class="t-k">in</span> [(<span class="t-n">2</span>, <span class="t-n">1</span>), (<span class="t-n">1</span>, <span class="t-n">0</span>), (<span class="t-n">1</span>, <span class="t-n">1</span>)]:</span><span class="ln">        pts = puntos(pron[<span class="t-n">0</span>], pron[<span class="t-n">1</span>], <span class="t-n">2</span>, <span class="t-n">1</span>)</span><span class="ln">        st.write(<span class="t-s">f&quot;Pronóstico {pron[0]}-{pron[1]}: &quot;</span></span><span class="ln">                 <span class="t-s">f&quot;{pts} puntos&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:1"><span class="nl">Línea 1</span><span>Todo lo que tiene sangría va en esta pestaña.</span></li><li style="--l:2"><span class="nl">Línea 2</span><span>Los dos asteriscos hacen negrita.</span></li></ol></div></figure>
+    <p>En la pestaña "Pronósticos" alguien elige un jugador y una fecha. Un filtro con dos condiciones se queda con sus filas. El signo &amp; pide que se cumplan las dos.</p>
+<figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Predice</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Predice"><code><span class="ln">filtro = (pronos[<span class="t-s">&quot;apodo&quot;</span>] == <span class="t-s">&quot;MamaGol&quot;</span>)</span><span class="ln m tn">filtro = filtro &amp; (pronos[<span class="t-s">&quot;fecha&quot;</span>] == <span class="t-n">1</span>)</span><span class="ln"><span class="t-b">print</span>(<span class="t-b">len</span>(pronos[filtro]))</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>& une los dos filtros.</span></li></ol></div></figure>
+    <div class="prediccion" id="p-mamagol" data-opciones="5|*10|30"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Cuántas filas tiene la tabla de MamaGol en la fecha 1?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-mamagol-op" id="p-mamagol-op1" value="5"><label for="p-mamagol-op1">5</label><input type="radio" name="p-mamagol-op" id="p-mamagol-op2" value="10" data-ok="1"><label for="p-mamagol-op2">10</label><input type="radio" name="p-mamagol-op" id="p-mamagol-op3" value="30"><label for="p-mamagol-op3">30</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">10</pre><p class="porque">MamaGol envió dos veces y cada envío trae cinco partidos. La regla "vale el último envío" la decides hoy en papel y la programas en la sesión 11.</p></div></div>
+    <p>Esto ve tu familia en la pestaña "Pronósticos" con los datos de práctica:</p>
+    <div class="app-mock" role="img" aria-label="La app en un celular: pestaña Pronósticos con los diez pronósticos de MamaGol en la fecha 1">
+      <p class="tit">Pronósticos en familia</p>
+      <div class="app-tabs"><span>El modelo</span><span class="on">Pronósticos</span><span>Reglas</span></div>
+      <p class="campo">Jugador: MamaGol</p>
+      <div class="tabla">
+        <table>
+          <thead><tr><th class="n">partido</th><th>local</th><th class="n">pron_local</th><th class="n">pron_visita</th><th>visita</th></tr></thead>
+          <tbody>
+            <tr><td class="n">1</td><td>Alianza Lima</td><td class="n">2</td><td class="n">0</td><td>Universitario</td></tr>
+            <tr><td class="n">2</td><td>Sporting Cristal</td><td class="n">1</td><td class="n">0</td><td>Melgar</td></tr>
+            <tr><td class="n">3</td><td>Cienciano</td><td class="n">1</td><td class="n">0</td><td>ADT</td></tr>
+            <tr><td class="n">4</td><td>Sport Boys</td><td class="n">0</td><td class="n">1</td><td>Cusco</td></tr>
+            <tr><td class="n">5</td><td>UTC</td><td class="n">1</td><td class="n">1</td><td>Atlético Grau</td></tr>
+            <tr><td class="n">1</td><td>Alianza Lima</td><td class="n">1</td><td class="n">1</td><td>Universitario</td></tr>
+            <tr><td class="n">2</td><td>Sporting Cristal</td><td class="n">1</td><td class="n">0</td><td>Melgar</td></tr>
+            <tr><td class="n">3</td><td>Cienciano</td><td class="n">1</td><td class="n">0</td><td>ADT</td></tr>
+            <tr><td class="n">4</td><td>Sport Boys</td><td class="n">0</td><td class="n">1</td><td>Cusco</td></tr>
+            <tr><td class="n">5</td><td>UTC</td><td class="n">1</td><td class="n">1</td><td>Atlético Grau</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="fuente">Salida de soluciones/sesion-10/app.py con los archivos de práctica, probada con la prueba automática de Streamlit.</p>
+    <div class="pregunta" id="q-solo-partido">
+      <p class="enunciado">¿Qué pasa si unes solo por <code>partido</code>?</p>
+      <ul class="ops">
+        <li><button type="button" class="op" data-ok="1" aria-pressed="false">Cada pronóstico se pega a dos partidos y salen 60 filas en vez de 30.</button><span class="porque" hidden>El partido 1 existe en la fecha 1 y en la fecha 2. Sin la fecha, merge no sabe cuál es y pega los dos.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Sale un error.</button><span class="porque" hidden>No sale error, y eso es lo peligroso. La tabla sale con el doble de filas y nadie se da cuenta.</span></li>
+        <li><button type="button" class="op" data-ok="0" aria-pressed="false">Nada, da lo mismo.</button><span class="porque" hidden>Con los datos de práctica salen 60 filas en vez de 30. Cada pronóstico queda repetido.</span></li>
+      </ul>
+    <p class="fb" aria-live="polite"></p></div>
+    <aside class="nota idea"><p class="nota-t">Idea clave</p><p>En la tabla de partidos los goles salen como 1.0 y no como 1. Tu código está bien. La fecha 2 todavía no tiene resultados, y una columna con casillas vacías se guarda con decimales. La sesión 12 lo arregla.</p></aside>
+  </article>
+</section>
+
+<section class="parte campo" id="mision" data-toc="Misión">
+  <h2>Misión para el sábado 20 de marzo</h2>
+  <p class="entrada">Unas 2 horas en la semana. El formulario y la hoja ya existen. Tú escribes la fecha 1, juntas a tres jugadores y conectas tu app.</p>
+
+  <div class="niveles">
+    <div class="nivel" data-nivel="calentamiento" data-tiempo="30 minutos"><header class="nivel-cab"><h3>Calentamiento</h3><p>30 minutos. Obligatorio</p></header>
+      <div class="ejercicio" data-donde="papel" data-ia="sin">
+        <h4>Los puntos de tres jugadores</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-sin">Sin IA</span></p>
+        <p>10 minutos. Sin mirar el laboratorio, calcula a mano los puntos de Rocketero, LaAbuela y El Bot con la regla A. Escribe la cuenta partido por partido, por ejemplo 3 + 1 + 1 + 1 + 1. Cuando termines, compara con el laboratorio.</p>
+        <div class="respuesta" id="r-c1" data-acepta="5" data-tipo="numero" data-pista="LaAbuela no tiene ningún exacto. ¿En cuántos partidos acierta el resultado?">
+          <label class="enunciado" for="r-c1-in">¿Cuántos puntos hizo LaAbuela con la regla A?</label><div class="resp-fila"><input type="text" id="r-c1-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
+          <p class="porque" hidden>Acierta el resultado en los cinco partidos y no tiene exactos: 1 + 1 + 1 + 1 + 1 = 5.</p>
+        </div>
+      </div>
+      <div class="ejercicio" data-donde="papel" data-ia="sin">
+        <h4>LaAbuela contra ElProfe</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-sin">Sin IA</span></p>
+        <p>10 minutos. Calcula los puntos de LaAbuela y de ElProfe con la regla B y con la regla C. ¿Quién gana entre los dos con cada regla? Escribe en una frase por qué cambia el ganador.</p>
+      </div>
+      <div class="ejercicio" data-donde="papel" data-ia="sin">
+        <h4>Tu propia regla</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-sin">Sin IA</span></p>
+        <p>10 minutos. Inventa tu regla y escríbela en dos frases. Pruébala con los seis jugadores. Si cabe en el laboratorio, úsalo para comprobar tus cuentas.</p>
+        <p>Responde: ¿quién gana con tu regla? ¿Qué jugador sube más respecto a la regla A? Termina con una frase: ¿qué regla es más justa y por qué?</p>
+        <p>Decide también qué pasa si alguien envía el formulario dos veces, como MamaGol. ¿Vale el primer envío o el último?</p>
+      </div>
+    </div>
+
+    <div class="nivel" data-nivel="partido" data-tiempo="1 hora"><header class="nivel-cab"><h3>Partido</h3><p>1 hora. Obligatorio</p></header>
+      <div class="ejercicio" data-donde="hoja" data-ia="sin">
+        <h4>La fecha 1 en la hoja</h4><p class="etiquetas"><span class="et">En la hoja</span><span class="et ia-sin">Sin IA</span></p>
+        <p>20 minutos, sin código. Hazlo el lunes o el martes, antes de tocar la app. La familia necesita días para responder.</p>
+        <ol class="pasos">
+          <li><span>Abre la hoja que te compartió Alen. En la pestaña "Partidos" escribe cinco partidos de la Liga 1 del fin de semana del 20 y 21 de marzo. Deja vacíos los goles.</span></li>
+          <li><span>Escribe los equipos igual que en liga1_2026.csv, con tildes. Desde la sesión 11, El Bot pronostica estos partidos con tu modelo. Tu modelo solo reconoce los nombres exactos.</span></li>
+          <li><span>Edita la descripción del formulario con los cinco partidos, uno por línea. Ejemplo: "P1 es Alianza Lima contra Universitario."</span></li>
+          <li><span>Envía tú el primer pronóstico con tu apodo. La pestaña de respuestas empieza vacía, y sin filas la app se rompe con KeyError: 'fecha'.</span></li>
+          <li><span>Manda el enlace del formulario por WhatsApp a tres personas de la familia. Pídeles un apodo sin su nombre completo. El plazo es el viernes 19 a mediodía.</span></li>
+        </ol>
+        <p>Así se ve "Partidos" con la primera fila. Cada dato va en su propia casilla:</p>
+        <div class="tabla">
+          <table>
+            <thead><tr><th class="n">fecha</th><th class="n">partido</th><th>local</th><th>visita</th><th class="n">goles_local</th><th class="n">goles_visita</th></tr></thead>
+            <tbody><tr><td class="n">1</td><td class="n">1</td><td>Alianza Lima</td><td>Universitario</td><td class="n"></td><td class="n"></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="ejercicio" data-donde="app" data-ia="pistas">
+        <h4>Tu app con tres pestañas</h4><p class="etiquetas"><span class="et">En tu app</span><span class="et ia-pistas">IA para pistas</span></p>
+        <p>40 minutos. Este es el entregable. Trabaja en el editor stlite.</p>
+        <ol class="pasos">
+          <li><span>Abre tu app de la sesión 9 con la dirección del editor que guardaste. Antes, revisa que tu pronóstico ya está en la pestaña de respuestas.</span></li>
+          <li><span>Arriba del archivo, pega los dos enlaces CSV de Alen en <code>URL_RESPUESTAS</code> y <code>URL_PARTIDOS</code>. Agrega <code>NUM_PARTIDOS = 5</code>.</span></li>
+          <li><span>Escribe <code>leer</code> con su <code>@st.cache_data(ttl=60)</code>, tu <code>resultado</code> de la sesión 2 y <code>puntos</code> con la regla que elegiste en C3.</span></li>
+          <li><span>Copia <code>a_lo_largo</code> de esta página. Es la única función que puedes pegar.</span></li>
+          <li><span>Escribe el merge y las tres pestañas. Mete tu app de la sesión 9 dentro de <code>with tab_modelo:</code>, con cuatro espacios más de sangría.</span></li>
+          <li><span>Escribe tú la pestaña "Pronósticos" siguiendo el esqueleto de abajo.</span></li>
+          <li><span>En la pestaña "Reglas" muestra tu regla con <code>st.markdown</code> y tres ejemplos calculados por <code>puntos</code>.</span></li>
+          <li><span>Aprieta "Save" y guarda la dirección nueva. Pasa el código a <code>app.py</code> en GitHub con un commit.</span></li>
+        </ol>
+<figure class="codigo"><figcaption class="codigo-bar"><span>Esqueleto de la pestaña Pronósticos</span></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Esqueleto de la pestaña Pronósticos"><code><span class="ln"><span class="t-k">with</span> tab_fecha:</span><span class="ln">    <span class="t-c"># Selector &quot;Fecha&quot;: sorted(partidos[&quot;fecha&quot;].unique())</span></span><span class="ln">    <span class="t-c"># st.dataframe con los partidos de esa fecha</span></span><span class="ln">    <span class="t-c"># Selector &quot;Jugador&quot; con los apodos de respuestas</span></span><span class="ln">    <span class="t-c"># Filtro doble: ese jugador y esa fecha</span></span><span class="ln">    <span class="t-c"># st.dataframe de pronos con estas columnas:</span></span><span class="ln">    <span class="t-c"># partido, local, pron_local, pron_visita, visita</span></span></code></pre></div></figure>
+        <p>Los selectores se arman igual que los equipos de tu app de la sesión 9. Si te trabas con el filtro, mira la predicción de MamaGol en el bloque 5.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Pasos 2 a 4, leer la hoja y las funciones</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Mi app de Streamlit tiene que leer dos pestañas de una hoja de Google publicadas como CSV. Tengo dos enlaces que terminan en output=csv y los guardo arriba del archivo en URL_RESPUESTAS y URL_PARTIDOS. Quiero una función leer(url) con @st.cache_data(ttl=60) encima, que devuelva la tabla de pandas y la guarde 60 segundos. También escribo puntos(pron_l, pron_v, real_l, real_v) con mi regla de puntaje, usando mi función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;. Abajo, en mi intento, pego la regla que elegí en dos frases. No sé en qué orden van los if dentro de puntos, ni para qué sirve la línea con @ encima de leer.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Mi app de Streamlit tiene que leer dos pestañas de una hoja de Google publicadas como CSV. Tengo dos enlaces que terminan en output=csv y los guardo arriba del archivo en URL_RESPUESTAS y URL_PARTIDOS. Quiero una función leer(url) con @st.cache_data(ttl=60) encima, que devuelva la tabla de pandas y la guarde 60 segundos. También escribo puntos(pron_l, pron_v, real_l, real_v) con mi regla de puntaje, usando mi función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;. Abajo, en mi intento, pego la regla que elegí en dos frases. No sé en qué orden van los if dentro de puntos, ni para qué sirve la línea con @ encima de leer.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 5, el merge y las pestañas</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo una tabla pronos con una fila por jugador y por partido, con las columnas apodo, fecha, partido, pron_local y pron_visita. La tabla partidos tiene las columnas fecha, partido, local, visita, goles_local y goles_visita. El número de partido va de 1 a 5 y se repite en cada fecha. Quiero pegar a cada fila de pronos los equipos y los goles reales de su partido con merge. Después reparto la app en tres pestañas con st.tabs: &quot;El modelo&quot;, &quot;Pronósticos&quot; y &quot;Reglas&quot;. Mi app de la sesión 9, con dos selectores, un botón, tres st.metric y un gráfico, tiene que quedar entera dentro de la pestaña &quot;El modelo&quot;. No sé cómo meter todo mi código viejo dentro de una pestaña sin romper la sangría, ni cómo saber si el merge me dejó filas repetidas.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+Tengo una tabla pronos con una fila por jugador y por partido, con las columnas apodo, fecha, partido, pron_local y pron_visita. La tabla partidos tiene las columnas fecha, partido, local, visita, goles_local y goles_visita. El número de partido va de 1 a 5 y se repite en cada fecha. Quiero pegar a cada fila de pronos los equipos y los goles reales de su partido con merge. Después reparto la app en tres pestañas con st.tabs: &quot;El modelo&quot;, &quot;Pronósticos&quot; y &quot;Reglas&quot;. Mi app de la sesión 9, con dos selectores, un botón, tres st.metric y un gráfico, tiene que quedar entera dentro de la pestaña &quot;El modelo&quot;. No sé cómo meter todo mi código viejo dentro de una pestaña sin romper la sangría, ni cómo saber si el merge me dejó filas repetidas.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 6, la pestaña Pronósticos</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+En la pestaña &quot;Pronósticos&quot; de mi app de Streamlit, la persona elige una fecha y un jugador y ve sus pronósticos. Tengo tres tablas de pandas:
+
+partidos: fecha, partido, local, visita, goles_local, goles_visita
+respuestas: Marca temporal, Apodo, Fecha, P1 local, P1 visita y así hasta P5 visita
+pronos: apodo, fecha, partido, pron_local, pron_visita, local, visita, goles_local, goles_visita
+
+Tengo que hacer un selector de fecha, mostrar los partidos de esa fecha con st.dataframe, hacer un selector de jugador con los apodos y mostrar otra tabla con solo los pronósticos de ese jugador en esa fecha. Esa última tabla tiene que tener las columnas partido, local, pron_local, pron_visita y visita. No sé cómo filtrar con dos condiciones a la vez ni cómo quedarme solo con algunas columnas.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+
+Mi nuevo problema:
+En la pestaña &quot;Pronósticos&quot; de mi app de Streamlit, la persona elige una fecha y un jugador y ve sus pronósticos. Tengo tres tablas de pandas:
+
+partidos: fecha, partido, local, visita, goles_local, goles_visita
+respuestas: Marca temporal, Apodo, Fecha, P1 local, P1 visita y así hasta P5 visita
+pronos: apodo, fecha, partido, pron_local, pron_visita, local, visita, goles_local, goles_visita
+
+Tengo que hacer un selector de fecha, mostrar los partidos de esa fecha con st.dataframe, hacer un selector de jugador con los apodos y mostrar otra tabla con solo los pronósticos de ese jugador en esa fecha. Esa última tabla tiene que tener las columnas partido, local, pron_local, pron_visita y visita. No sé cómo filtrar con dos condiciones a la vez ni cómo quedarme solo con algunas columnas.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+    </div>
+
+    <div class="nivel" data-nivel="extra" data-tiempo="30 minutos"><header class="nivel-cab"><h3>Tiempo extra</h3><p>30 minutos. Opcional, elige uno</p></header>
+      <p>Elige uno. Puedes usar tu asistente de IA como quieras.</p>
+      <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción A</p>
+        <h4>Laboratorio de reglas</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
+        <p>En el cuaderno de la semana, escribe las reglas B y C como funciones. Un for recorre a los seis jugadores. Comprueba que tus totales coinciden con el laboratorio de esta página.</p>
+        <div class="colab"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-10.ipynb">Abrir el cuaderno en Colab</a><p class="colab-nota">Se abre con tu cuenta de Google. Antes de escribir, guarda una copia: Archivo, luego Guardar una copia en Drive.</p></div>
+        <details class="prompt-ej"><summary>Prompt para tu IA. La regla B</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Este ejercicio lo hago en un cuaderno de Google Colab, no en el editor de Streamlit. Tengo la función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;, y la regla A ya escrita como puntos(pron_l, pron_v, real_l, real_v). Tengo que escribir puntos_b con la regla B. Da 3 puntos por marcador exacto, 2 si acierto quién gana y también la diferencia de goles, como 2-0 cuando sale 3-1, y 1 si solo acierto quién gana o el empate. Para probarla, un pronóstico de 0-0 cuando sale 1-1 tiene que dar 2. No sé cómo escribir en Python &quot;la misma diferencia de goles&quot;.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Este ejercicio lo hago en un cuaderno de Google Colab, no en el editor de Streamlit. Tengo la función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;, y la regla A ya escrita como puntos(pron_l, pron_v, real_l, real_v). Tengo que escribir puntos_b con la regla B. Da 3 puntos por marcador exacto, 2 si acierto quién gana y también la diferencia de goles, como 2-0 cuando sale 3-1, y 1 si solo acierto quién gana o el empate. Para probarla, un pronóstico de 0-0 cuando sale 1-1 tiene que dar 2. No sé cómo escribir en Python &quot;la misma diferencia de goles&quot;.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+        <details class="prompt-ej"><summary>Prompt para tu IA. La regla C y los totales</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Ahora escribo puntos_c(pron_l, pron_v, real_l, real_v) con la regla C. Sumo cuántos goles me equivoqué en el local y cuántos en la visita, y mis puntos son 3 menos ese error, pero nunca menos de 0. El cuaderno me recuerda dos funciones, abs y max. Para probarla, un pronóstico de 0-1 cuando sale 1-0 tiene que dar 1. Después recorro con un for el diccionario jugadores, donde cada nombre tiene una lista de cinco pronósticos como (1, 0), y la lista resultados con los cinco resultados reales. Tengo que sumar los puntos de cada jugador con cada regla y comparar con la tabla de la página. No sé cómo hacer que el error nunca deje los puntos en negativo, ni cómo sacar los dos goles de un par.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Ahora escribo puntos_c(pron_l, pron_v, real_l, real_v) con la regla C. Sumo cuántos goles me equivoqué en el local y cuántos en la visita, y mis puntos son 3 menos ese error, pero nunca menos de 0. El cuaderno me recuerda dos funciones, abs y max. Para probarla, un pronóstico de 0-1 cuando sale 1-0 tiene que dar 1. Después recorro con un for el diccionario jugadores, donde cada nombre tiene una lista de cinco pronósticos como (1, 0), y la lista resultados con los cinco resultados reales. Tengo que sumar los puntos de cada jugador con cada regla y comparar con la tabla de la página. No sé cómo hacer que el error nunca deje los puntos en negativo, ni cómo sacar los dos goles de un par.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+      <div class="ejercicio" data-donde="app" data-ia="libre"><p class="opcion-t">Opción B</p>
+        <h4>Probador de reglas</h4><p class="etiquetas"><span class="et">En tu app</span><span class="et ia-libre">IA libre</span></p>
+        <p>En la pestaña "Reglas", agrega cuatro <code>st.number_input</code>: goles pronosticados y goles reales. Muestra cuántos puntos da tu función. Pídele a tu asistente un ejemplo de number_input.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+En la pestaña &quot;Reglas&quot; de mi app de Streamlit quiero un probador de mi regla de puntaje. Tengo la función puntos(pron_l, pron_v, real_l, real_v), que recibe cuatro goles y devuelve los puntos. Quiero cuatro st.number_input: goles pronosticados del local, goles pronosticados de la visita y los dos goles reales. Debajo, la app tiene que mostrar cuántos puntos da mi función con esos cuatro números. Todo va con sangría dentro de with tab_reglas:. Muéstrame un ejemplo corto de st.number_input con otros datos para que yo lo adapte. No sé cómo hacer que solo acepte números enteros desde 0.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+En la pestaña &quot;Reglas&quot; de mi app de Streamlit quiero un probador de mi regla de puntaje. Tengo la función puntos(pron_l, pron_v, real_l, real_v), que recibe cuatro goles y devuelve los puntos. Quiero cuatro st.number_input: goles pronosticados del local, goles pronosticados de la visita y los dos goles reales. Debajo, la app tiene que mostrar cuántos puntos da mi función con esos cuatro números. Todo va con sangría dentro de with tab_reglas:. Muéstrame un ejemplo corto de st.number_input con otros datos para que yo lo adapte. No sé cómo hacer que solo acepte números enteros desde 0.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+      <div class="ejercicio" data-donde="app" data-ia="libre"><p class="opcion-t">Opción C</p>
+        <h4>Más difícil de romper</h4><p class="etiquetas"><span class="et">En tu app</span><span class="et ia-libre">IA libre</span></p>
+        <p>Pídele a tu asistente cinco pares de pronóstico y resultado que podrían romper tu función. Pruébalos en la pestaña "Reglas" de tu app y anota cuál te sorprendió.</p>
+        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+Tengo una función puntos(pron_l, pron_v, real_l, real_v) que da los puntos de un juego de pronósticos de fútbol en familia. Recibe los goles pronosticados del local y de la visita y los goles reales, y usa mi función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;. Abajo, en mi intento, pego mi función. Quiero cinco pares de pronóstico y resultado que podrían romper mi función o darle puntos injustos a alguien. Los voy a probar en la pestaña &quot;Reglas&quot; de mi app de Streamlit y anotaré cuál me sorprendió. Antes de darme cada par, pregúntame cuántos puntos espero que dé mi función.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
+
+Mi nuevo problema:
+Tengo una función puntos(pron_l, pron_v, real_l, real_v) que da los puntos de un juego de pronósticos de fútbol en familia. Recibe los goles pronosticados del local y de la visita y los goles reales, y usa mi función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;. Abajo, en mi intento, pego mi función. Quiero cinco pares de pronóstico y resultado que podrían romper mi función o darle puntos injustos a alguien. Los voy a probar en la pestaña &quot;Reglas&quot; de mi app de Streamlit y anotaré cuál me sorprendió. Antes de darme cada par, pregúntame cuántos puntos espero que dé mi función.
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
+      </div>
+    </div>
+  </div>
+
+  <h3>Tarea con IA</h3>
+  <p>En código, con IA libre, 15 minutos. Puede contar dentro del Tiempo extra. Pega tu función <code>puntos</code> en tu asistente de IA con este mensaje:</p>
+<div class="prompt">
+<div class="codigo-bar"><span>Mensaje para tu asistente</span><button type="button" data-copiar>Copiar</button></div>
+<pre class="texto">Soy estudiante de 14 años. Esta función da los puntos de un juego de pronósticos de fútbol. Actúa como un primo tramposo. Busca pronósticos que ganen muchos puntos sin saber de fútbol. No cambies mi código.</pre>
+</div>
+  <p>Prueba sus trucos con tu función. Si alguno funciona, decide si cambias la regla y explica por qué. Diseñar reglas justas es pensar como el que quiere romperlas.</p>
+
+  <aside class="marcador" id="marcador"><p class="tarjeta">El Marcador</p><p>Esta semana tu pronóstico de la fecha 1 va por el formulario, como el de todos. Anótalo igual en el Marcador, junto al de El Bot, para tener tu registro completo.</p><ul class="marcador-cols" aria-label="Columnas del Marcador"><li><code>fecha</code></li><li><code>partido</code></li><li><code>lean</code></li><li><code>alen</code></li><li><code>modelo</code></li><li><code>resultado</code></li><li><code>confianza</code></li></ul><p class="marcador-como">Los nombres de las columnas van así, en minúsculas. El partido se escribe <code>Local - Visita</code>. En <code>lean</code>, <code>alen</code>, <code>modelo</code> y <code>resultado</code> va una sola letra: <code>L</code> si gana el local, <code>E</code> si empatan, <code>V</code> si gana la visita. En <code>confianza</code> escribes dudo, más o menos o seguro.</p><p>Alen te compartió el Marcador, una hoja de Google. Búscalo en tu Google Drive, en Compartidos conmigo.</p></aside>
+</section>
+
+<section class="parte" id="ayuda" data-toc="Ayuda">
+  <h2>Ayuda</h2>
+  <aside class="reglas" id="reglas-ia"><h3>Cómo usar tu asistente de IA</h3><p>Sirve cualquier asistente que puedas usar con tu cuenta. Estas siete reglas valen para todos.</p><ol><li><span><b>Primero tú.</b> Intenta 10 minutos y anota qué crees que pasa antes de preguntar.</span></li><li><span><b>Pide pistas y no soluciones.</b> Pega tu intento y el error, y pregunta dónde mirar.</span></li><li><span><b>La regla de explicar.</b> No te quedes con una línea que no puedas explicar en voz alta. Alen elegirá dos líneas al azar en la próxima reunión.</span></li><li><span><b>Escribe, no pegues.</b> En la parte de código tecleas tú. Copiar y pegar solo vale en la parte con IA libre.</span></li><li><span><b>La IA se equivoca.</b> Ejecuta el código y comprueba un resultado a mano.</span></li><li><span><b>Hazte preguntar.</b> Termina cada conversación pidiendo tres preguntas de repaso.</span></li><li><span><b>Bitácora.</b> Anota al final de app.py, como comentarios, una línea por conversación: qué preguntaste y qué aprendiste.</span></li></ol><p class="prompt-t">Cada ejercicio con IA de la misión trae su propio prompt, listo para copiar. Para cualquier otra duda, pega este mensaje al empezar la conversación y completa las dos últimas partes:</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
+
+Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
+
+Cómo quiero que me enseñes:
+- Háblame siempre en español, con palabras simples y ejemplos de fútbol.
+- Trabaja solo este problema, sin armar un curso entero. Divídelo en 3 o 4 pasos como máximo.
+- Empieza con un diagnóstico corto, de 2 o 3 preguntas.
+- Hazme una pregunta a la vez y espera mi respuesta.
+- No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
+- Al terminar, hazme tres preguntas de repaso.
+- Si no puedes abrir el enlace, dímelo en una línea y enséñame igual con estas reglas.
+
+Mi problema:
+[Escribe aquí tu problema con tus palabras]
+
+Mi intento hasta ahora:
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>El mensaje le pide a tu asistente que haga de tutor socrático: te enseña con preguntas en lugar de darte la respuesta. Puedes escribirle "muestra mi progreso", "más fácil" o "más difícil". Con "guarda el estado" te da un bloque de texto para seguir otro día en una conversación nueva.</p></aside>
+  <aside class="atasco" id="atasco"><h3>Si te atascas</h3><ol><li><span><b>La regla de los 15 minutos.</b> Si llevas 15 minutos en lo mismo, para. Lee otra vez el error, despacio.</span></li><li><span><b>Busca tu error aquí.</b> Estos son los tres más probables esta semana.<dl class="errores">
+      <dt>KeyError: 'P1 Local'</dt>
+      <dd>El código pide una columna que no existe. El título de la pregunta en el formulario y el texto del código tienen que ser iguales letra por letra, con mayúsculas y espacios.</dd>
+      <dt>ParserError: Error tokenizing data. C error: Expected 8 fields in line 5, saw 12</dt>
+      <dd>Pegaste el enlace de la página de la hoja y no el enlace publicado como CSV. Los números del mensaje cambian según la hoja. Usa el enlace que te dio Alen, el que termina en output=csv.</dd>
+      <dt>KeyError: 'fecha'</dt>
+      <dd>La pestaña de respuestas está vacía. Sin filas, a_lo_largo devuelve una tabla sin columnas y merge no encuentra "fecha". Envía tú un pronóstico, espera unos minutos y recarga. También pasa si en "Partidos" escribiste "Fecha" con mayúscula.</dd>
+    </dl></span></li><li><span><b>Pide una pista a tu asistente de IA.</b> Pega el mensaje inicial, tu código y el error. Pregunta dónde mirar, no pidas la solución.</span></li><li><span><b>Escríbele a Alen.</b> Mándale una captura de la celda con el error. Dile qué intentaste.</span></li></ol></aside>
+
+  <h3>Palabras en inglés de hoy</h3>
+  <dl class="glosario">
+    <dt>form</dt><dd>formulario. Las preguntas que llena la familia.</dd>
+    <dt>sheet</dt><dd>hoja de cálculo. Cada envío del formulario es una fila.</dd>
+    <dt>publish</dt><dd>publicar. "Publicar en la Web" da el enlace CSV de una pestaña.</dd>
+    <dt>CSV</dt><dd>valores separados por comas. Un archivo de texto con una tabla.</dd>
+    <dt>URL</dt><dd>enlace. La dirección de una página o de un archivo.</dd>
+    <dt>timestamp</dt><dd>marca temporal. La fecha y hora de cada envío.</dd>
+    <dt><code>cache</code></dt><dd>memoria. Guarda algo para no buscarlo otra vez.</dd>
+    <dt><code>ttl</code></dt><dd>de time to live, tiempo de vida. Cuántos segundos vive lo guardado.</dd>
+    <dt><code>@</code></dt><dd>arroba. Va encima de un def y le agrega algo a la función, como la memoria de cache_data.</dd>
+    <dt><code>return</code></dt><dd>devolver. Entrega un valor y termina la función.</dd>
+    <dt><code>and</code></dt><dd>y. Las dos condiciones tienen que cumplirse.</dd>
+    <dt><code>or</code></dt><dd>o. Basta con que se cumpla una.</dd>
+    <dt><code>append</code></dt><dd>agregar al final. Pone un elemento nuevo al final de una lista.</dd>
+    <dt><code>merge</code></dt><dd>unir. Junta dos tablas por columnas que tienen en común.</dd>
+    <dt><code>on</code></dt><dd>sobre. Dice por qué columnas se unen las tablas.</dd>
+    <dt><code>tabs</code></dt><dd>pestañas. Reparten la app en partes.</dd>
+    <dt><code>with</code></dt><dd>con. Lo que tiene sangría debajo va dentro de esa pestaña.</dd>
+    <dt><code>dataframe</code></dt><dd>tabla de pandas. st.dataframe la muestra en la app.</dd>
+    <dt><code>markdown</code></dt><dd>texto con formato. **negrita** sale en negrita.</dd>
+  </dl>
+
+  <h3>Lo nuevo de hoy</h3>
+  <div class="tabla">
+    <table class="stack">
+      <thead><tr><th>Escribes</th><th>Qué hace</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td><code>return</code> dentro de un if</td><td>Entrega los puntos y termina la función.</td><td><code>puntos(2, 1, 2, 1)</code> da <code>3</code></td></tr>
+        <tr><td><code>pd.read_csv(url)</code></td><td>Lee un CSV desde un enlace.</td><td><code>leer(URL_RESPUESTAS)</code></td></tr>
+        <tr><td><code>@st.cache_data(ttl=60)</code></td><td>Guarda lo que devuelve la función 60 segundos.</td><td>Encima de <code>def leer(url):</code></td></tr>
+        <tr><td><code>range(1, 6)</code></td><td>Da 1, 2, 3, 4 y 5.</td><td><code>range(1, NUM_PARTIDOS + 1)</code></td></tr>
+        <tr><td><code>f"P{n} local"</code></td><td>Arma un nombre de columna con un número.</td><td><code>"P3 local"</code></td></tr>
+        <tr><td><code>filas.append(...)</code></td><td>Agrega una fila al final de la lista.</td><td><code>filas.append({"partido": n})</code></td></tr>
+        <tr><td><code>a.merge(b, on=[...])</code></td><td>Une dos tablas por columnas comunes.</td><td><code>on=["fecha", "partido"]</code></td></tr>
+        <tr><td><code>filtro1 &amp; filtro2</code></td><td>Se queda con las filas que cumplen los dos.</td><td>MamaGol en la fecha 1</td></tr>
+        <tr><td><code>st.tabs([...])</code></td><td>Crea pestañas.</td><td><code>st.tabs(["El modelo", "Pronósticos", "Reglas"])</code></td></tr>
+        <tr><td><code>with pestaña:</code></td><td>Mete lo de abajo en esa pestaña.</td><td><code>with tab_reglas:</code></td></tr>
+        <tr><td><code>st.dataframe(t, hide_index=True)</code></td><td>Muestra una tabla sin el índice.</td><td>Los partidos de la fecha</td></tr>
+        <tr><td><code>st.markdown("**3 puntos**")</code></td><td>Muestra texto con negrita.</td><td>Tus reglas</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="parte noche" id="entregables-parte" data-toc="Entregables">
+  <h2>Para el sábado 20 de marzo</h2>
+  <p class="entregables-cuenta" data-cuenta="entregables" aria-live="polite"></p><ul class="entregables" id="entregables">
+    <li><input type="checkbox" id="e-familia"><label for="e-familia">Al menos tres familiares enviaron su pronóstico para la fecha 1.</label></li>
+    <li><input type="checkbox" id="e-fecha"><label for="e-fecha">En la app publicada, la pestaña "Pronósticos" muestra los partidos de la fecha 1 desde la hoja real.</label></li>
+    <li><input type="checkbox" id="e-jugador"><label for="e-jugador">Eliges un jugador y ves sus cinco pronósticos con los nombres de los equipos.</label></li>
+    <li><input type="checkbox" id="e-reglas"><label for="e-reglas">La pestaña "Reglas" muestra tu regla y tres ejemplos calculados por tu función.</label></li>
+    <li><input type="checkbox" id="e-papel"><label for="e-papel">Hiciste C1, C2 y C3 en papel, con tu regla y la decisión sobre los envíos dobles.</label></li>
+    <li><input type="checkbox" id="e-explica"><label for="e-explica">Puedes explicar en voz alta qué hacen los dos for de a_lo_largo y el merge.</label></li>
+  </ul>
+</section>
+</main>
+<footer class="pie">
+<div class="pie-in">
+<p>Taller de fútbol y datos, verano 2027. Sesión 10 de 12.</p>
+<p>Esta página guarda tus respuestas y tus marcas solo en este navegador. Nadie más las ve.</p>
+</div>
+</footer>
+<script>
+/* Taller de fútbol y datos. Comportamiento común a las 13 páginas.
+   Cada componente arranca dentro de su propio try, así un error en uno
+   no apaga los demás. La página funciona sin localStorage. */
+{
+const doc = document, raiz = doc.documentElement;
+raiz.classList.add('js');
+const SES = doc.body.dataset.sesion || 'xx';
+const PRE = 'taller-lean:s' + SES + ':';
+
+/* Memoria del navegador, siempre dentro de try */
+let hayMemoria = false;
+try {
+  const k = PRE + '__prueba';
+  localStorage.setItem(k, '1'); localStorage.removeItem(k); hayMemoria = true;
+} catch (e) { hayMemoria = false; }
+const get = (id, def) => {
+  if (!hayMemoria) return def;
+  try { const v = localStorage.getItem(PRE + id); return v === null ? def : JSON.parse(v); }
+  catch (e) { return def; }
+};
+const set = (id, v) => {
+  if (!hayMemoria) return;
+  try { localStorage.setItem(PRE + id, JSON.stringify(v)); } catch (e) {}
+};
+const del = (id) => {
+  if (!hayMemoria) return;
+  try { localStorage.removeItem(PRE + id); } catch (e) {}
+};
+
+/* Normaliza texto para comparar respuestas */
+const norm = s => String(s).toLowerCase().normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '').replace(/[\u201c\u201d]/g, '"')
+  .replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+const sinEspacios = s => norm(s).replace(/\s+/g, '');
+const numero = s => {
+  const t = String(s).trim().replace(/\s|%/g, '').replace(',', '.');
+  return t === '' || isNaN(+t) ? null : +t;
+};
+
+/* Copiar con plan B: si el portapapeles falla, selecciona el texto */
+const copiar = (texto, nodo, aviso) => {
+  const plan = () => {
+    try {
+      const r = doc.createRange(); r.selectNodeContents(nodo);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch (e) {}
+    if (aviso) aviso('Texto seleccionado. Cópialo con Ctrl+C o con el menú de tu celular.');
+  };
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { plan(); return; }
+    navigator.clipboard.writeText(texto).then(
+      () => { if (aviso) aviso('Copiado.'); }, plan);
+  } catch (e) { plan(); }
+};
+
+const textoDeCodigo = pre => [...pre.querySelectorAll('.ln')].map(l => {
+  const c = l.cloneNode(true);
+  c.querySelectorAll('input.hueco').forEach(i => i.replaceWith(i.value || '____'));
+  return c.textContent;
+}).join('\n');
+
+const avisador = (cont, cls) => {
+  let p = cont.querySelector('.' + cls);
+  return msg => {
+    if (!p) { p = doc.createElement('p'); p.className = cls; p.setAttribute('aria-live', 'polite'); cont.appendChild(p); }
+    p.textContent = msg;
+  };
+};
+
+const arranca = (nombre, fn) => { try { fn(); } catch (e) { console.error('Componente ' + nombre, e); } };
+
+/* 1. Campos que se guardan solos: todo input, textarea o select con id */
+arranca('campos', () => {
+  doc.querySelectorAll('main input[id], main textarea[id], main select[id]').forEach(el => {
+    if (el.hasAttribute('data-no-guardar')) return;
+    const v = get('campo:' + el.id);
+    if (v !== undefined) {
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!v;
+      else el.value = v;
+    }
+    const guarda = () => {
+      if (el.type === 'radio') {
+        doc.querySelectorAll('input[type=radio][name="' + el.name + '"]').forEach(r => { if (r.id) set('campo:' + r.id, r.checked); });
+      } else set('campo:' + el.id, el.type === 'checkbox' ? el.checked : el.value);
+    };
+    el.addEventListener('change', guarda);
+    if (el.type !== 'checkbox' && el.type !== 'radio') el.addEventListener('input', guarda);
+  });
+});
+
+/* 2. Botones de copiar en código y en el mensaje inicial de IA */
+arranca('copiar', () => {
+  doc.querySelectorAll('[data-copiar]').forEach(b => {
+    const caja = b.closest('.codigo, .prompt');
+    if (!caja) return;
+    const pre = caja.querySelector('pre');
+    const aviso = avisador(caja, 'copiado-aviso');
+    b.addEventListener('click', () => {
+      const t = caja.classList.contains('codigo') ? textoDeCodigo(pre) : pre.textContent;
+      copiar(t, pre, aviso);
+    });
+  });
+});
+
+/* 3. Cajas de predicción: primero comprometerse, después ver la salida */
+arranca('prediccion', () => {
+  doc.querySelectorAll('.prediccion[id]').forEach(box => {
+    const btn = box.querySelector('.pred-ver');
+    const real = box.querySelector('.pred-real');
+    const tu = box.querySelector('.pred-tu');
+    const fb = box.querySelector('.pred-fb');
+    const campo = () => {
+      const t = box.querySelector('textarea, input[type=text]');
+      if (t) return t.value.trim();
+      const r = box.querySelector('input[type=radio]:checked');
+      return r ? r.value : '';
+    };
+    const muestra = () => {
+      const v = campo();
+      box.classList.add('vista');
+      if (real) real.hidden = false;
+      if (tu) tu.textContent = 'Tú dijiste: ' + v;
+      const salida = box.querySelector('.salida');
+      if (fb && salida) {
+        const r = box.querySelector('input[type=radio]:checked');
+        const igual = r ? r.dataset.ok === '1'
+          : sinEspacios(v) === sinEspacios(salida.textContent);
+        fb.className = 'fb pred-fb ' + (igual ? 'ok' : '');
+        fb.textContent = igual ? 'Coincide con tu predicción.'
+          : 'Compara tu predicción con la salida. Busca la línea que hace la diferencia.';
+      }
+      btn.textContent = 'Salida a la vista';
+      btn.disabled = true;
+    };
+    if (get('pred:' + box.id) && campo()) muestra();
+    btn.addEventListener('click', () => {
+      if (!campo()) {
+        fb.className = 'fb pred-fb no';
+        fb.textContent = 'Primero escribe o elige lo que crees. Equivocarte aquí no cuenta para nada.';
+        const f = box.querySelector('textarea, input'); if (f) f.focus();
+        return;
+      }
+      set('pred:' + box.id, 1);
+      muestra();
+    });
+  });
+});
+
+/* 4. Opción múltiple: respuesta inmediata con la razón, sin puntaje */
+arranca('pregunta', () => {
+  doc.querySelectorAll('.pregunta').forEach(q => {
+    const fb = q.querySelector('.fb');
+    q.querySelectorAll('.op').forEach(op => {
+      op.addEventListener('click', () => {
+        const bien = op.dataset.ok === '1';
+        q.querySelectorAll('.op').forEach(o => { o.removeAttribute('data-r'); o.setAttribute('aria-pressed', 'false'); });
+        op.dataset.r = bien ? 'ok' : 'no';
+        op.setAttribute('aria-pressed', 'true');
+        const porque = op.parentElement.querySelector('.porque');
+        fb.className = 'fb ' + (bien ? 'ok' : 'no');
+        fb.innerHTML = '';
+        const b = doc.createElement('b');
+        b.textContent = bien ? 'Sí. ' : 'Todavía no. ';
+        fb.appendChild(b);
+        fb.appendChild(doc.createTextNode(porque ? porque.textContent : ''));
+      });
+    });
+  });
+});
+
+/* 5. Respuesta corta: texto o número, con tolerancia */
+arranca('respuesta', () => {
+  doc.querySelectorAll('.respuesta[id]').forEach(r => {
+    const inp = r.querySelector('input');
+    const fb = r.querySelector('.fb');
+    const ver = r.querySelector('.resp-ver');
+    const porque = r.querySelector('.porque');
+    const acepta = (r.dataset.acepta || '').split('|');
+    const tol = +(r.dataset.tolerancia || 0);
+    let intentos = 0;
+    const revisa = () => {
+      const v = inp.value;
+      if (!v.trim()) { fb.className = 'fb no'; fb.textContent = 'Escribe tu respuesta primero.'; return; }
+      let bien;
+      if (r.dataset.tipo === 'numero') {
+        const n = numero(v);
+        bien = n !== null && acepta.some(a => Math.abs(n - numero(a)) <= tol + 1e-9);
+      } else bien = acepta.some(a => sinEspacios(a) === sinEspacios(v));
+      intentos++;
+      fb.className = 'fb ' + (bien ? 'ok' : 'no');
+      fb.textContent = bien ? 'Sí. ' + (porque ? porque.textContent : '')
+        : (r.dataset.pista && intentos === 1 ? 'Todavía no. Pista: ' + r.dataset.pista : 'Todavía no. Revisa la cuenta paso a paso.');
+      if (!bien && intentos >= 2 && ver) ver.hidden = false;
+    };
+    r.querySelector('.resp-ok').addEventListener('click', revisa);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); revisa(); } });
+    if (ver) ver.addEventListener('click', () => {
+      fb.className = 'fb';
+      fb.textContent = 'Respuesta: ' + acepta[0] + '. ' + (porque ? porque.textContent : '');
+    });
+  });
+});
+
+/* 6. Huecos en ejemplos incompletos */
+arranca('huecos', () => {
+  doc.querySelectorAll('.codigo[data-huecos]').forEach(c => {
+    const btn = c.querySelector('.huecos-ok');
+    const fb = c.querySelector('.huecos-fb');
+    btn.addEventListener('click', () => {
+      const hs = [...c.querySelectorAll('input.hueco')];
+      let buenos = 0, vacios = 0;
+      hs.forEach(h => {
+        h.classList.remove('ok', 'no');
+        if (!h.value.trim()) { vacios++; return; }
+        const ok = h.dataset.acepta.split('|').some(a => sinEspacios(a) === sinEspacios(h.value));
+        h.classList.add(ok ? 'ok' : 'no'); if (ok) buenos++;
+      });
+      const malos = hs.length - buenos;
+      fb.textContent = vacios ? (vacios === 1 ? 'Te falta llenar 1 hueco.' : 'Te faltan llenar ' + vacios + ' huecos.')
+        : !malos ? 'Todos los huecos están bien. Ahora escríbelo ' + (window.TL_EDITOR || 'en Colab') + ' y ejecútalo.'
+        : malos === 1 ? 'Hay 1 hueco que no coincide. Está marcado en rojo.'
+        : 'Hay ' + malos + ' huecos que no coinciden. Están marcados en rojo.';
+    });
+  });
+});
+
+/* 7. Problemas de Parsons: tocar para mover, teclado para ordenar */
+arranca('parsons', () => {
+  doc.querySelectorAll('.parsons[id]').forEach(pz => {
+    const banco = pz.querySelector('.pz-banco');
+    const prog = pz.querySelector('.pz-prog');
+    const fb = pz.querySelector('.pz-fb');
+    const mover = pz.querySelector('.pz-mover');
+    const lineas = [...banco.querySelectorAll('li')];
+    const original = lineas.slice();
+    let sel = null;
+    const vacio = (ol, txt) => {
+      const v = ol.querySelector('.pz-vacio');
+      const hay = ol.querySelectorAll('li:not(.pz-vacio)').length > 0;
+      if (!hay && !v) { const p = doc.createElement('li'); p.className = 'pz-vacio'; p.textContent = txt; ol.appendChild(p); }
+      if (hay && v) v.remove();
+    };
+    const refresca = () => {
+      vacio(banco, 'Ya usaste todas las líneas.');
+      vacio(prog, 'Toca una línea de arriba para ponerla aquí.');
+      prog.querySelectorAll('.pz-l').forEach(b => b.setAttribute('aria-pressed', b === sel ? 'true' : 'false'));
+      mover.hidden = !sel;
+      prog.querySelectorAll('li').forEach(li => li.classList.remove('mal'));
+    };
+    const elegir = b => { sel = b; refresca(); if (b) b.focus(); };
+    const mueve = d => {
+      if (!sel) return;
+      const li = sel.parentElement;
+      if (d < 0 && li.previousElementSibling) prog.insertBefore(li, li.previousElementSibling);
+      if (d > 0 && li.nextElementSibling) prog.insertBefore(li.nextElementSibling, li);
+      sel.focus(); fb.textContent = ''; refresca();
+    };
+    const quita = () => {
+      if (!sel) return;
+      const li = sel.parentElement;
+      const i = original.indexOf(li);
+      const despues = original.slice(i + 1).find(x => x.parentElement === banco);
+      banco.insertBefore(li, despues || null);
+      const b = sel; sel = null; refresca(); b.focus(); fb.textContent = '';
+    };
+    lineas.forEach(li => {
+      const b = li.querySelector('.pz-l');
+      b.addEventListener('click', () => {
+        if (li.parentElement === banco) {
+          prog.appendChild(li); fb.textContent = ''; elegir(b);
+        } else elegir(sel === b ? null : b);
+      });
+      b.addEventListener('keydown', e => {
+        if (li.parentElement !== prog) return;
+        if (e.key === 'ArrowUp') { e.preventDefault(); sel = b; mueve(-1); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); sel = b; mueve(1); }
+        else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); sel = b; quita(); }
+      });
+    });
+    pz.querySelector('.pz-sube').addEventListener('click', () => mueve(-1));
+    pz.querySelector('.pz-baja').addEventListener('click', () => mueve(1));
+    pz.querySelector('.pz-quita').addEventListener('click', quita);
+    pz.querySelector('.pz-reset').addEventListener('click', () => {
+      original.forEach(li => banco.appendChild(li)); sel = null; fb.textContent = ''; fb.className = 'fb pz-fb'; refresca();
+    });
+    pz.querySelector('.pz-check').addEventListener('click', () => {
+      const r = revisarParsons(pz, [...prog.querySelectorAll('li:not(.pz-vacio)')]);
+      fb.className = 'fb pz-fb ' + (r.ok ? 'ok' : 'no');
+      fb.textContent = r.msg;
+      if (r.mal) r.mal.classList.add('mal');
+    });
+    refresca();
+  });
+});
+
+/* Revisión de Parsons. Compara el texto de cada línea, así dos líneas
+   iguales valen lo mismo. Las líneas con el mismo grupo (data-g)
+   pueden ir en cualquier orden entre ellas. */
+function revisarParsons(pz, usadas) {
+  const sol = JSON.parse(pz.dataset.solucion);
+  const total = sol.length;
+  const txt = li => li.querySelector('.pz-l').dataset.t;
+  if (usadas.some(li => li.dataset.d === '1'))
+    return { ok: false, msg: 'Una de tus líneas sobra. Hay una que no debe estar en el programa.', mal: usadas.find(li => li.dataset.d === '1') };
+  if (usadas.length < total)
+    return { ok: false, msg: 'Faltan líneas. Usaste ' + usadas.length + ' de ' + total + '.' };
+  let i = 0;
+  for (const grupo of sol) {
+    const tramo = usadas.slice(i, i + grupo.length);
+    const a = tramo.map(txt).sort().join('\n'), b = grupo.slice().sort().join('\n');
+    if (a !== b) {
+      const k = tramo.findIndex((li, j) => !grupo.includes(txt(li)));
+      const mal = tramo[k < 0 ? 0 : k];
+      return { ok: false, msg: 'El orden no da todavía. Revisa la línea ' + (usadas.indexOf(mal) + 1) + ' de tu programa: ¿puede ir ahí si Python lee de arriba hacia abajo?', mal };
+    }
+    i += grupo.length;
+  }
+  const extra = pz.querySelector('.pz-porque');
+  return { ok: true, msg: 'Correcto. ' + (extra ? extra.textContent : '') };
+}
+
+/* 8. Lista de entregables: cuenta lo marcado */
+arranca('entregables', () => {
+  doc.querySelectorAll('.entregables').forEach(ul => {
+    const cuenta = doc.querySelector('[data-cuenta="' + ul.id + '"]');
+    const act = () => {
+      const cs = ul.querySelectorAll('input[type=checkbox]');
+      const n = [...cs].filter(c => c.checked).length;
+      if (cuenta) cuenta.textContent = n + ' de ' + cs.length + ' listos';
+    };
+    ul.addEventListener('change', act); act();
+  });
+});
+
+/* 9. Notas al costado del código en pantallas anchas: evita que se monten */
+arranca('notas', () => {
+  const notas = [...doc.querySelectorAll('.codigo.con-notas .codigo-notas')];
+  if (!notas.length) return;
+  const acomoda = () => notas.forEach(ol => {
+    let fondo = 0;
+    ol.querySelectorAll('li').forEach(li => {
+      li.style.marginTop = '0px';
+      if (getComputedStyle(li).position !== 'absolute') return;
+      const top = li.offsetTop;
+      if (top < fondo + 8) li.style.marginTop = (fondo + 8 - top) + 'px';
+      fondo = li.offsetTop + li.offsetHeight;
+    });
+    if (getComputedStyle(ol).display === 'block') ol.style.minHeight = (fondo + 12) + 'px';
+    else ol.style.minHeight = '';
+  });
+  const roNotas = new ResizeObserver(acomoda);
+  roNotas.observe(doc.body);
+});
+
+/* 10. Tablas .stack: en el celular cada celda muestra el nombre de su columna */
+const etiquetaTablas = () => {
+  doc.querySelectorAll('table.stack td:not([data-l])').forEach(c => {
+    let i = 0, p = c;
+    while ((p = p.previousElementSibling)) i += p.colSpan;
+    const h = c.closest('table').rows[0].cells[i];
+    c.dataset.l = h ? h.textContent : '';
+  });
+};
+arranca('tablas', etiquetaTablas);
+
+/* API pequeña para el JavaScript propio de cada página */
+window.TL = {
+  sesion: SES, memoria: hayMemoria, get, set, del, copiar, norm,
+  etiquetarTablas: etiquetaTablas,
+  /* Dibuja un gráfico al ancho de su contenedor y lo vuelve a dibujar si cambia */
+  dibujar(el, fn) {
+    const ro = new ResizeObserver(() => { try { fn(el.clientWidth); } catch (e) { console.error(e); } });
+    ro.observe(el);
+  },
+  esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+};
+}
+
+</script>
+<script>window.TL_EDITOR="en el editor de Streamlit"</script>
+<script>
+{
+
+const $ = id => document.getElementById(id);
+const esc = TL.esc;
+
+/* Los cinco partidos de práctica y los seis jugadores */
+const PARTIDOS = ["Alianza Lima contra Universitario", "Sporting Cristal contra Melgar",
+  "Cienciano contra ADT", "Sport Boys contra Cusco", "UTC contra Atlético Grau"];
+const REAL = [[1, 1], [2, 1], [2, 0], [0, 2], [1, 0]];
+const JUG = [
+  ["El Bot", [[1, 0], [1, 1], [2, 0], [1, 0], [1, 1]]],
+  ["Rocketero", [[1, 1], [3, 1], [1, 0], [1, 2], [2, 1]]],
+  ["ElProfe", [[2, 1], [2, 1], [3, 0], [0, 1], [0, 0]]],
+  ["MamaGol", [[1, 1], [1, 0], [1, 0], [0, 1], [1, 1]]],
+  ["TioPepe", [[0, 0], [2, 0], [2, 0], [1, 1], [1, 0]]],
+  ["LaAbuela", [[2, 2], [1, 0], [3, 1], [1, 3], [2, 0]]]
+];
+const PRESETS = {
+  a: { ex: 3, re: 1, di: 0, modo: "libre" },
+  b: { ex: 3, re: 1, di: 1, modo: "libre" },
+  c: { ex: 3, re: 1, di: 0, modo: "c" },
+  "52": { ex: 5, re: 2, di: 0, modo: "libre" }
+};
+const CTRL = [
+  ["ex", "Puntos por marcador exacto", 5],
+  ["re", "Puntos por acertar quién gana o el empate", 3],
+  ["di", "Puntos extra si además aciertas la diferencia de goles", 3]
+];
+let est = Object.assign({}, PRESETS.a);
+
+const res = (l, v) => l > v ? "L" : l === v ? "E" : "V";
+
+/* Puntos de un pronóstico y qué clase de acierto fue */
+const calcula = (p, r, s) => {
+  if (s.modo === "c") {
+    const v = Math.max(0, 3 - Math.abs(p[0] - r[0]) - Math.abs(p[1] - r[1]));
+    return [v, v === 3 ? "k-ex" : v > 0 ? "k-re" : ""];
+  }
+  if (p[0] === r[0] && p[1] === r[1]) return [s.ex, "k-ex"];
+  if (res(p[0], p[1]) === res(r[0], r[1])) {
+    const v = s.re + (p[0] - p[1] === r[0] - r[1] ? s.di : 0);
+    return [v, v > 0 ? "k-re" : ""];
+  }
+  return [0, ""];
+};
+
+const tabla = s => JUG.map(([n, pr], i) => {
+  const pts = pr.map((p, k) => calcula(p, REAL[k], s));
+  const ex = pr.filter((p, k) => p[0] === REAL[k][0] && p[1] === REAL[k][1]).length;
+  return { n, i, pr, pts, ex, tot: pts.reduce((a, x) => a + x[0], 0) };
+}).sort((a, b) => b.tot - a.tot || b.ex - a.ex || a.i - b.i);
+
+const puestoA = {};
+tabla(PRESETS.a).forEach((f, k) => { puestoA[f.n] = k + 1; });
+
+/* Resultados reales arriba */
+$("lab-res").innerHTML = REAL.map((r, k) =>
+  `<li><span class="vh">${esc(PARTIDOS[k])}. </span>P${k + 1}<b>${r[0]}-${r[1]}</b></li>`).join("");
+
+/* Controles: grupos de botones de opción, se usan con el dedo o con las flechas */
+$("lab-ctrl").innerHTML = CTRL.map(([k, t, max]) =>
+  `<fieldset class="elige" id="lab-g-${k}"><legend>${esc(t)}</legend>` +
+  Array.from({ length: max + 1 }, (_, v) =>
+    `<input type="radio" name="lab-${k}" id="lab-${k}-${v}" value="${v}" data-no-guardar>` +
+    `<label for="lab-${k}-${v}">${v}</label>`).join("") + `</fieldset>`).join("");
+
+/* Una fila por jugador, que se reordena */
+const filas = {};
+JUG.forEach(([n]) => {
+  const li = document.createElement("li");
+  li.className = "lab-fila";
+  li.innerHTML = `<span class="lab-pos"></span><span class="lab-fl"></span>` +
+    `<span class="lab-nom">${esc(n)}<small></small></span><span class="lab-chips"></span><b class="lab-tot"></b>`;
+  filas[n] = li;
+  $("lab-tabla").appendChild(li);
+});
+
+const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const li0 = document.createElement("li");
+let primera = true;
+
+const describe = s => s.modo === "c"
+  ? "Regla C: 3 menos los goles de error, nunca menos de 0."
+  : `Regla actual: ${s.ex} por exacto, ${s.re} por resultado, ` +
+    (s.di ? `${s.di} extra si aciertas la diferencia.` : "sin extra por diferencia.");
+
+const pinta = () => {
+  const s = est;
+  ["ex", "re", "di"].forEach(k => { const r = $(`lab-${k}-${s[k]}`); if (r) r.checked = true; });
+  $("lab-ctrl").classList.toggle("apagado", s.modo === "c");
+  document.querySelectorAll("#lab-pre button").forEach(b => {
+    const p = PRESETS[b.dataset.pre];
+    const igual = p.modo === s.modo && (s.modo === "c" || (p.ex === s.ex && p.re === s.re && p.di === s.di));
+    b.classList.toggle("activo", igual);
+    b.setAttribute("aria-pressed", igual ? "true" : "false");
+  });
+  const t = tabla(s);
+  const antes = new Map();
+  Object.values(filas).forEach(li => antes.set(li, li.getBoundingClientRect().top));
+  t.forEach((f, k) => {
+    const li = filas[f.n], pos = k + 1, d = puestoA[f.n] - pos;
+    li.classList.toggle("lider", k === 0);
+    li.querySelector(".lab-pos").textContent = pos;
+    const fl = li.querySelector(".lab-fl");
+    fl.className = "lab-fl " + (d > 0 ? "sube" : d < 0 ? "baja" : "igual");
+    fl.textContent = d ? Math.abs(d) : "";
+    fl.setAttribute("aria-label", d > 0 ? `sube ${d} respecto a la regla A` : d < 0 ? `baja ${-d} respecto a la regla A` : "mismo puesto que con la regla A");
+    li.querySelector(".lab-nom small").textContent = f.ex === 1 ? "1 exacto" : `${f.ex} exactos`;
+    li.querySelector(".lab-chips").innerHTML = f.pts.map(([v, c], k2) =>
+      `<span class="lab-chip ${c}" aria-label="P${k2 + 1}: pronosticó ${f.pr[k2][0]}-${f.pr[k2][1]}, ${v} puntos">` +
+      `<small>${f.pr[k2][0]}-${f.pr[k2][1]}</small><b>${v}</b></span>`).join("");
+    li.querySelector(".lab-tot").textContent = f.tot;
+    $("lab-tabla").appendChild(li);
+  });
+  if (!primera && !quieto() && li0.animate) {
+    Object.values(filas).forEach(li => {
+      const dy = antes.get(li) - li.getBoundingClientRect().top;
+      if (dy) li.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }],
+        { duration: 400, easing: "ease" });
+    });
+  }
+  primera = false;
+  const p1 = t[0];
+  $("lab-estado").textContent = `${describe(s)} Primero: ${p1.n} con ${p1.tot} puntos.`;
+  const ojo = $("lab-ojo");
+  if (s.modo !== "c" && s.ex === 0 && s.re === 0 && s.di === 0) {
+    ojo.textContent = "Con todo en 0 nadie suma. Todos empatan y la tabla queda en el orden de la lista.";
+    ojo.hidden = false;
+  } else if (s.modo !== "c" && s.re + s.di >= s.ex && s.re + s.di > 0) {
+    ojo.textContent = `Ojo: ahora un pronóstico que no es exacto puede valer ${s.re + s.di}, igual o más que un exacto. ¿Tiene sentido?`;
+    ojo.hidden = false;
+  } else {
+    ojo.hidden = true;
+  }
+};
+
+$("lab-ctrl").addEventListener("change", e => {
+  const m = e.target.name && e.target.name.match(/^lab-(ex|re|di)$/);
+  if (!m) return;
+  est = Object.assign({}, est, { [m[1]]: +e.target.value, modo: "libre" });
+  pinta();
+});
+$("lab-pre").addEventListener("click", e => {
+  const b = e.target.closest("button[data-pre]");
+  if (!b) return;
+  est = Object.assign({}, PRESETS[b.dataset.pre]);
+  pinta();
+});
+pinta();
+
+}
+</script>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

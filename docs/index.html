@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Taller de fútbol y datos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+<style>
+:root{--bg:#ffffff;--ink:#16110f;--ink-2:#5b524c;--panel:#f3f0ec;--line:#d8d1ca;--rojo:#c8102e;--rojo-t:#b20d28;--amarilla:#ffd100;--sobre-amarilla:#16110f}
+@media (prefers-color-scheme:dark){:root{--bg:#130b0e;--ink:#f4ede6;--ink-2:#bcafa7;--panel:#1f1418;--line:#3f2d34;--rojo:#d01d38;--rojo-t:#ff7a87;--amarilla:#ffd84a}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif}
+header{--s:clamp(26px,6vw,80px);background:var(--rojo);color:#fff;clip-path:polygon(0 0,100% var(--s),100% 100%,0 calc(100% - var(--s)));margin-top:10px;padding:calc(var(--s) + 18px) max(5vw,16px) calc(var(--s) + 22px)}
+header p{font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:15px}
+h1{font:900 clamp(44px,11vw,96px)/.95 "Big Shoulders Display",sans-serif;text-transform:uppercase;text-wrap:balance}
+main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+main>p{color:var(--ink-2);max-width:60ch}
+h2{font:800 26px/1.1 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:36px 0 10px;padding-bottom:6px;border-bottom:3px solid var(--ink)}
+ul{list-style:none;padding:0;display:grid;gap:10px}
+li a{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border:2px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;min-height:44px}
+li a:hover,li a:focus-visible{border-color:var(--ink);background:var(--panel);outline:none}
+li a:focus-visible{box-shadow:0 0 0 3px var(--amarilla)}
+.n{font:900 52px/1 "Big Shoulders Display",sans-serif;color:var(--rojo-t);text-align:center;font-variant-numeric:tabular-nums}
+.t{display:grid;gap:2px}
+.t b{font-size:20px;line-height:1.25}
+.q{color:var(--ink-2)}
+.f{font-size:15px;color:var(--ink-2)}
+li.hoy a{border-color:var(--ink);background:var(--amarilla);color:var(--sobre-amarilla)}
+li.hoy .n,li.hoy .q,li.hoy .f{color:var(--sobre-amarilla)}
+li.hoy .f::before{content:"Próxima reunión. ";font-weight:700}
+</style>
+</head>
+<body>
+<header><p>Verano 2027</p><h1>Taller de fútbol y datos</h1></header>
+<main>
+<p>Una página por sesión. Abre la de esta semana, lee la lección y encuentra ahí el botón para abrir tu cuaderno en Colab.</p>
+<h2>Arranque</h2><ul><li data-fecha="2026-12-19"><a href="sesion-00.html"><span class="n">0</span><span class="t"><b>Arranque</b><span class="q">¿Le puedes ganar a una máquina pronosticando?</span><span class="f">sábado 19 de diciembre de 2026</span></span></a></li></ul><h2>Fase 1. Python con datos de fútbol</h2><ul><li data-fecha="2027-01-09"><a href="sesion-01.html"><span class="n">1</span><span class="t"><b>Tu equipo en números</b><span class="q">¿Cuántos puntos hizo tu equipo?</span><span class="f">sábado 9 de enero de 2027</span></span></a></li><li data-fecha="2027-01-16"><a href="sesion-02.html"><span class="n">2</span><span class="t"><b>Decidir y repetir</b><span class="q">¿Quién sale campeón?</span><span class="f">sábado 16 de enero de 2027</span></span></a></li><li data-fecha="2027-01-23"><a href="sesion-03.html"><span class="n">3</span><span class="t"><b>Datos reales con pandas</b><span class="q">¿Qué esconde una temporada entera?</span><span class="f">sábado 23 de enero de 2027</span></span></a></li><li data-fecha="2027-01-30"><a href="sesion-04.html"><span class="n">4</span><span class="t"><b>El rival a vencer</b><span class="q">¿Cuánto pesa jugar de local?</span><span class="f">sábado 30 de enero de 2027</span></span></a></li></ul><h2>Fase 2. Modelos</h2><ul><li data-fecha="2027-02-06"><a href="sesion-05.html"><span class="n">5</span><span class="t"><b>Elo para selecciones</b><span class="q">¿Cómo se mide la fuerza de un equipo?</span><span class="f">sábado 6 de febrero de 2027</span></span></a></li><li data-fecha="2027-02-13"><a href="sesion-06.html"><span class="n">6</span><span class="t"><b>Goles simulados</b><span class="q">¿Cuántos goles habrá?</span><span class="f">sábado 13 de febrero de 2027</span></span></a></li><li data-fecha="2027-02-20"><a href="sesion-07.html"><span class="n">7</span><span class="t"><b>El árbol de decisión</b><span class="q">¿Puede la máquina encontrar sus propias reglas?</span><span class="f">sábado 20 de febrero de 2027</span></span></a></li><li data-fecha="2027-02-27"><a href="sesion-08.html"><span class="n">8</span><span class="t"><b>Amarillas y cuotas</b><span class="q">¿Cuántas amarillas habrá? ¿Por qué gana la casa?</span><span class="f">sábado 27 de febrero de 2027</span></span></a></li></ul><h2>Fase 3. La web</h2><ul><li data-fecha="2027-03-06"><a href="sesion-09.html"><span class="n">9</span><span class="t"><b>Tu primera app</b><span class="q">¿Cómo llega tu modelo a la pantalla de otra persona?</span><span class="f">sábado 6 de marzo de 2027</span></span></a></li><li data-fecha="2027-03-13"><a href="sesion-10.html"><span class="n">10</span><span class="t"><b>Las reglas del juego</b><span class="q">¿Qué reglas hacen justo un juego de pronósticos?</span><span class="f">sábado 13 de marzo de 2027</span></span></a></li><li data-fecha="2027-03-20"><a href="sesion-11.html"><span class="n">11</span><span class="t"><b>Tabla con El Bot</b><span class="q">¿Le gana la familia al modelo?</span><span class="f">sábado 20 de marzo de 2027</span></span></a></li><li data-fecha="2027-03-27"><a href="sesion-12.html"><span class="n">12</span><span class="t"><b>Lanzamiento</b><span class="q">¿Quién gana la fecha real, la familia o El Bot?</span><span class="f">sábado 27 de marzo de 2027</span></span></a></li></ul>
+</main>
+<script>
+const hoy = new Date().toISOString().slice(0, 10);
+const prox = [...document.querySelectorAll('li[data-fecha]')].find(li => li.dataset.fecha >= hoy);
+if (prox) prox.classList.add('hoy');
+</script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 # Taller de fútbol y datos
 
-Cuadernos de Google Colab de un taller de programación con datos de fútbol, verano 2027. Hay un cuaderno por sesión.
+Páginas y cuadernos de Google Colab de un taller de programación con datos de fútbol, verano 2027. Hay una página y un cuaderno por sesión.
+
+Las páginas están en https://alenben10.github.io/taller-futbol-datos/
 
 Para abrir un cuaderno, usa el enlace de la página de cada sesión. Antes de escribir, guarda una copia con Archivo, Guardar una copia en Drive.
 
