@@ -31,18 +31,37 @@ li a:focus-visible{box-shadow:0 0 0 3px var(--amarilla)}
 li.hoy a{border-color:var(--ink);background:var(--amarilla);color:var(--sobre-amarilla)}
 li.hoy .n,li.hoy .q,li.hoy .f{color:var(--sobre-amarilla)}
 li.hoy .f::before{content:"Próxima reunión. ";font-weight:700}
+.cerrada div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border:2px dashed var(--line);border-radius:10px;color:var(--ink-2);min-height:44px}
+.cerrada .n{color:var(--ink-2)}
 </style>
 </head>
 <body>
 <header><p>Verano 2027</p><h1>Taller de fútbol y datos</h1></header>
 <main>
-<p>Una página por sesión. Abre la de esta semana, lee la lección y encuentra ahí el botón para abrir tu cuaderno en Colab.</p>
+<p>Una página por sesión. Abre la de esta semana, lee la lección y encuentra ahí el botón para abrir tu cuaderno en Colab. Las sesiones siguientes se abren una por semana, después de cada reunión.</p>
 <h2>Arranque</h2><ul><li data-fecha="2026-12-19"><a href="sesion-00.html"><span class="n">0</span><span class="t"><b>Arranque</b><span class="q">¿Le puedes ganar a una máquina pronosticando?</span><span class="f">sábado 19 de diciembre de 2026</span></span></a></li></ul><h2>Fase 1. Python con datos de fútbol</h2><ul><li data-fecha="2027-01-09"><a href="sesion-01.html"><span class="n">1</span><span class="t"><b>Tu equipo en números</b><span class="q">¿Cuántos puntos hizo tu equipo?</span><span class="f">sábado 9 de enero de 2027</span></span></a></li><li data-fecha="2027-01-16"><a href="sesion-02.html"><span class="n">2</span><span class="t"><b>Decidir y repetir</b><span class="q">¿Quién sale campeón?</span><span class="f">sábado 16 de enero de 2027</span></span></a></li><li data-fecha="2027-01-23"><a href="sesion-03.html"><span class="n">3</span><span class="t"><b>Datos reales con pandas</b><span class="q">¿Qué esconde una temporada entera?</span><span class="f">sábado 23 de enero de 2027</span></span></a></li><li data-fecha="2027-01-30"><a href="sesion-04.html"><span class="n">4</span><span class="t"><b>El rival a vencer</b><span class="q">¿Cuánto pesa jugar de local?</span><span class="f">sábado 30 de enero de 2027</span></span></a></li></ul><h2>Fase 2. Modelos</h2><ul><li data-fecha="2027-02-06"><a href="sesion-05.html"><span class="n">5</span><span class="t"><b>Elo para selecciones</b><span class="q">¿Cómo se mide la fuerza de un equipo?</span><span class="f">sábado 6 de febrero de 2027</span></span></a></li><li data-fecha="2027-02-13"><a href="sesion-06.html"><span class="n">6</span><span class="t"><b>Goles simulados</b><span class="q">¿Cuántos goles habrá?</span><span class="f">sábado 13 de febrero de 2027</span></span></a></li><li data-fecha="2027-02-20"><a href="sesion-07.html"><span class="n">7</span><span class="t"><b>El árbol de decisión</b><span class="q">¿Puede la máquina encontrar sus propias reglas?</span><span class="f">sábado 20 de febrero de 2027</span></span></a></li><li data-fecha="2027-02-27"><a href="sesion-08.html"><span class="n">8</span><span class="t"><b>Amarillas y cuotas</b><span class="q">¿Cuántas amarillas habrá? ¿Por qué gana la casa?</span><span class="f">sábado 27 de febrero de 2027</span></span></a></li></ul><h2>Fase 3. La web</h2><ul><li data-fecha="2027-03-06"><a href="sesion-09.html"><span class="n">9</span><span class="t"><b>Tu primera app</b><span class="q">¿Cómo llega tu modelo a la pantalla de otra persona?</span><span class="f">sábado 6 de marzo de 2027</span></span></a></li><li data-fecha="2027-03-13"><a href="sesion-10.html"><span class="n">10</span><span class="t"><b>Las reglas del juego</b><span class="q">¿Qué reglas hacen justo un juego de pronósticos?</span><span class="f">sábado 13 de marzo de 2027</span></span></a></li><li data-fecha="2027-03-20"><a href="sesion-11.html"><span class="n">11</span><span class="t"><b>Tabla con El Bot</b><span class="q">¿Le gana la familia al modelo?</span><span class="f">sábado 20 de marzo de 2027</span></span></a></li><li data-fecha="2027-03-27"><a href="sesion-12.html"><span class="n">12</span><span class="t"><b>Lanzamiento</b><span class="q">¿Quién gana la fecha real, la familia o El Bot?</span><span class="f">sábado 27 de marzo de 2027</span></span></a></li></ul>
 </main>
 <script>
-const hoy = new Date().toISOString().slice(0, 10);
-const prox = [...document.querySelectorAll('li[data-fecha]')].find(li => li.dataset.fecha >= hoy);
-if (prox) prox.classList.add('hoy');
+// Se ven las sesiones pasadas y la próxima reunión. Las demás quedan cerradas.
+// ?todas las muestra todas. ?hoy=2027-01-10 simula una fecha.
+const par = new URLSearchParams(location.search);
+const d = new Date();
+const dos = x => String(x).padStart(2, '0');
+const hoy = par.get('hoy') || d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate());
+const filas = [...document.querySelectorAll('li[data-fecha]')];
+const i = filas.findIndex(li => li.dataset.fecha >= hoy);
+if (i >= 0) {
+  filas[i].classList.add('hoy');
+  if (!par.has('todas')) filas.slice(i + 1).forEach(li => {
+    const n = li.querySelector('.n').textContent;
+    const f = li.querySelector('.f').textContent;
+    li.className = 'cerrada';
+    li.innerHTML = '<div><span class="n"></span><span class="t"><b></b><span class="f"></span></span></div>';
+    li.querySelector('.n').textContent = n;
+    li.querySelector('b').textContent = 'Sesión ' + n;
+    li.querySelector('.f').textContent = 'Todavía cerrada. Reunión del ' + f + '.';
+  });
+}
 </script>
 </body>
 </html>
