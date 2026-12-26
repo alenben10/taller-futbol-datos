@@ -19,7 +19,7 @@ window.ejemplos = (() => {
   const balon = '<img alt="" src="balon.svg" width="27" height="27">';
   const balones = n => `<div class="balones" aria-hidden="true">${balon.repeat(n)}</div>`;
   const camino = (a,b) => ficha('Entrada',a) + '→' + ficha('Salida',b,true);
-  const camiseta = color => `<svg viewBox="0 0 64 60" width="47" height="44" stroke="#163e36" stroke-width="2.4" stroke-linejoin="round">
+  const camiseta = color => `<svg aria-hidden="true" viewBox="0 0 64 60" width="47" height="44" stroke="#163e36" stroke-width="2.4" stroke-linejoin="round">
     <path d="M23 5q9 8 18 0l12 4 9 14-12 7-3-5v30H17V25l-3 5-12-7 9-14Z" fill="${color}"/>
     <path d="M23 5q9 16 18 0M5 19l11 7m32 0 11-7" fill="none" stroke="#fffcf0"/>
     <path d="M24 34q8-2 16-14" stroke="#fffcf0" stroke-width="6"/></svg>`;
@@ -30,11 +30,12 @@ window.ejemplos = (() => {
   const goles = [rango('Goles del local',2,0,5),rango('Goles de la visita',1,0,5)];
 
   function montar(sitio, a) {
+    const titulo = sitio.id === 'muestra' ? 'h2' : 'h3';
     sitio.hidden = false;
     sitio.className = 'prueba';
-    sitio.innerHTML = `<div class="prueba-top"><b>Prueba tú</b><button aria-label="Reiniciar ejemplo" title="Reiniciar">↺</button></div>
-      <h3>${a.titulo}</h3><p>${a.reto}</p>
-      <div class="escena" aria-hidden="true"></div>
+    sitio.innerHTML = `<div class="prueba-top"><b>Prueba tú</b><button aria-label="Reiniciar ejemplo" title="Reiniciar"><svg class="icon" aria-hidden="true"><use href="#reiniciar"/></svg></button></div>
+      <${titulo}>${a.titulo}</${titulo}><p>${a.reto}</p>
+      <div class="escena"></div>
       <div class="mandos"></div><p class="explica" aria-live="polite"></p>
       <details><summary>Ver en Python</summary><pre></pre></details>`;
     const valores = a.controles.map(c => c.valor);
@@ -79,9 +80,9 @@ window.ejemplos = (() => {
   }
 
   // 0 · Primeros pronósticos y primeras instrucciones.
-  ejemplo(0,null,'¿Quién va ganando?','Mueve los goles hasta conseguir un empate.',goles,(a,b) => [
+  ejemplo(0,null,'¿Quién va ganando?','Cambia los goles del local o de la visita hasta que empaten.',goles,(a,b) => [
     marcador(a,b),
-    `${a} a ${b}. ${resultado(a,b)}. ${a===b?'¡Los dos tienen la misma cantidad!':'El equipo con más goles va adelante.'}`,
+    `${a} a ${b}. ${resultado(a,b)}. ${a===b?'Los dos equipos tienen la misma cantidad de goles.':'El equipo con más goles va adelante.'}`,
     `local = ${a}\nvisita = ${b}\nprint(local, "a", visita)`
   ]);
   ejemplo(0,'bloque-1','La regla de la máquina','El local tiene 1500 puntos y recibe 100 por jugar en casa. Cambia la fuerza de la visita.',
@@ -90,22 +91,22 @@ window.ejemplos = (() => {
       `Hay ${Math.abs(1600-v)} puntos de diferencia. ${Math.abs(1600-v)<=70?'Con 70 o menos, la máquina dice empate.':v>1600?'La máquina elige a la visita.':'La máquina elige al local.'}`,
       `local = 1500 + 100\nvisita = ${v}\nprint(local - visita)`
     ]);
-  ejemplo(0,'bloque-2','Dale voz a Python','Elige un mensaje para la tribuna.',
+  ejemplo(0,'bloque-2','Muestra un mensaje con print','Elige un mensaje para la tribuna.',
     [elegir('Mensaje',['¡Gol!','¡Vamos, Perú!','¡Ataja!'])],i => {
       const frase = ['¡Gol!','¡Vamos, Perú!','¡Ataja!'][i];
-      return [balon+ficha('Pantalla',frase,true),`print muestra el texto entre comillas. En la pantalla lees «${frase}».`,`print("${frase}")`];
+      return [balon+ficha('Pantalla',frase,true),`La instrucción print muestra el mensaje sin las comillas.`,`print("${frase}")`];
     });
 
   // 1 · Variables, listas y promedios.
-  ejemplo(1,null,'¿Cuántos puntos sumas?','Cada victoria vale 3 puntos y cada empate vale 1.',
+  ejemplo(1,null,'Calcula los puntos de tu equipo','Cambia las victorias y los empates. ¿Cómo puedes sumar 10 puntos?',
     [rango('Victorias',2,0,4),rango('Empates',1,0,4)],(v,e) => [
       ficha('Victorias',v+' × 3')+'+'+ficha('Empates',e)+'='+ficha('Puntos',v*3+e,true),
-      `${v*3} por ganar y ${e} por empatar. Tu equipo suma ${v*3+e} puntos.`,
+      `Cada victoria vale 3 y cada empate vale 1. ${3*v+e===10?"¡Llegaste a 10 puntos!":"Tu equipo suma "+(v*3+e)+(v*3+e===1?" punto.":" puntos.")}`,
       `ganados = ${v}\nempatados = ${e}\npuntos = ganados * 3 + empatados\nprint(puntos)`
     ]);
-  ejemplo(1,'b-caja','Una caja llamada goles','Mueve el número. ¿Se quedan los goles anteriores en la caja?',
+  ejemplo(1,'b-caja','¿Cuánto vale la variable goles?','Empiezas con 2 goles. Asigna otro valor a goles y observa qué número queda.',
     [rango('Nuevo valor',3,0,6)],n => [
-      balones(n)+ficha('goles',n,true),`Primero guardaste 2. ${n===2?'Vuelves a guardar 2.':'Ahora la caja guarda '+n+'. El nuevo número reemplaza al anterior.'}`,
+      balones(n)+ficha('goles',n,true),`${n===2?"El valor sigue siendo 2.":"El valor "+n+" reemplaza al 2. Solo queda el último valor que guardaste."}`,
       `goles = 2\ngoles = ${n}\nprint(goles)`
     ]);
   ejemplo(1,'b-lista','Busca un partido en la lista','El primer partido está en la posición 0. Busca el que tuvo cuatro goles.',
@@ -113,30 +114,30 @@ window.ejemplos = (() => {
       const datos = [2,0,4,1];
       return [datos.map((g,j)=>ficha('Pos. '+j,g,j===i)).join(''),`En el partido ${i+1} hubo ${datos[i]} ${datos[i]===1?'gol':'goles'}. Lo encuentras con goles[${i}].`,`goles = [2, 0, 4, 1]\nprint(goles[${i}])`];
     });
-  ejemplo(1,'b-promedio','Un partido fuera de lo normal','En los dos primeros partidos hubo un gol. Cambia el tercero.',
+  ejemplo(1,'b-promedio','¿Cuánto cambia el promedio?','En los dos primeros partidos hubo un gol. Cambia el tercero.',
     [rango('Goles del tercer partido',4,0,10)],n => [
       barra('Partido 1',1,10)+barra('Partido 2',1,10)+barra('Partido 3',n,10),
-      `Reparte ${n+2} goles entre 3 partidos. El promedio es ${decimal((n+2)/3)}. Un solo partido puede moverlo.`,
+      `Reparte ${n+2} goles entre 3 partidos. El promedio es ${decimal((n+2)/3)}. Cambia el tercer resultado y compara.`,
       `goles = [1, 1, ${n}]\nprint(round(sum(goles) / len(goles), 2))`
     ]);
 
   // 2 · Decisiones, bucles y diccionarios.
-  ejemplo(2,null,'Tres caminos para un partido','Cambia el marcador y descubre qué condición se cumple.',goles,(a,b) => [
+  ejemplo(2,null,'¿Qué condición se cumple?','Prueba los tres resultados. ¿Qué comparación describe cada marcador?',goles,(a,b) => [
     ficha('Si es mayor',a+' > '+b,a>b)+ficha('Si es igual',a+' = '+b,a===b)+ficha('Si es menor',a+' < '+b,a<b),
     `${resultado(a,b)}. ${a>b?'Se cumple la primera condición.':a===b?'Se cumple la segunda condición.':'Ninguna de las dos primeras se cumple. Entra en else.'}`,
     `if ${a} > ${b}:\n    print("Local")\nelif ${a} == ${b}:\n    print("Empate")\nelse:\n    print("Visita")`
   ]);
-  ejemplo(2,'bloque-4','Suma un partido a la vez','Avanza una vuelta del bucle for. Mira cuánto llevas.',
+  ejemplo(2,'bloque-4','Suma un partido a la vez','Avanza partido a partido. En cada vuelta, el bucle for suma los puntos del partido marcado.',
     [rango('Partidos recorridos',1,1,4)],n => {
       const pts = [3,1,0,3], suma = pts.slice(0,n).reduce((a,b)=>a+b);
       return [pts.map((p,i)=>ficha('P'+(i+1),i<n?'+'+p:'…',i===n-1)).join(''),
         `Vuelta ${n}. Tenías ${suma-pts[n-1]}, agregas ${pts[n-1]} y llevas ${suma} puntos.`,
         `total = 0\nfor puntos in [${pts.slice(0,n).join(', ')}]:\n    total = total + puntos\nprint(total)`];
     });
-  ejemplo(2,'bloque-5','Busca por nombre','En un diccionario cada nombre es una llave. Elige una.',
+  ejemplo(2,'bloque-5','Busca por nombre','Elige un equipo. En un diccionario de Python, cada nombre es una clave.',
     [elegir('Equipo',['Rojo','Azul','Verde'])],i => {
       const k = ['Rojo','Azul','Verde'][i], v = [7,4,6][i];
-      return [camino(k,v),`La llave «${k}» abre el dato de ese equipo. Tiene ${v} puntos.`,`tabla = {"Rojo": 7, "Azul": 4, "Verde": 6}\nprint(tabla["${k}"])`];
+      return [camino(k,v),`La clave "${k}" corresponde a ${v} puntos.`,`tabla = {"Rojo": 7, "Azul": 4, "Verde": 6}\nprint(tabla["${k}"])`];
     });
 
   // 3 · Tablas diminutas de práctica.
@@ -153,7 +154,7 @@ window.ejemplos = (() => {
       `El partido ${i?2:1} queda arriba con ${i?3:0} goles. Cada fila viaja completa.`,
       `import pandas as pd\ndf = pd.DataFrame({"goles": [0, 3, 1, 2]})\nprint(df.sort_values("goles", ascending=${i?'False':'True'}))`
     ]);
-  ejemplo(3,'b-agrupar','Junta las filas de cada equipo','Los rojos hicieron 2 y 1 goles. Los azules hicieron 4 y 2. Elige cómo resumirlos.',
+  ejemplo(3,'b-agrupar','Agrupa los goles por equipo','Los rojos hicieron 2 y 1 goles. Los azules hicieron 4 y 2. Elige cómo resumirlos.',
     [elegir('Cálculo',['Total','Promedio'])],i => [
       barra('Rojos',i?1.5:3,6)+barra('Azules',i?3:6,6),
       i?'Cada equipo jugó dos veces. Divide cada total entre 2. Salen 1.5 y 3.':'Suma dentro de cada grupo. Los rojos tienen 3 y los azules 6.',
@@ -165,7 +166,7 @@ window.ejemplos = (() => {
     [rango('Victorias en 10 partidos',6,0,10)],n => [
       puntos(n,10),`Ganó ${n} de 10. Si divides ${n} entre 10 obtienes ${n/10}, o sea ${n*10} %.`,`victorias = ${n}\nprint(victorias / 10 * 100)`
     ]);
-  ejemplo(4,'b-moneda','Una moneda, varias historias','Cada fila de diez tiros puede salir distinta. C significa cara y S significa sello.',
+  ejemplo(4,'b-moneda','Compara tres tandas de lanzamientos','Elige una tanda de diez lanzamientos. C significa cara y S significa sello.',
     [elegir('Tanda',['Tanda 1','Tanda 2','Tanda 3'])],i => {
       const tanda = ['CCSSCSCSCC','SSCCSSSSSC','CSCSSCCSCS'][i];
       const caras = tanda.split('C').length-1;
@@ -178,20 +179,20 @@ window.ejemplos = (() => {
 
   // 5 · Elo en cancha neutral.
   const esperado = d => 1 / (1 + 10 ** (-d/400));
-  ejemplo(5,null,'¿Cuánto vale una sorpresa?','Tu equipo tiene 1500 puntos Elo y acaba de ganar. Cambia la fuerza de su rival.',
+  ejemplo(5,null,'¿Cuántos puntos Elo ganas?','Tu equipo tiene 1500 puntos Elo y acaba de ganar. Cambia la fuerza de su rival.',
     [rango('Puntos del rival',1600,1100,1900,50)],v => {
       const sube = Math.round(30*(1-esperado(1500-v)));
       return [barra('Tu equipo',1500,1900)+barra('Rival',v,1900),
-        `Sumas unos ${sube} puntos. Cuanto más fuerte es el rival, más sorprende tu victoria y más subes.`,
+        `Sumas unos ${sube} puntos Elo. Si le ganas a un rival más fuerte, sumas más puntos.`,
         `esperado = 1 / (1 + 10 ** ((${v} - 1500) / 400))\nprint(round(30 * (1 - esperado)))`];
     });
-  ejemplo(5,'bloque-2','Un reparto entre dos equipos','Mueve la ventaja de A sobre B. Con cero, los dos son igual de fuertes.',
+  ejemplo(5,'bloque-2','Un reparto entre dos equipos','Cambia la diferencia de puntos entre A y B. Elige 0 para comparar dos equipos igual de fuertes.',
     [rango('Diferencia de puntos',0,-400,400,50)],d=>[
       barra('Equipo A',esperado(d),1,porcentaje(esperado(d)))+barra('Equipo B',1-esperado(d),1,porcentaje(1-esperado(d))),
       `A espera llevarse el ${porcentaje(esperado(d))} del punto en juego. Ganar vale un punto y empatar vale medio.`,
       `diferencia = ${d}\nprint(1 / (1 + 10 ** (-diferencia / 400)))`
     ]);
-  ejemplo(5,'bloque-3','Los puntos cambian de lado','Ambos empiezan con 1500. Elige qué le pasa al equipo A.',
+  ejemplo(5,'bloque-3','¿Cómo cambia el puntaje Elo?','Ambos empiezan con 1500. Elige qué le pasa al equipo A.',
     [elegir('Resultado de A',['Gana','Empata','Pierde'])],i=>[
       ficha('A',1515-i*15,i===0)+ficha('B',1485+i*15,i===2),
       `${i===1?'Nadie cambia de puntaje.':'El ganador recibe los 15 puntos que pierde su rival.'} Entre ambos siguen sumando 3000.`,
@@ -249,7 +250,7 @@ window.ejemplos = (() => {
     ]);
   ejemplo(8,'b-pendientes','Acerca la recta al punto','Con 20 faltas hubo 4 amarillas. Cambia la inclinación de la recta para acertar.',
     [rango('Pendiente',0.1,0,0.3,0.05)],m=>[
-      `<svg class="recta" viewBox="0 0 240 110"><path d="M22 6V86H226" fill="none" stroke="currentColor"/>
+      `<svg class="recta" viewBox="0 0 240 110" role="img" aria-label="Con 20 faltas hubo 4 tarjetas. La recta estima ${m*20}."><path d="M22 6V86H226" fill="none" stroke="currentColor"/>
       <path d="M22 86L214 ${86-288*m}" stroke="#27a67b" stroke-width="3"/>
       <path d="M182 38V${86-240*m}" stroke="currentColor" stroke-dasharray="3 2" stroke-width="2"/>
       <circle cx="182" cy="38" r="5" fill="#e56b3b"/><text x="126" y="29">4 tarjetas</text><text x="149" y="103">20 faltas</text></svg>`,
@@ -268,7 +269,7 @@ window.ejemplos = (() => {
   ejemplo(9,null,'Construye tu primera pantalla','Toca un equipo. La app usa tu elección para armar un saludo.',
     [elegir('Equipo',['Perú','Chile','Brasil'])],i=>{
       const pais = ['Perú','Chile','Brasil'][i];
-      return [camino(pais,'¡Vamos, '+pais+'!'),`El selector guarda «${pais}» en equipo. El saludo usa ese valor.`,
+      return [camino(pais,'¡Vamos, '+pais+'!'),`El selector guarda "${pais}" en la variable equipo. Ese nombre aparece en el saludo.`,
         `equipo = "${pais}"\nprint(f"¡Vamos, {equipo}!")`];
     });
   ejemplo(9,'bloque-3','Un botón y tres momentos','Elige un momento. El botón solo vale True en la ejecución que causó el toque.',
@@ -277,7 +278,7 @@ window.ejemplos = (() => {
       i===1?'El toque activa la condición. Aparece ¡Gol!':'La condición es falsa. La pantalla muestra Esperando.',
       `pulsado = ${i===1?'True':'False'}\nif pulsado:\n    print("¡Gol!")\nelse:\n    print("Esperando")`
     ]);
-  ejemplo(9,'bloque-4','Un dato, dos maneras de verlo','Solo hay dos resultados en esta tanda de penales. Cambia el porcentaje de goles.',
+  ejemplo(9,'bloque-4','¿Cuántos penales terminan en gol?','Solo hay dos resultados en esta tanda de penales. Cambia el porcentaje de goles.',
     [rango('Goles de cada 100 tiros',75,0,100,5)],n=>[
       barra('Gol',n,100,n+' %')+barra('Sin gol',100-n,100,(100-n)+' %'),
       `De 100 tiros, ${n} entran y ${100-n} se quedan fuera. El tamaño de cada barra muestra esa cantidad.`,
@@ -325,10 +326,10 @@ window.ejemplos = (() => {
     ]);
 
   // 12 · Limpieza de datos y valores ausentes.
-  ejemplo(12,null,'¿Son el mismo jugador?','Compara «Leo» con « leo ». Cada punto · representa un espacio.',
+  ejemplo(12,null,'¿Son el mismo jugador?','Compara "Leo" con "·leo·". Cada punto representa un espacio.',
     [elegir('Limpieza',['Sin limpiar','Quitar espacios','También minúsculas'])],i=>[
       ficha('Apodo 1',i===2?'leo':'Leo')+(i===2?'=':'≠')+ficha('Apodo 2',i?'leo':'·leo·',i===2),
-      ['Python ve textos distintos. Sobran espacios y cambia la L.','Ya quitaste los espacios. Aún queda una mayúscula.','¡Ahora coinciden! Los dos envíos cuentan para Leo.'][i],
+      ['Los textos son distintos. Sobran espacios y cambia la L.','Ya quitaste los espacios. Aún queda una mayúscula.','Los dos apodos coinciden. Ya puedes agrupar los envíos de Leo.'][i],
       `a = "Leo"${i===2?'.lower()':''}\nb = " leo "${['','.strip()','.strip().lower()'][i]}\nprint(a == b)`
     ]);
   ejemplo(12,'bloque-2','Vacío y cero son distintos','El visitante marcó un gol. Elige qué llegó en la casilla del local.',
@@ -340,7 +341,7 @@ window.ejemplos = (() => {
   ejemplo(12,'bloque-3','Actualiza la pantalla','La hoja pasó de dos a tres envíos. Compara la pantalla antes y después de volver a leerla.',
     [elegir('Vista',['Antes','Actualizar'])],i=>[
       barra('Hoja',3,3)+barra('Pantalla',2+i,3),
-      i?'Ahora la pantalla muestra los tres envíos.':'La pantalla todavía tiene dos. Falta leer la hoja de nuevo.',
+      i?'Ahora la pantalla muestra los tres envíos.':'La pantalla muestra dos envíos. Pulsa Actualizar para volver a leer la hoja.',
       `hoja = ["Ana", "Leo"]\npantalla = hoja.copy()\nhoja.append("Luz")\n${i?'pantalla = hoja.copy()\n':''}print(pantalla)`
     ]);
   return {actividades, montar};

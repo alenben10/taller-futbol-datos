@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sesión 7. El árbol de decisión</title>
-<meta name="claude:search" content="Página de la sesión 7 de un taller de programación con fútbol para un estudiante de secundaria. Enseña árboles de decisión con scikit-learn: una tabla de pistas por partido, entrenar con partidos viejos, probar con partidos nuevos y ver cuándo un árbol memoriza. Tiene un constructor de árboles con partidos reales de la Premier League. Diseño de camiseta blanca con banda roja y tablero de estadio.">
-<link rel="stylesheet" href="leccion.css">
+<meta name="description" content="Entrena un árbol con 566 partidos. Reserva otros 194 para comparar sus aciertos con los de Elo y los de elegir siempre al local.">
+<link rel="stylesheet" href="leccion.css?v=3">
 <style>
 .ca{border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:16px;background:var(--bg)}
 .ca-t{font:800 26px/1.1 var(--f-disp)}
@@ -69,10 +69,10 @@
 </style>
 
 <link rel="icon" href="balon.svg">
-<link rel="stylesheet" href="taller.css?v=2">
-<script defer src="ejemplos.js"></script>
-<script defer src="recorridos.js"></script>
-<script defer src="taller.js?v=2"></script>
+<link rel="stylesheet" href="taller.css?v=3">
+<script defer src="ejemplos.js?v=3"></script>
+<script defer src="recorridos.js?v=3"></script>
+<script defer src="taller.js?v=3"></script>
 </head>
 <body data-sesion="07">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -82,14 +82,14 @@
 <button data-ejemplos hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ejemplos</button>
 <button id="tema" hidden aria-label="Modo oscuro" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon" aria-hidden="true"><use href="#sun"/></svg></button>
 </nav></div>
-<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 7</span><span>sábado 20 de febrero de 2027</span></p><h1>¿Puede la máquina encontrar sus propias reglas?</h1><p class="cab-fin"><b>Al final tendrás</b>un árbol de decisión entrenado con partidos viejos y medido con 194 partidos que nunca vio, comparado con Elo y con siempre local.</p><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-07.ipynb">Abrir el cuaderno en Colab</a></div><a href="#en-accion" class="ir-codigo" hidden>Ver el código en acción ↓</a></div>
+<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 7</span><span>sábado 20 de febrero de 2027</span></p><h1>¿Cómo aprende un árbol de decisión?</h1><p class="cab-fin">Entrena un árbol con 566 partidos. Reserva otros 194 para comparar sus aciertos con los de Elo y los de elegir siempre al local.</p><div class="acciones-cab"><a href="#en-accion" class="ir-codigo" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Código en acción</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-07.ipynb">Abrir en Colab</a></div></div></div>
 <div id="muestra" hidden></div></header>
-<details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hecha">3</li><li class="hecha">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="hecha">5</li><li class="hecha">6</li><li class="hoy" aria-current="step">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 7 de 12. Fase 2. Modelos.</p></nav></details>
+<details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hecha">3</li><li class="hecha">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="hecha">5</li><li class="hecha">6</li><li class="hoy" aria-current="step">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 7. Fase 2. Modelos.</p></nav></details>
 <nav class="indice" aria-label="En esta página"><ol><li><a href="#repaso">Repaso</a></li><li hidden><a href="#en-accion">Código en acción</a></li><li><a href="#idea">La idea</a></li><li><a href="#tu-arbol">Tu árbol</a></li><li><a href="#maquina">La máquina</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#practica">Cuaderno</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
 <main id="contenido">
 <section class="parte" id="repaso" data-toc="Repaso">
-  <h2>Repaso sin mirar</h2>
-  <p>No cuenta para nada. Responde sin mirar tus apuntes. Si fallas, lee el porqué.</p>
+  <h2>Repaso sin apuntes</h2>
+  <p>Practica sin nota. Si te equivocas, lee la explicación y vuelve a intentarlo.</p>
   <div class="repaso-lista">
     <div class="respuesta" id="rq-minuto" data-acepta="0.01|1" data-tipo="numero" data-pista="Reparte los goles esperados entre los 90 minutos.">
       <p class="de">De la sesión 6</p>
@@ -132,12 +132,12 @@
   <div class="recorrido"></div>
 </section>
 <section class="parte" id="idea" data-toc="La idea">
-  <h2>De tus reglas a las reglas de la máquina</h2>
-  <p class="entrada">En la sesión 2 escribiste reglas <code>if</code> a mano. Hoy una máquina busca sus propias reglas en 566 partidos de la Premier. Después la ponemos a prueba con 194 partidos que nunca vio.</p>
+  <h2>Qué datos necesita el árbol</h2>
+  <p class="entrada">En la sesión 2 escribiste las condiciones con <code>if</code>. Aquí usarás partidos anteriores para encontrar una regla que separe los resultados.</p>
 
   <article class="bloque" id="b-pistas"><p class="bloque-n"><span>Bloque 1 de 6</span><span class="bloque-barra" style="--p:16.7%" aria-hidden="true"></span></p>
     <h3>La tabla de pistas</h3>
-    <p>La máquina necesita una fila por partido. Cada fila guarda lo que se sabía antes del partido. Esos datos se llaman pistas. Al final de la fila va lo que pasó: L, E o V.</p>
+    <p>Usa una fila por partido. En las primeras columnas escribe las pistas, los datos que conocías antes de jugar. En la última guarda el resultado real, L, E o V. Usa esa última columna para comprobar el pronóstico.</p>
     <ul>
       <li><code>dif_elo</code> es el Elo del local, más 100 por jugar en casa, menos el Elo de la visita. Es tu Elo de la sesión 5.</li>
       <li><code>forma_local</code> es el promedio de puntos del local en sus últimos cinco partidos.</li>
@@ -173,7 +173,7 @@
       </ul>
     <p class="fb" aria-live="polite"></p></div>
     <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Una pista vale solo si se sabía antes del partido. Los tiros al arco o las amarillas de ese mismo partido no sirven, porque se conocen al final.</p></aside>
-  <p><a class="bloque-sig" href="#b-mano">Siguiente: bloque 2 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#b-mano">Sigue con el bloque 2<span>Un árbol a mano</span></a></p></article>
 
   <div class="ejemplo" id="lucha">
     <p class="ejemplo-t">Para pensar en papel antes del bloque 2</p>
@@ -207,7 +207,7 @@
 
   <article class="bloque" id="b-mano"><p class="bloque-n"><span>Bloque 2 de 6</span><span class="bloque-barra" style="--p:33.3%" aria-hidden="true"></span></p>
     <h3>Un árbol a mano</h3>
-    <p>Un árbol de decisión es una cadena de preguntas de sí o no. Cada pregunta es un <code>if</code>. Al final de cada camino hay un pronóstico.</p>
+    <p>Un árbol de decisión hace preguntas de sí o no. Cada respuesta te lleva a otra pregunta o a un pronóstico. En Python puedes escribir cada pregunta con <code>if</code>.</p>
     <p>El árbol más simple tiene una sola pregunta. Es tu regla de Elo. Si el local tiene más rating, gana el local.</p>
     <div class="lado">
       <div class="bloques" role="img" aria-label="Bloques: si dif_elo mayor que 0 entonces decir L, si no decir V">
@@ -227,7 +227,7 @@
       </ul>
     <p class="fb" aria-live="polite"></p></div>
     <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Si en papel llegaste a 10 de 10 con otra pista, ojo. Una regla perfecta para 10 partidos casi siempre falla en los siguientes. Lo vas a comprobar muy pronto.</p></aside>
-  <p><a class="bloque-sig" href="#b-separar">Siguiente: bloque 3 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#b-separar">Sigue con el bloque 3<span>Entrenar y probar</span></a></p></article>
 
   <article class="bloque" id="b-separar"><p class="bloque-n"><span>Bloque 3 de 6</span><span class="bloque-barra" style="--p:50.0%" aria-hidden="true"></span></p>
     <h3>Entrenar y probar</h3>
@@ -251,12 +251,12 @@ Siempre gana el local: 38.7%</pre><p class="porque">El local ganó 75 de 194. En
       </ul>
     <p class="fb" aria-live="polite"></p></div>
     <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Medir un modelo con los mismos partidos que usó para aprender es estudiar con el solucionario del examen. Lo viste en la sesión 5. Saca buena nota y no prueba nada.</p></aside>
-  <p><a class="bloque-sig" href="#b-arbol">Siguiente: bloque 4 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#b-arbol">Sigue con el bloque 4<span>El árbol de decisión</span></a></p></article>
 </section>
 
 <section class="parte" id="tu-arbol" data-toc="Tu árbol">
   <h2>Construye tu árbol</h2>
-  <p class="entrada">Antes de que la máquina busque, busca tú. Elige una pista y mueve el corte. El constructor cuenta cuántos partidos caen a cada lado y cuántos acierta tu árbol.</p>
+  <p class="entrada">Elige una pista y mueve el punto de corte. Observa cuántos partidos quedan a cada lado y cuántos aciertas.</p>
   <ol class="pasos">
     <li><span>Con "Noviembre", arma tu árbol de papel. ¿Te da lo mismo que contaste?</span></li>
     <li><span>Pasa a "Entreno". Tu árbol se queda igual, pero ahora lo miden 566 partidos.</span></li>
@@ -300,13 +300,13 @@ Siempre gana el local: 38.7%</pre><p class="porque">El local ganó 75 de 194. En
 </section>
 
 <section class="parte" id="maquina" data-toc="La máquina">
-  <h2>La máquina busca sola</h2>
-  <p class="entrada">En el constructor probaste algunos cortes. La máquina prueba todas las pistas y todos los cortes. Se queda con los que mejor separan los resultados del entreno.</p>
+  <h2>Cómo entrenar y probar el árbol</h2>
+  <p class="entrada">El árbol compara las pistas y los cortes posibles. Usa los partidos de entrenamiento para elegir los cortes que mejor separan los resultados.</p>
   <p>La máquina no cuenta aciertos. Busca grupos lo más puros posible, con casi un solo resultado. Por eso en el constructor le puedes ganar por unos partidos en el entreno.</p>
 
   <article class="bloque" id="b-arbol"><p class="bloque-n"><span>Bloque 4 de 6</span><span class="bloque-barra" style="--p:66.7%" aria-hidden="true"></span></p>
     <h3>El árbol de decisión</h3>
-    <p>La herramienta se llama <code>DecisionTreeClassifier</code> y viene en la librería scikit-learn. La celda dada del cuaderno ya la importa.</p>
+    <p>Para entrenar un árbol de decisión usaremos <code>DecisionTreeClassifier</code>, una herramienta de la biblioteca scikit-learn. El cuaderno ya incluye la instrucción para importarla.</p>
     <ul>
       <li><code>max_depth=2</code> permite dos preguntas seguidas como máximo.</li>
       <li><code>random_state=0</code> fija el azar, así tu árbol sale igual que el de esta página.</li>
@@ -362,11 +362,11 @@ Name: count, dtype: int64</pre><p class="porque">Usa dif_elo en las tres pregunt
       </ul>
     <p class="fb" aria-live="polite"></p></div>
     <aside class="nota idea"><p class="nota-t">Idea clave</p><p>En la práctica es una sola regla. Si dif_elo pasa de 52.5, gana el local. Si no, gana la visita. La máquina encontró tu regla de Elo con el corte en 52.5 en lugar de 0. No es magia. Contó.</p></aside>
-  <p><a class="bloque-sig" href="#b-memoria">Siguiente: bloque 5 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#b-memoria">Sigue con el bloque 5<span>Cuando el árbol memoriza</span></a></p></article>
 
   <article class="bloque" id="b-memoria"><p class="bloque-n"><span>Bloque 5 de 6</span><span class="bloque-barra" style="--p:83.3%" aria-hidden="true"></span></p>
     <h3>Cuando el árbol memoriza</h3>
-    <p>Un árbol más profundo hace más preguntas. Con muchas preguntas, cada hoja termina con muy pocos partidos. El árbol se aprende cada partido del entreno de memoria.</p>
+    <p>Cada pregunta divide los partidos en grupos. Si haces demasiadas preguntas, algunos grupos pueden quedar con un solo partido. Un árbol así puede acertar casi todos los resultados que usó para entrenar y fallar con partidos nuevos.</p>
     <p>Ya te pasó en el constructor. Tu regla de noviembre acertó 10 de 10 en los partidos que miraste. En el entreno acertó 221 de 566. Memorizar no es aprender.</p>
     <p>Este código entrena árboles de varias profundidades y mide cada uno con los partidos que vio y con los nuevos.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Bloque 5. Cuando el árbol memoriza</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Bloque 5. Cuando el árbol memoriza"><code><span class="ln"><span class="t-sg"># 1. Preparar las listas</span></span><span class="ln">profundidades = [<span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">3</span>, <span class="t-n">4</span>, <span class="t-n">6</span>, <span class="t-n">10</span>, <span class="t-n">20</span>]</span><span class="ln">en_entreno = []</span><span class="ln">en_prueba = []</span><span class="ln"><span class="t-sg"># 2. Recorrer las profundidades</span></span><span class="ln"><span class="t-k">for</span> p <span class="t-k">in</span> profundidades:</span><span class="ln">    a = DecisionTreeClassifier(max_depth=p,</span><span class="ln">                               random_state=<span class="t-n">0</span>)</span><span class="ln">    a.fit(entradas, respuesta)</span><span class="ln">    <span class="t-sg"># 3. Calcular la exactitud en los dos grupos</span></span><span class="ln m tn">    ex_e = (a.predict(entradas) == respuesta).mean()</span><span class="ln">    ex_p = (a.predict(prueba[COLUMNAS])</span><span class="ln">            == prueba[<span class="t-s">&quot;resultado&quot;</span>]).mean()</span><span class="ln">    en_entreno.append(ex_e)</span><span class="ln">    en_prueba.append(ex_p)</span><span class="ln">    <span class="t-sg"># 4. Mostrar</span></span><span class="ln">    <span class="t-b">print</span>(<span class="t-s">f&quot;profundidad {p}: entreno {ex_e:.1%},&quot;</span></span><span class="ln">          <span class="t-s">f&quot; prueba {ex_p:.1%}&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:11"><span class="nl">Línea 11</span><span>Medido con los partidos que vio.</span></li></ol></div></figure>
@@ -401,7 +401,7 @@ profundidad: 26</pre><p class="porque">Con 26 preguntas seguidas casi cada parti
       </ul>
     <p class="fb" aria-live="polite"></p></div>
     <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>No elijas la profundidad mirando la prueba. Si eliges la mejor en la prueba, la prueba deja de ser un examen limpio. Las profundidades 1 a 3 son una elección honesta y simple.</p></aside>
-  <p><a class="bloque-sig" href="#b-elo">Siguiente: bloque 6 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#b-elo">Sigue con el bloque 6<span>¿Le gana a Elo solo?</span></a></p></article>
 
   <article class="bloque" id="b-elo"><p class="bloque-n"><span>Bloque 6 de 6</span><span class="bloque-barra" style="--p:100.0%" aria-hidden="true"></span></p>
     <h3>¿Le gana a Elo solo?</h3>
@@ -434,7 +434,7 @@ Elo, dif_elo &gt; 0: 42.8%
 
 <section class="parte" id="ejemplo" data-toc="Ejemplo">
   <h2>El árbol de principio a fin</h2>
-  <p class="entrada">Este es el patrón de todo modelo de esta fase: separar, entrenar, pronosticar y medir. Solo cambia lo que va entre los paréntesis.</p>
+  <p class="entrada">Separa los partidos antes de entrenar. Usa un grupo para aprender las reglas y el otro para comprobar cuántos pronósticos aciertas.</p>
   <div class="ejemplo">
     <p class="ejemplo-t">Ejemplo resuelto: profundidad 2</p>
 <figure class="codigo"><figcaption class="codigo-bar"><span>Ejemplo resuelto</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Ejemplo resuelto"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos: la tabla pistas del bloque 1</span></span><span class="ln"><span class="t-sg"># 2. Filtrar</span></span><span class="ln">entreno = pistas[pistas[<span class="t-s">&quot;fecha&quot;</span>] &lt; FECHA_CORTE]</span><span class="ln">prueba = pistas[pistas[<span class="t-s">&quot;fecha&quot;</span>] &gt;= FECHA_CORTE]</span><span class="ln"><span class="t-sg"># 3. Calcular</span></span><span class="ln">arbol = DecisionTreeClassifier(max_depth=<span class="t-n">2</span>,</span><span class="ln">                               random_state=<span class="t-n">0</span>)</span><span class="ln">arbol.fit(entreno[COLUMNAS], entreno[<span class="t-s">&quot;resultado&quot;</span>])</span><span class="ln">pronostico = arbol.predict(prueba[COLUMNAS])</span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln">acierto = pronostico == prueba[<span class="t-s">&quot;resultado&quot;</span>]</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Prueba: {acierto.mean():.1%}&quot;</span>)</span></code></pre></div></figure>
@@ -467,8 +467,8 @@ Prueba: 37.6%</pre>
 
 <section class="parte" id="practica" data-toc="Cuaderno">
   <h2>Tu cuaderno de la semana</h2>
-  <p class="entrada">El cuaderno trae los seis bloques, el ejemplo y la misión. Las dos celdas dadas del inicio cargan la Premier y las funciones de las sesiones 2 y 5.</p>
-  <div class="colab"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-07.ipynb">Abrir el cuaderno en Colab</a><p class="colab-nota">Se abre con tu cuenta de Google. Antes de escribir, guarda una copia: Archivo, luego Guardar una copia en Drive.</p></div>
+  <p class="entrada">Ejecuta las primeras dos celdas. Cargan los partidos de la Premier y las funciones de las sesiones 2 y 5. Luego sigue los seis bloques, el ejemplo y la misión.</p>
+  <div class="colab"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-07.ipynb">Abrir el cuaderno en Colab</a><p class="colab-nota">Entra con tu cuenta de Google. En el menú Archivo, elige "Guardar una copia en Drive" antes de escribir.</p></div>
   <p>El árbol usa <code>random_state=0</code>, así que tus números deben salir iguales a los de esta página. Si no salen iguales, revisa que corriste las celdas en orden. Ordena estos tres programas antes de teclearlos.</p>
 
   <div class="parsons" id="pz-forma" data-solucion="[[&quot;def forma(lista):&quot;], [&quot;    ultimos = lista[-5:]&quot;], [&quot;    if len(ultimos) == 0:&quot;], [&quot;        return 1.4&quot;], [&quot;    return sum(ultimos) / len(ultimos)&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena la función que calcula la forma de un equipo. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-forma-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-forma-tb"><li data-d="0"><button type="button" class="pz-l" data-t="        return 1.4">        return 1.4</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    return sum(ultimos) / len(ultimos)">    return sum(ultimos) / len(ultimos)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="def forma(lista):">def forma(lista):</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    ultimos = lista[-5:]">    ultimos = lista[-5:]</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    if len(ultimos) == 0:">    if len(ultimos) == 0:</button></li><li data-d="1"><button type="button" class="pz-l" data-t="    ultimos = lista[:5]">    ultimos = lista[:5]</button></li></ol></div><div><p class="pz-t" id="pz-forma-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-forma-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>La forma mira los cinco últimos partidos, lista[-5:]. La línea lista[:5] toma los cinco primeros de la temporada, que dicen poco de cómo llega hoy el equipo.</p></div>
@@ -480,7 +480,7 @@ Prueba: 37.6%</pre>
 
 <section class="parte campo" id="mision" data-toc="Misión">
   <h2>Misión para el sábado 27 de febrero</h2>
-  <p class="entrada">El entregable es tu cuaderno "Mi árbol": la tabla de pistas con una pista nueva, tu árbol elegido con su dibujo y su regla en palabras, y una tabla que lo compara con los rivales en los 194 partidos de prueba.</p>
+  <p class="entrada">Entrega tu cuaderno "Mi árbol". Añade una pista a la tabla, dibuja el árbol elegido y explica su regla con tus palabras. Compara los aciertos de los modelos en los 194 partidos de prueba.</p>
 
   <div class="niveles">
     <div class="nivel" data-nivel="calentamiento"><header class="nivel-cab"><h3>Calentamiento</h3><p>1 hora. Obligatorio</p></header>
@@ -543,7 +543,7 @@ Prueba: 37.6%</pre>
           <label class="enunciado" for="r-p1-in">Cuando termines: ¿qué exactitud en la prueba da el árbol de profundidad 3 con las cinco pistas?</label><div class="resp-fila"><input type="text" id="r-p1-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
           <p class="porque" hidden>43.8 %, igual que el de tres pistas. Las profundidades 1 y 2 también dan 43.8 %, la 4 da 39.7 % y la 5 da 40.2 %. El árbol de profundidad 3 usa los goles en algunas ramas, pero acierta lo mismo. Mira su dibujo: una hoja tiene samples = 1. Eso es memorizar.</p>
         </div>
-        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 1, la tabla con goles</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 1, la tabla con goles</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -569,7 +569,7 @@ Tengo una tabla de la Premier llamada partidos, ordenada por fecha, con las colu
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 2, las profundidades</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 2, las profundidades</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -595,7 +595,7 @@ Ya tengo la tabla pistas_2 con fecha, cinco pistas y la columna resultado, que v
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 3, la tabla comparativa</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 3, la tabla comparativa</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -630,7 +630,7 @@ Mi intento hasta ahora:
         <h4>¿Funciona en LaLiga?</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Repite el árbol de profundidad 2 con LaLiga 2024-25 y 2025-26, con la misma fecha de corte. El cuaderno trae la dirección de los archivos.</p>
         <p>¿Le gana a siempre local? ¿En qué valor corta dif_elo? Compáralo con el 52.5 de la Premier y piensa por qué cambia. Una pista. En la sesión 4 viste en qué liga pesa más jugar de local.</p>
-        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -661,7 +661,7 @@ Mi intento hasta ahora:
         <h4>Un bosque de árboles</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Pídele a tu asistente de IA que te explique qué es <code>RandomForestClassifier</code>. Entrena uno con 200 árboles de profundidad 3 y compáralo con tu árbol en la prueba.</p>
         <p>Pregúntale también cómo pueden salir 200 árboles distintos si todos aprenden de los mismos 566 partidos. Después cuenta: ¿por cuántos partidos de 194 gana o pierde el bosque?</p>
-        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -692,7 +692,7 @@ Mi intento hasta ahora:
         <h4>La tabla de confusión y los empates</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Usa <code>pd.crosstab</code> para cruzar dos cosas. En las filas va lo que pasó y en las columnas lo que dijo el árbol. ¿Dónde se equivoca más?</p>
         <p>El árbol nunca dice empate y hubo 62. Pídele a tu asistente de IA que te explique <code>class_weight="balanced"</code>. Entrena un árbol de profundidad 3 con esa opción. ¿Cuántos empates acierta ahora? ¿Qué le pasó a la exactitud? ¿Por qué?</p>
-        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 1, la tabla de confusión</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 1, la tabla de confusión</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -718,7 +718,7 @@ Tengo la tabla prueba con 194 partidos de la Premier y una columna resultado que
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 2, los empates</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 2, los empates</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -754,7 +754,7 @@ Mi intento hasta ahora:
     <p>20 minutos. La IA explica las palabras. Tú compruebas cada número contando.</p>
     <ol class="pasos">
       <li><span>En el cuaderno, copia el texto de la caja de la izquierda del primer nivel del dibujo del bloque 4.</span></li>
-      <li><span>Abre la caja "Prompt para tu IA" de abajo y copia el mensaje en tu asistente. Al final, donde va tu intento, pega el texto de la caja del árbol.</span></li>
+      <li><span>Abre la caja "Mensaje para pedir ayuda a la IA" de abajo y copia el mensaje en tu asistente. Al final, donde va tu intento, pega el texto de la caja del árbol.</span></li>
       <li><span>Sin IA, filtra el entreno con <code>dif_elo &lt;= 52.5</code> y cuenta los resultados con <code>value_counts()</code>.</span></li>
       <li><span>Comprueba que coinciden con <code>samples</code> y <code>value</code> de la caja.</span></li>
       <li><span>Explica en voz alta por qué esa caja dice V.</span></li>
@@ -764,7 +764,7 @@ Mi intento hasta ahora:
       <label class="enunciado" for="r-caja-in">¿Cuántos partidos te salieron en el filtro?</label><div class="resp-fila"><input type="text" id="r-caja-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
       <p class="porque" hidden>167: V 101, E 33 y L 33. Es la caja con value = [33, 33, 101]. Dice V porque V es la mayoría, 101 de 167.</p>
     </div>
-    <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+    <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -797,7 +797,7 @@ Mi intento hasta ahora:
 
 <section class="parte" id="ayuda" data-toc="Ayuda">
   <h2>Ayuda</h2>
-  <aside class="reglas" id="reglas-ia"><h3>Cómo usar tu asistente de IA</h3><p>Sirve cualquier asistente que puedas usar con tu cuenta. Estas siete reglas valen para todos.</p><ol><li><span><b>Primero tú.</b> Intenta 10 minutos y anota qué crees que pasa antes de preguntar.</span></li><li><span><b>Pide pistas y no soluciones.</b> Pega tu intento y el error, y pregunta dónde mirar.</span></li><li><span><b>La regla de explicar.</b> No te quedes con una línea que no puedas explicar en voz alta. Alen elegirá dos líneas al azar en la próxima reunión.</span></li><li><span><b>Escribe, no pegues.</b> En la parte de código tecleas tú. Copiar y pegar solo vale en la parte con IA libre.</span></li><li><span><b>La IA se equivoca.</b> Ejecuta el código y comprueba un resultado a mano.</span></li><li><span><b>Hazte preguntar.</b> Termina cada conversación pidiendo tres preguntas de repaso.</span></li><li><span><b>Bitácora.</b> Anota en el cuaderno una línea por conversación: qué preguntaste y qué aprendiste.</span></li></ol><p class="prompt-t">Cada ejercicio con IA de la misión trae su propio prompt, listo para copiar. Para cualquier otra duda, pega este mensaje al empezar la conversación y completa las dos últimas partes:</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><p>Puedes usar el asistente de IA que tengas disponible. Sigue estas siete reglas.</p><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -815,8 +815,8 @@ Mi problema:
 [Escribe aquí tu problema con tus palabras]
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>El mensaje le pide a tu asistente que haga de tutor socrático: te enseña con preguntas en lugar de darte la respuesta. Puedes escribirle "muestra mi progreso", "más fácil" o "más difícil". Con "guarda el estado" te da un bloque de texto para seguir otro día en una conversación nueva.</p></aside>
-  <aside class="atasco" id="atasco"><h3>Si te atascas</h3><ol><li><span><b>La regla de los 15 minutos.</b> Si llevas 15 minutos en lo mismo, para. Lee otra vez el error, despacio.</span></li><li><span><b>Busca tu error aquí.</b> Estos son los tres más probables esta semana.<dl class="errores">
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Este mensaje le pide al asistente que te guíe con preguntas. Puedes escribirle "muestra mi progreso", "más fácil" o "más difícil". Con "guarda el estado" te da un bloque de texto para seguir otro día en una conversación nueva.</p></details></aside>
+  <aside class="atasco" id="atasco"><h3>Si te atascas</h3><ol><li><span>Si llevas 15 minutos sin avanzar, haz una pausa. Vuelve a leer el mensaje de error.</span></li><li><span>Busca tu mensaje entre estos tres errores frecuentes esta semana.<dl class="errores">
       <dt>ValueError: could not convert string to float: 'Man United'</dt>
       <dd>Pusiste una columna de texto en las entradas, como local o visita. El árbol solo acepta números. Usa solo las columnas de COLUMNAS.</dd>
       <dt>ValueError: Expected a 2-dimensional container but got &lt;class 'pandas.core.series.Series'&gt; instead.</dt>
@@ -884,390 +884,12 @@ Mi intento hasta ahora:
 </main>
 <footer class="pie">
 <div class="pie-in">
-<p>Taller de fútbol y datos, verano 2027. Sesión 7 de 12.</p>
-<p>Esta página guarda tus respuestas y tus marcas solo en este navegador. Nadie más las ve.</p>
+<a href="index.html#sesiones">Volver a las sesiones</a>
+<p>Taller de fútbol y datos, verano 2027. Sesión 7.</p>
+<p>Tus respuestas y tus marcas se guardan en este navegador. Si compartes el dispositivo, otra persona que use el mismo perfil podrá verlas.</p>
 </div>
 </footer>
-<script>
-/* Taller de fútbol y datos. Comportamiento común a las 13 páginas.
-   Cada componente arranca dentro de su propio try, así un error en uno
-   no apaga los demás. La página funciona sin localStorage. */
-{
-const doc = document, raiz = doc.documentElement;
-raiz.classList.add('js');
-const SES = doc.body.dataset.sesion || 'xx';
-const PRE = 'taller-lean:s' + SES + ':';
-
-/* Memoria del navegador, siempre dentro de try */
-let hayMemoria = false;
-try {
-  const k = PRE + '__prueba';
-  localStorage.setItem(k, '1'); localStorage.removeItem(k); hayMemoria = true;
-} catch (e) { hayMemoria = false; }
-const get = (id, def) => {
-  if (!hayMemoria) return def;
-  try { const v = localStorage.getItem(PRE + id); return v === null ? def : JSON.parse(v); }
-  catch (e) { return def; }
-};
-const set = (id, v) => {
-  if (!hayMemoria) return;
-  try { localStorage.setItem(PRE + id, JSON.stringify(v)); } catch (e) {}
-};
-const del = (id) => {
-  if (!hayMemoria) return;
-  try { localStorage.removeItem(PRE + id); } catch (e) {}
-};
-
-/* Normaliza texto para comparar respuestas */
-const norm = s => String(s).toLowerCase().normalize('NFD')
-  .replace(/[\u0300-\u036f]/g, '').replace(/[\u201c\u201d]/g, '"')
-  .replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
-const sinEspacios = s => norm(s).replace(/\s+/g, '');
-const numero = s => {
-  const t = String(s).trim().replace(/\s|%/g, '').replace(',', '.');
-  return t === '' || isNaN(+t) ? null : +t;
-};
-
-/* Copiar con plan B: si el portapapeles falla, selecciona el texto */
-const copiar = (texto, nodo, aviso) => {
-  const plan = () => {
-    try {
-      const r = doc.createRange(); r.selectNodeContents(nodo);
-      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-    } catch (e) {}
-    if (aviso) aviso('Texto seleccionado. Cópialo con Ctrl+C o con el menú de tu celular.');
-  };
-  try {
-    if (!navigator.clipboard || !navigator.clipboard.writeText) { plan(); return; }
-    navigator.clipboard.writeText(texto).then(
-      () => { if (aviso) aviso('Copiado.'); }, plan);
-  } catch (e) { plan(); }
-};
-
-const textoDeCodigo = pre => [...pre.querySelectorAll('.ln')].map(l => {
-  const c = l.cloneNode(true);
-  c.querySelectorAll('input.hueco').forEach(i => i.replaceWith(i.value || '____'));
-  return c.textContent;
-}).join('\n');
-
-const avisador = (cont, cls) => {
-  let p = cont.querySelector('.' + cls);
-  return msg => {
-    if (!p) { p = doc.createElement('p'); p.className = cls; p.setAttribute('aria-live', 'polite'); cont.appendChild(p); }
-    p.textContent = msg;
-  };
-};
-
-const arranca = (nombre, fn) => { try { fn(); } catch (e) { console.error('Componente ' + nombre, e); } };
-
-/* 1. Campos que se guardan solos: todo input, textarea o select con id */
-arranca('campos', () => {
-  doc.querySelectorAll('main input[id], main textarea[id], main select[id]').forEach(el => {
-    if (el.hasAttribute('data-no-guardar')) return;
-    const v = get('campo:' + el.id);
-    if (v !== undefined) {
-      if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!v;
-      else el.value = v;
-    }
-    const guarda = () => {
-      if (el.type === 'radio') {
-        doc.querySelectorAll('input[type=radio][name="' + el.name + '"]').forEach(r => { if (r.id) set('campo:' + r.id, r.checked); });
-      } else set('campo:' + el.id, el.type === 'checkbox' ? el.checked : el.value);
-    };
-    el.addEventListener('change', guarda);
-    if (el.type !== 'checkbox' && el.type !== 'radio') el.addEventListener('input', guarda);
-  });
-});
-
-/* 2. Botones de copiar en código y en el mensaje inicial de IA */
-arranca('copiar', () => {
-  doc.querySelectorAll('[data-copiar]').forEach(b => {
-    const caja = b.closest('.codigo, .prompt');
-    if (!caja) return;
-    const pre = caja.querySelector('pre');
-    const aviso = avisador(caja, 'copiado-aviso');
-    b.addEventListener('click', () => {
-      const t = caja.classList.contains('codigo') ? textoDeCodigo(pre) : pre.textContent;
-      copiar(t, pre, aviso);
-    });
-  });
-});
-
-/* 3. Cajas de predicción: primero comprometerse, después ver la salida */
-arranca('prediccion', () => {
-  doc.querySelectorAll('.prediccion[id]').forEach(box => {
-    const btn = box.querySelector('.pred-ver');
-    const real = box.querySelector('.pred-real');
-    const tu = box.querySelector('.pred-tu');
-    const fb = box.querySelector('.pred-fb');
-    const campo = () => {
-      const t = box.querySelector('textarea, input[type=text]');
-      if (t) return t.value.trim();
-      const r = box.querySelector('input[type=radio]:checked');
-      return r ? r.value : '';
-    };
-    const muestra = () => {
-      const v = campo();
-      box.classList.add('vista');
-      if (real) real.hidden = false;
-      if (tu) tu.textContent = 'Tú dijiste: ' + v;
-      const salida = box.querySelector('.salida');
-      if (fb && salida) {
-        const r = box.querySelector('input[type=radio]:checked');
-        const igual = r ? r.dataset.ok === '1'
-          : sinEspacios(v) === sinEspacios(salida.textContent);
-        fb.className = 'fb pred-fb ' + (igual ? 'ok' : '');
-        fb.textContent = igual ? 'Coincide con tu predicción.'
-          : 'Compara tu predicción con la salida. Busca la línea que hace la diferencia.';
-      }
-      btn.textContent = 'Salida a la vista';
-      btn.disabled = true;
-    };
-    if (get('pred:' + box.id) && campo()) muestra();
-    btn.addEventListener('click', () => {
-      if (!campo()) {
-        fb.className = 'fb pred-fb no';
-        fb.textContent = 'Primero escribe o elige lo que crees. Equivocarte aquí no cuenta para nada.';
-        const f = box.querySelector('textarea, input'); if (f) f.focus();
-        return;
-      }
-      set('pred:' + box.id, 1);
-      muestra();
-    });
-  });
-});
-
-/* 4. Opción múltiple: respuesta inmediata con la razón, sin puntaje */
-arranca('pregunta', () => {
-  doc.querySelectorAll('.pregunta').forEach(q => {
-    const fb = q.querySelector('.fb');
-    q.querySelectorAll('.op').forEach(op => {
-      op.addEventListener('click', () => {
-        const bien = op.dataset.ok === '1';
-        q.querySelectorAll('.op').forEach(o => { o.removeAttribute('data-r'); o.setAttribute('aria-pressed', 'false'); });
-        op.dataset.r = bien ? 'ok' : 'no';
-        op.setAttribute('aria-pressed', 'true');
-        const porque = op.parentElement.querySelector('.porque');
-        fb.className = 'fb ' + (bien ? 'ok' : 'no');
-        fb.innerHTML = '';
-        const b = doc.createElement('b');
-        b.textContent = bien ? 'Sí. ' : 'Todavía no. ';
-        fb.appendChild(b);
-        fb.appendChild(doc.createTextNode(porque ? porque.textContent : ''));
-      });
-    });
-  });
-});
-
-/* 5. Respuesta corta: texto o número, con tolerancia */
-arranca('respuesta', () => {
-  doc.querySelectorAll('.respuesta[id]').forEach(r => {
-    const inp = r.querySelector('input');
-    const fb = r.querySelector('.fb');
-    const ver = r.querySelector('.resp-ver');
-    const porque = r.querySelector('.porque');
-    const acepta = (r.dataset.acepta || '').split('|');
-    const tol = +(r.dataset.tolerancia || 0);
-    let intentos = 0;
-    const revisa = () => {
-      const v = inp.value;
-      if (!v.trim()) { fb.className = 'fb no'; fb.textContent = 'Escribe tu respuesta primero.'; return; }
-      let bien;
-      if (r.dataset.tipo === 'numero') {
-        const n = numero(v);
-        bien = n !== null && acepta.some(a => Math.abs(n - numero(a)) <= tol + 1e-9);
-      } else bien = acepta.some(a => sinEspacios(a) === sinEspacios(v));
-      intentos++;
-      fb.className = 'fb ' + (bien ? 'ok' : 'no');
-      fb.textContent = bien ? 'Sí. ' + (porque ? porque.textContent : '')
-        : (r.dataset.pista && intentos === 1 ? 'Todavía no. Pista: ' + r.dataset.pista : 'Todavía no. Revisa la cuenta paso a paso.');
-      if (!bien && intentos >= 2 && ver) ver.hidden = false;
-    };
-    r.querySelector('.resp-ok').addEventListener('click', revisa);
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); revisa(); } });
-    if (ver) ver.addEventListener('click', () => {
-      fb.className = 'fb';
-      fb.textContent = 'Respuesta: ' + acepta[0] + '. ' + (porque ? porque.textContent : '');
-    });
-  });
-});
-
-/* 6. Huecos en ejemplos incompletos */
-arranca('huecos', () => {
-  doc.querySelectorAll('.codigo[data-huecos]').forEach(c => {
-    const btn = c.querySelector('.huecos-ok');
-    const fb = c.querySelector('.huecos-fb');
-    btn.addEventListener('click', () => {
-      const hs = [...c.querySelectorAll('input.hueco')];
-      let buenos = 0, vacios = 0;
-      hs.forEach(h => {
-        h.classList.remove('ok', 'no');
-        if (!h.value.trim()) { vacios++; return; }
-        const ok = h.dataset.acepta.split('|').some(a => sinEspacios(a) === sinEspacios(h.value));
-        h.classList.add(ok ? 'ok' : 'no'); if (ok) buenos++;
-      });
-      const malos = hs.length - buenos;
-      fb.textContent = vacios ? (vacios === 1 ? 'Te falta llenar 1 hueco.' : 'Te faltan llenar ' + vacios + ' huecos.')
-        : !malos ? 'Todos los huecos están bien. Ahora escríbelo ' + (window.TL_EDITOR || 'en Colab') + ' y ejecútalo.'
-        : malos === 1 ? 'Hay 1 hueco que no coincide. Está marcado en rojo.'
-        : 'Hay ' + malos + ' huecos que no coinciden. Están marcados en rojo.';
-    });
-  });
-});
-
-/* 7. Problemas de Parsons: tocar para mover, teclado para ordenar */
-arranca('parsons', () => {
-  doc.querySelectorAll('.parsons[id]').forEach(pz => {
-    const banco = pz.querySelector('.pz-banco');
-    const prog = pz.querySelector('.pz-prog');
-    const fb = pz.querySelector('.pz-fb');
-    const mover = pz.querySelector('.pz-mover');
-    const lineas = [...banco.querySelectorAll('li')];
-    const original = lineas.slice();
-    let sel = null;
-    const vacio = (ol, txt) => {
-      const v = ol.querySelector('.pz-vacio');
-      const hay = ol.querySelectorAll('li:not(.pz-vacio)').length > 0;
-      if (!hay && !v) { const p = doc.createElement('li'); p.className = 'pz-vacio'; p.textContent = txt; ol.appendChild(p); }
-      if (hay && v) v.remove();
-    };
-    const refresca = () => {
-      vacio(banco, 'Ya usaste todas las líneas.');
-      vacio(prog, 'Toca una línea de arriba para ponerla aquí.');
-      prog.querySelectorAll('.pz-l').forEach(b => b.setAttribute('aria-pressed', b === sel ? 'true' : 'false'));
-      mover.hidden = !sel;
-      prog.querySelectorAll('li').forEach(li => li.classList.remove('mal'));
-    };
-    const elegir = b => { sel = b; refresca(); if (b) b.focus(); };
-    const mueve = d => {
-      if (!sel) return;
-      const li = sel.parentElement;
-      if (d < 0 && li.previousElementSibling) prog.insertBefore(li, li.previousElementSibling);
-      if (d > 0 && li.nextElementSibling) prog.insertBefore(li.nextElementSibling, li);
-      sel.focus(); fb.textContent = ''; refresca();
-    };
-    const quita = () => {
-      if (!sel) return;
-      const li = sel.parentElement;
-      const i = original.indexOf(li);
-      const despues = original.slice(i + 1).find(x => x.parentElement === banco);
-      banco.insertBefore(li, despues || null);
-      const b = sel; sel = null; refresca(); b.focus(); fb.textContent = '';
-    };
-    lineas.forEach(li => {
-      const b = li.querySelector('.pz-l');
-      b.addEventListener('click', () => {
-        if (li.parentElement === banco) {
-          prog.appendChild(li); fb.textContent = ''; elegir(b);
-        } else elegir(sel === b ? null : b);
-      });
-      b.addEventListener('keydown', e => {
-        if (li.parentElement !== prog) return;
-        if (e.key === 'ArrowUp') { e.preventDefault(); sel = b; mueve(-1); }
-        else if (e.key === 'ArrowDown') { e.preventDefault(); sel = b; mueve(1); }
-        else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); sel = b; quita(); }
-      });
-    });
-    pz.querySelector('.pz-sube').addEventListener('click', () => mueve(-1));
-    pz.querySelector('.pz-baja').addEventListener('click', () => mueve(1));
-    pz.querySelector('.pz-quita').addEventListener('click', quita);
-    pz.querySelector('.pz-reset').addEventListener('click', () => {
-      original.forEach(li => banco.appendChild(li)); sel = null; fb.textContent = ''; fb.className = 'fb pz-fb'; refresca();
-    });
-    pz.querySelector('.pz-check').addEventListener('click', () => {
-      const r = revisarParsons(pz, [...prog.querySelectorAll('li:not(.pz-vacio)')]);
-      fb.className = 'fb pz-fb ' + (r.ok ? 'ok' : 'no');
-      fb.textContent = r.msg;
-      if (r.mal) r.mal.classList.add('mal');
-    });
-    refresca();
-  });
-});
-
-/* Revisión de Parsons. Compara el texto de cada línea, así dos líneas
-   iguales valen lo mismo. Las líneas con el mismo grupo (data-g)
-   pueden ir en cualquier orden entre ellas. */
-function revisarParsons(pz, usadas) {
-  const sol = JSON.parse(pz.dataset.solucion);
-  const total = sol.length;
-  const txt = li => li.querySelector('.pz-l').dataset.t;
-  if (usadas.some(li => li.dataset.d === '1'))
-    return { ok: false, msg: 'Una de tus líneas sobra. Hay una que no debe estar en el programa.', mal: usadas.find(li => li.dataset.d === '1') };
-  if (usadas.length < total)
-    return { ok: false, msg: 'Faltan líneas. Usaste ' + usadas.length + ' de ' + total + '.' };
-  let i = 0;
-  for (const grupo of sol) {
-    const tramo = usadas.slice(i, i + grupo.length);
-    const a = tramo.map(txt).sort().join('\n'), b = grupo.slice().sort().join('\n');
-    if (a !== b) {
-      const k = tramo.findIndex((li, j) => !grupo.includes(txt(li)));
-      const mal = tramo[k < 0 ? 0 : k];
-      return { ok: false, msg: 'El orden no da todavía. Revisa la línea ' + (usadas.indexOf(mal) + 1) + ' de tu programa: ¿puede ir ahí si Python lee de arriba hacia abajo?', mal };
-    }
-    i += grupo.length;
-  }
-  const extra = pz.querySelector('.pz-porque');
-  return { ok: true, msg: 'Correcto. ' + (extra ? extra.textContent : '') };
-}
-
-/* 8. Lista de entregables: cuenta lo marcado */
-arranca('entregables', () => {
-  doc.querySelectorAll('.entregables').forEach(ul => {
-    const cuenta = doc.querySelector('[data-cuenta="' + ul.id + '"]');
-    const act = () => {
-      const cs = ul.querySelectorAll('input[type=checkbox]');
-      const n = [...cs].filter(c => c.checked).length;
-      if (cuenta) cuenta.textContent = n + ' de ' + cs.length + ' listos';
-    };
-    ul.addEventListener('change', act); act();
-  });
-});
-
-/* 9. Notas al costado del código en pantallas anchas: evita que se monten */
-arranca('notas', () => {
-  const notas = [...doc.querySelectorAll('.codigo.con-notas .codigo-notas')];
-  if (!notas.length) return;
-  const acomoda = () => notas.forEach(ol => {
-    let fondo = 0;
-    ol.querySelectorAll('li').forEach(li => {
-      li.style.marginTop = '0px';
-      if (getComputedStyle(li).position !== 'absolute') return;
-      const top = li.offsetTop;
-      if (top < fondo + 8) li.style.marginTop = (fondo + 8 - top) + 'px';
-      fondo = li.offsetTop + li.offsetHeight;
-    });
-    if (getComputedStyle(ol).display === 'block') ol.style.minHeight = (fondo + 12) + 'px';
-    else ol.style.minHeight = '';
-  });
-  const roNotas = new ResizeObserver(acomoda);
-  roNotas.observe(doc.body);
-});
-
-/* 10. Tablas .stack: en el celular cada celda muestra el nombre de su columna */
-const etiquetaTablas = () => {
-  doc.querySelectorAll('table.stack td:not([data-l])').forEach(c => {
-    let i = 0, p = c;
-    while ((p = p.previousElementSibling)) i += p.colSpan;
-    const h = c.closest('table').rows[0].cells[i];
-    c.dataset.l = h ? h.textContent : '';
-  });
-};
-arranca('tablas', etiquetaTablas);
-
-/* API pequeña para el JavaScript propio de cada página */
-window.TL = {
-  sesion: SES, memoria: hayMemoria, get, set, del, copiar, norm,
-  etiquetarTablas: etiquetaTablas,
-  /* Dibuja un gráfico al ancho de su contenedor y lo vuelve a dibujar si cambia */
-  dibujar(el, fn) {
-    const ro = new ResizeObserver(() => { try { fn(el.clientWidth); } catch (e) { console.error(e); } });
-    ro.observe(el);
-  },
-  esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
-};
-}
-
-</script>
+<script src="ejercicios.js"></script>
 <script>
 {
 

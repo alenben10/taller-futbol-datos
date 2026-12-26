@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sesión 5. Elo para selecciones</title>
-<meta name="claude:search" content="Página de la sesión 5 de un taller de programación con fútbol para un estudiante de secundaria. Primero inventa en papel una regla para ordenar selecciones y después programa Elo en Python, entrena con partidos anteriores a junio de 2026 y pronostica el Mundial 2026. Tiene una balanza interactiva que convierte diferencia de rating en probabilidad. Diseño de camiseta blanca con banda roja y tablero de estadio.">
-<link rel="stylesheet" href="leccion.css">
+<meta name="description" content="Usa el puntaje Elo para ordenar 336 selecciones por su fuerza. Pon a prueba tu clasificación con los 104 partidos del Mundial 2026.">
+<link rel="stylesheet" href="leccion.css?v=3">
 <style>
 .lucha{border:3px solid var(--ink);border-radius:var(--r);padding:18px;display:grid;gap:14px}
 .lucha h3{font-size:28px}
@@ -35,10 +35,10 @@
 </style>
 
 <link rel="icon" href="balon.svg">
-<link rel="stylesheet" href="taller.css?v=2">
-<script defer src="ejemplos.js"></script>
-<script defer src="recorridos.js"></script>
-<script defer src="taller.js?v=2"></script>
+<link rel="stylesheet" href="taller.css?v=3">
+<script defer src="ejemplos.js?v=3"></script>
+<script defer src="recorridos.js?v=3"></script>
+<script defer src="taller.js?v=3"></script>
 </head>
 <body data-sesion="05">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -48,14 +48,14 @@
 <button data-ejemplos hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ejemplos</button>
 <button id="tema" hidden aria-label="Modo oscuro" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon" aria-hidden="true"><use href="#sun"/></svg></button>
 </nav></div>
-<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 5</span><span>sábado 6 de febrero de 2027</span></p><h1>¿Cómo se mide la fuerza de un equipo?</h1><p class="cab-fin"><b>Al final tendrás</b>un ranking Elo de 336 selecciones y tu pronóstico de los 104 partidos del Mundial 2026, comparado con un rival simple.</p><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-05.ipynb">Abrir el cuaderno en Colab</a></div><a href="#en-accion" class="ir-codigo" hidden>Ver el código en acción ↓</a></div>
+<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 5</span><span>sábado 6 de febrero de 2027</span></p><h1>¿Cómo se mide la fuerza de una selección?</h1><p class="cab-fin">Usa el puntaje Elo para ordenar 336 selecciones por su fuerza. Pon a prueba tu clasificación con los 104 partidos del Mundial 2026.</p><div class="acciones-cab"><a href="#en-accion" class="ir-codigo" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Código en acción</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-05.ipynb">Abrir en Colab</a></div></div></div>
 <div id="muestra" hidden></div></header>
-<details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hecha">3</li><li class="hecha">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="hoy" aria-current="step">5</li><li class="">6</li><li class="">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 5 de 12. Fase 2. Modelos.</p></nav></details>
+<details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hecha">3</li><li class="hecha">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="hoy" aria-current="step">5</li><li class="">6</li><li class="">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 5. Fase 2. Modelos.</p></nav></details>
 <nav class="indice" aria-label="En esta página"><ol><li><a href="#repaso">Repaso</a></li><li hidden><a href="#en-accion">Código en acción</a></li><li><a href="#idea">La idea</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#practica">Cuaderno</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
 <main id="contenido">
 <section class="parte" id="repaso" data-toc="Repaso">
-  <h2>Repaso sin mirar</h2>
-  <p>No cuenta para nada. Responde sin mirar tus apuntes. Si fallas, lee el porqué.</p>
+  <h2>Repaso sin apuntes</h2>
+  <p>Practica sin nota. Si te equivocas, lee la explicación y vuelve a intentarlo.</p>
   <div class="repaso-lista">
     <div class="respuesta" id="rq-local" data-acepta="51.6" data-tipo="numero" data-tolerancia="0.05" data-pista="El local ganó 158 de los 306 partidos. Divide y multiplica por 100.">
       <p class="de">De la sesión 4</p>
@@ -99,7 +99,7 @@
 </section>
 <section class="parte" id="idea" data-toc="La idea">
   <h2>La fuerza en un número</h2>
-  <p class="entrada">Hoy construyes la máquina de la sesión 0. Antes de verla, vas a inventar la tuya.</p>
+  <p class="entrada">Antes de conocer la fórmula de Elo que usamos en la sesión 0, propón una regla para medir la fuerza de un equipo.</p>
 
   <div class="lucha" id="tu-regla">
     <h3>Antes de ver nada: inventa tu regla</h3>
@@ -153,11 +153,11 @@ Peru: 4 pts en 4 PJ, 1.0 por partido</pre><p class="porque">Bolivia suma 9, pero
         <li><button type="button" class="op" data-ok="0" aria-pressed="false">No se puede decir nada con diez partidos.</button><span class="porque" hidden>Diez partidos son pocos, pero sí dicen algo. El único Bolivia contra Argentina terminó 0-3 en La Paz.</span></li>
       </ul>
     <p class="fb" aria-live="polite"></p></div>
-  <p><a class="bloque-sig" href="#bloque-2">Siguiente: bloque 2 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#bloque-2">Sigue con el bloque 2<span>La máquina que convierte diferencia en probabilidad</span></a></p></article>
 
   <article class="bloque" id="bloque-2"><p class="bloque-n"><span>Bloque 2 de 6</span><span class="bloque-barra" style="--p:33.3%" aria-hidden="true"></span></p>
     <h3>La máquina que convierte diferencia en probabilidad</h3>
-    <p>En Elo cada equipo tiene un número llamado rating. Empieza en 1500.</p>
+    <p>El puntaje Elo de cada selección se llama <em>rating</em>. En este ejercicio todas empiezan con 1500 puntos.</p>
     <p>Para un partido, la máquina mira cuántos puntos de rating le saca A a B. Con esa diferencia calcula E, lo que A espera sacar del partido.</p>
     <p>Piensa en E como la probabilidad de que A gane, contando el empate como medio partido. E de B es 1 menos E de A.</p>
     <div class="tabla">
@@ -269,11 +269,11 @@ Peru: 4 pts en 4 PJ, 1.0 por partido</pre><p class="porque">Bolivia suma 9, pero
         <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque la máquina siempre empieza en 0.5 y suma la diferencia.</button><span class="porque" hidden>La máquina no suma. Si sumara, con 800 puntos daría más de 1, y una probabilidad no pasa de 1.</span></li>
       </ul>
     <p class="fb" aria-live="polite"></p></div>
-  <p><a class="bloque-sig" href="#bloque-3">Siguiente: bloque 3 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#bloque-3">Sigue con el bloque 3<span>Elo a mano con tres partidos</span></a></p></article>
 
   <article class="bloque" id="bloque-3"><p class="bloque-n"><span>Bloque 3 de 6</span><span class="bloque-barra" style="--p:50.0%" aria-hidden="true"></span></p>
     <h3>Elo a mano con tres partidos</h3>
-    <p>Después de cada partido, el rating cambia según la sorpresa. La regla es una ecuación de primer grado:</p>
+    <p>Después de cada partido, compara el resultado real con el esperado. Cuanto mayor sea la diferencia, más cambiará el puntaje.</p>
 <pre class="texto">nuevo = viejo + K * (resultado - E)</pre>
     <p>resultado vale 1 si ganas, 0.5 si empatas y 0 si pierdes. K dice cuánto se mueve el rating. Hoy K = 30.</p>
     <p>Todos empiezan en 1500. En la cuenta a mano no sumamos ventaja de local. Primer partido: Bolivia 0-3 Argentina. Son iguales, así que E de Bolivia es 0.5. Bolivia perdió: 30 * (0 - 0.5) = -15. Bolivia baja a 1485 y Argentina sube a 1515.</p>
@@ -301,7 +301,7 @@ Brazil - Argentina -14.4</pre><p class="porque">El cambio se imprime desde el lo
         <li><button type="button" class="op" data-ok="0" aria-pressed="false">De todos los equipos de la lista, un poco de cada uno.</button><span class="porque" hidden>Solo se mueven los dos equipos que jugaron. Los demás no cambian.</span></li>
       </ul>
     <p class="fb" aria-live="polite"></p></div>
-  <p><a class="bloque-sig" href="#bloque-4">Siguiente: bloque 4 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#bloque-4">Sigue con el bloque 4<span>Elo para 336 selecciones</span></a></p></article>
 </section>
 
 <section class="parte" id="ejemplo" data-toc="Ejemplo">
@@ -331,7 +331,7 @@ Perú: 1703</pre><p class="porque">Argentina tiene 2068 y España queda a 17 pun
         <li><button type="button" class="op" data-ok="0" aria-pressed="false">Porque get vuelve a poner a todos en 1500 en cada partido.</button><span class="porque" hidden>get solo usa 1500 si el equipo no está. Si ya tiene rating, devuelve ese rating.</span></li>
       </ul>
     <p class="fb" aria-live="polite"></p></div>
-  <p><a class="bloque-sig" href="#bloque-5">Siguiente: bloque 5 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#bloque-5">Sigue con el bloque 5<span>Pronosticar el Mundial 2026</span></a></p></article>
 
   <h3>Ejemplo resuelto: el ranking de la Copa América</h3>
   <p>La misma receta en cuatro pasos, con solo los partidos de la Copa América.</p>
@@ -370,13 +370,13 @@ dtype: float64</pre><p class="porque">España tiene 1697 e Italia, segunda, 1606
 
 <section class="parte" id="practica" data-toc="Cuaderno">
   <h2>El Mundial 2026 como examen</h2>
-  <p class="entrada">En el cuaderno haces todo lo de arriba con los datos reales y después pronosticas los 104 partidos del Mundial.</p>
-  <div class="colab"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-05.ipynb">Abrir el cuaderno en Colab</a><p class="colab-nota">Se abre con tu cuenta de Google. Antes de escribir, guarda una copia: Archivo, luego Guardar una copia en Drive.</p></div>
+  <p class="entrada">Usa los datos de selecciones del cuaderno para calcular los puntajes Elo y pronosticar los 104 partidos del Mundial.</p>
+  <div class="colab"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-05.ipynb">Abrir el cuaderno en Colab</a><p class="colab-nota">Entra con tu cuenta de Google. En el menú Archivo, elige "Guardar una copia en Drive" antes de escribir.</p></div>
   <p>La celda que calcula Elo recorre casi 50 mil partidos. En Colab tarda unos segundos, a veces medio minuto. Espera a que termine.</p>
 
   <article class="bloque" id="bloque-5"><p class="bloque-n"><span>Bloque 5 de 6</span><span class="bloque-barra" style="--p:83.3%" aria-hidden="true"></span></p>
     <h3>Pronosticar el Mundial 2026</h3>
-    <p>Para cada partido, Elo elige al que tiene más rating, con los 100 puntos del local si la cancha no es neutral. Elo nunca dice empate.</p>
+    <p>Si el partido se juega en casa de uno de los equipos, súmale 100 puntos al local antes de comparar los puntajes. En este ejercicio elegimos al equipo con mayor puntaje. Con esta regla nunca pronosticamos un empate.</p>
     <p>El rival de esta semana es "gana el primero de la lista". En el Mundial, 91 de los 104 partidos fueron en cancha neutral. Ahí el local es solo el que el archivo pone primero.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>El pronóstico de Elo</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: El pronóstico de Elo"><code><span class="ln"><span class="t-k">def</span> <span class="t-f">pronostico_elo</span>(ratings, fila, ventaja):</span><span class="ln">    r_l = ratings.get(fila[<span class="t-s">&quot;home_team&quot;</span>], <span class="t-n">1500</span>)</span><span class="ln">    r_v = ratings.get(fila[<span class="t-s">&quot;away_team&quot;</span>], <span class="t-n">1500</span>)</span><span class="ln">    extra = ventaja</span><span class="ln">    <span class="t-k">if</span> fila[<span class="t-s">&quot;neutral&quot;</span>]:</span><span class="ln">        extra = <span class="t-n">0</span></span><span class="ln m tn">    <span class="t-k">if</span> r_l + extra &gt; r_v:</span><span class="ln">        <span class="t-k">return</span> <span class="t-s">&quot;L&quot;</span></span><span class="ln">    <span class="t-k">else</span>:</span><span class="ln">        <span class="t-k">return</span> <span class="t-s">&quot;V&quot;</span></span><span class="ln"></span><span class="ln">es_mundial = partidos[<span class="t-s">&quot;tournament&quot;</span>] == <span class="t-s">&quot;FIFA World Cup&quot;</span></span><span class="ln">mundial = partidos[es_mundial]</span><span class="ln tn">mundial = mundial[mundial[<span class="t-s">&quot;date&quot;</span>] &gt;= <span class="t-s">&quot;2026-06-01&quot;</span>]</span></code></pre><ol class="codigo-notas"><li style="--l:7"><span class="nl">Línea 7</span><span>Gana el de más rating. No hay empate.</span></li><li style="--l:14"><span class="nl">Línea 14</span><span>Dos filtros, uno por línea.</span></li></ol></div></figure>
     <div class="parsons" id="pz-aciertos" data-solucion="[[&quot;aciertos = 0&quot;], [&quot;for i, fila in mundial.iterrows():&quot;], [&quot;    real = resultado(fila[\&quot;home_score\&quot;],&quot;], [&quot;                     fila[\&quot;away_score\&quot;])&quot;], [&quot;    if pronostico_elo(ratings, fila, 100) == real:&quot;], [&quot;        aciertos = aciertos + 1&quot;], [&quot;print(aciertos / len(mundial))&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena el conteo de aciertos. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-aciertos-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-aciertos-tb"><li data-d="0"><button type="button" class="pz-l" data-t="print(aciertos / len(mundial))">print(aciertos / len(mundial))</button></li><li data-d="0"><button type="button" class="pz-l" data-t="                     fila[&quot;away_score&quot;])">                     fila[&quot;away_score&quot;])</button></li><li data-d="0"><button type="button" class="pz-l" data-t="        aciertos = aciertos + 1">        aciertos = aciertos + 1</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    if pronostico_elo(ratings, fila, 100) == real:">    if pronostico_elo(ratings, fila, 100) == real:</button></li><li data-d="1"><button type="button" class="pz-l" data-t="    aciertos = 0">    aciertos = 0</button></li><li data-d="0"><button type="button" class="pz-l" data-t="aciertos = 0">aciertos = 0</button></li><li data-d="0"><button type="button" class="pz-l" data-t="for i, fila in mundial.iterrows():">for i, fila in mundial.iterrows():</button></li><li data-d="0"><button type="button" class="pz-l" data-t="    real = resultado(fila[&quot;home_score&quot;],">    real = resultado(fila[&quot;home_score&quot;],</button></li></ol></div><div><p class="pz-t" id="pz-aciertos-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-aciertos-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>El contador empieza en 0 antes del for. Si lo pones dentro, vuelve a 0 en cada partido y al final solo cuenta el último.</p></div>
@@ -403,7 +403,7 @@ dtype: float64</pre><p class="porque">España tiene 1697 e Italia, segunda, 1606
         <li><button type="button" class="op" data-ok="0" aria-pressed="false">Empate, porque estaban muy parejos.</button><span class="porque" hidden>El Elo de hoy nunca dice empate. Elige al de más rating, aunque sea por un punto.</span></li>
       </ul>
     <p class="fb" aria-live="polite"></p></div>
-  <p><a class="bloque-sig" href="#bloque-6">Siguiente: bloque 6 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#bloque-6">Sigue con el bloque 6<span>Las sorpresas del Mundial</span></a></p></article>
 
   <article class="bloque" id="bloque-6"><p class="bloque-n"><span>Bloque 6 de 6</span><span class="bloque-barra" style="--p:100.0%" aria-hidden="true"></span></p>
     <h3>Las sorpresas del Mundial</h3>
@@ -427,7 +427,7 @@ dtype: float64</pre><p class="porque">España tiene 1697 e Italia, segunda, 1606
 
 <section class="parte campo" id="mision" data-toc="Misión">
   <h2>Misión para el sábado 13 de febrero</h2>
-  <p class="entrada">Esta semana construyes tu propio Mundial con Elo: 104 partidos, tu pronóstico y si acertaste.</p>
+  <p class="entrada">Anota tu pronóstico para cada uno de los 104 partidos del Mundial. Compáralo con el resultado real y cuenta tus aciertos.</p>
   <div class="niveles">
     <div class="nivel" data-nivel="calentamiento"><header class="nivel-cab"><h3>Calentamiento</h3><p>1 hora. Obligatorio</p></header>
       <div class="ejercicio" data-donde="papel" data-ia="sin">
@@ -483,7 +483,7 @@ dtype: float64</pre><p class="porque">España tiene 1697 e Italia, segunda, 1606
           <li><span>¿En qué puesto está Perú?</span></li>
         </ol>
         <p>Si tu tabla tiene 104 filas y la columna de acierto suma 67, vas bien.</p>
-        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 1, la tabla de 104 partidos</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 1, la tabla de 104 partidos</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 5, &quot;Elo para selecciones&quot;. Esta semana aprendo Elo, un rating que mide la fuerza de cada selección y cambia después de cada partido según la sorpresa. Ya sé variables, listas, diccionarios, if, for, funciones con return y lo básico de pandas: leer un CSV, filtrar filas, ordenar y contar. Programo en Google Colab.
@@ -517,7 +517,7 @@ El cuaderno trae un for i, fila in mundial.iterrows() que guarda cada partido co
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 2, las cinco preguntas</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 2, las cinco preguntas</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 5, &quot;Elo para selecciones&quot;. Esta semana aprendo Elo, un rating que mide la fuerza de cada selección y cambia después de cada partido según la sorpresa. Ya sé variables, listas, diccionarios, if, for, funciones con return y lo básico de pandas: leer un CSV, filtrar filas, ordenar y contar. Programo en Google Colab.
@@ -552,7 +552,7 @@ Mi intento hasta ahora:
         <h4>Elo que aprende durante el Mundial</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Tu Elo se congeló el 1 de junio. Ahora haz que aprenda. Después de pronosticar cada partido, actualiza los ratings con su resultado.</p>
         <p>¿Mejora la exactitud? ¿Quién queda primero después de la final?</p>
-        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 5, &quot;Elo para selecciones&quot;. Esta semana aprendo Elo, un rating que mide la fuerza de cada selección y cambia después de cada partido según la sorpresa. Ya sé variables, listas, diccionarios, if, for, funciones con return y lo básico de pandas: leer un CSV, filtrar filas, ordenar y contar. Programo en Google Colab.
@@ -587,7 +587,7 @@ Mi intento hasta ahora:
         <h4>La zona de empate</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>La máquina de la sesión 0 decía empate si la diferencia era chica. Prueba esa idea. Si la diferencia es menor que un umbral, pronostica empate.</p>
         <p>Elige el umbral con el Mundial 2022 y pruébalo en el de 2026. ¿El mejor umbral es el mismo en los dos?</p>
-        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 5, &quot;Elo para selecciones&quot;. Esta semana aprendo Elo, un rating que mide la fuerza de cada selección y cambia después de cada partido según la sorpresa. Ya sé variables, listas, diccionarios, if, for, funciones con return y lo básico de pandas: leer un CSV, filtrar filas, ordenar y contar. Programo en Google Colab.
@@ -625,7 +625,7 @@ Mi intento hasta ahora:
         <p>Calcula Elo con todos los partidos y guarda el rating de Perú después de cada partido suyo desde el año 2000. Pide ayuda a tu asistente de IA solo para el gráfico de línea.</p>
         <p>Después hazlo tú solo. Encuentra la fecha del rating más alto y del más bajo. Busca qué pasó en esas fechas y escríbelo en dos líneas. En la reunión vas a explicar por qué el rating subió o bajó.</p>
         <p>La IA hace el gráfico. Leerlo y explicarlo es tu trabajo.</p>
-        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 5, &quot;Elo para selecciones&quot;. Esta semana aprendo Elo, un rating que mide la fuerza de cada selección y cambia después de cada partido según la sorpresa. Ya sé variables, listas, diccionarios, if, for, funciones con return y lo básico de pandas: leer un CSV, filtrar filas, ordenar y contar. Programo en Google Colab.
@@ -660,7 +660,7 @@ Mi intento hasta ahora:
 
 <section class="parte" id="ayuda" data-toc="Ayuda">
   <h2>Ayuda</h2>
-  <aside class="reglas" id="reglas-ia"><h3>Cómo usar tu asistente de IA</h3><p>Sirve cualquier asistente que puedas usar con tu cuenta. Estas siete reglas valen para todos.</p><ol><li><span><b>Primero tú.</b> Intenta 10 minutos y anota qué crees que pasa antes de preguntar.</span></li><li><span><b>Pide pistas y no soluciones.</b> Pega tu intento y el error, y pregunta dónde mirar.</span></li><li><span><b>La regla de explicar.</b> No te quedes con una línea que no puedas explicar en voz alta. Alen elegirá dos líneas al azar en la próxima reunión.</span></li><li><span><b>Escribe, no pegues.</b> En la parte de código tecleas tú. Copiar y pegar solo vale en la parte con IA libre.</span></li><li><span><b>La IA se equivoca.</b> Ejecuta el código y comprueba un resultado a mano.</span></li><li><span><b>Hazte preguntar.</b> Termina cada conversación pidiendo tres preguntas de repaso.</span></li><li><span><b>Bitácora.</b> Anota en el cuaderno una línea por conversación: qué preguntaste y qué aprendiste.</span></li></ol><p class="prompt-t">Cada ejercicio con IA de la misión trae su propio prompt, listo para copiar. Para cualquier otra duda, pega este mensaje al empezar la conversación y completa las dos últimas partes:</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><p>Puedes usar el asistente de IA que tengas disponible. Sigue estas siete reglas.</p><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 5, &quot;Elo para selecciones&quot;. Esta semana aprendo Elo, un rating que mide la fuerza de cada selección y cambia después de cada partido según la sorpresa. Ya sé variables, listas, diccionarios, if, for, funciones con return y lo básico de pandas: leer un CSV, filtrar filas, ordenar y contar. Programo en Google Colab.
@@ -678,8 +678,8 @@ Mi problema:
 [Escribe aquí tu problema con tus palabras]
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>El mensaje le pide a tu asistente que haga de tutor socrático: te enseña con preguntas en lugar de darte la respuesta. Puedes escribirle "muestra mi progreso", "más fácil" o "más difícil". Con "guarda el estado" te da un bloque de texto para seguir otro día en una conversación nueva.</p></aside>
-  <aside class="atasco" id="atasco"><h3>Si te atascas</h3><ol><li><span><b>La regla de los 15 minutos.</b> Si llevas 15 minutos en lo mismo, para. Lee otra vez el error, despacio.</span></li><li><span><b>Busca tu error aquí.</b> Estos son los tres más probables esta semana.<dl class="errores">
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Este mensaje le pide al asistente que te guíe con preguntas. Puedes escribirle "muestra mi progreso", "más fácil" o "más difícil". Con "guarda el estado" te da un bloque de texto para seguir otro día en una conversación nueva.</p></details></aside>
+  <aside class="atasco" id="atasco"><h3>Si te atascas</h3><ol><li><span>Si llevas 15 minutos sin avanzar, haz una pausa. Vuelve a leer el mensaje de error.</span></li><li><span>Busca tu mensaje entre estos tres errores frecuentes esta semana.<dl class="errores">
       <dt>KeyError: 'Scotland'</dt>
       <dd>Pediste un equipo que todavía no está en el diccionario. El primer partido del archivo es Escocia contra Inglaterra, de 1872. Escribe ratings.get(local, 1500) en vez de ratings[local].</dd>
       <dt>TypeError: unsupported operand type(s) for ^: 'int' and 'float'</dt>
@@ -736,390 +736,12 @@ Mi intento hasta ahora:
 </main>
 <footer class="pie">
 <div class="pie-in">
-<p>Taller de fútbol y datos, verano 2027. Sesión 5 de 12.</p>
-<p>Esta página guarda tus respuestas y tus marcas solo en este navegador. Nadie más las ve.</p>
+<a href="index.html#sesiones">Volver a las sesiones</a>
+<p>Taller de fútbol y datos, verano 2027. Sesión 5.</p>
+<p>Tus respuestas y tus marcas se guardan en este navegador. Si compartes el dispositivo, otra persona que use el mismo perfil podrá verlas.</p>
 </div>
 </footer>
-<script>
-/* Taller de fútbol y datos. Comportamiento común a las 13 páginas.
-   Cada componente arranca dentro de su propio try, así un error en uno
-   no apaga los demás. La página funciona sin localStorage. */
-{
-const doc = document, raiz = doc.documentElement;
-raiz.classList.add('js');
-const SES = doc.body.dataset.sesion || 'xx';
-const PRE = 'taller-lean:s' + SES + ':';
-
-/* Memoria del navegador, siempre dentro de try */
-let hayMemoria = false;
-try {
-  const k = PRE + '__prueba';
-  localStorage.setItem(k, '1'); localStorage.removeItem(k); hayMemoria = true;
-} catch (e) { hayMemoria = false; }
-const get = (id, def) => {
-  if (!hayMemoria) return def;
-  try { const v = localStorage.getItem(PRE + id); return v === null ? def : JSON.parse(v); }
-  catch (e) { return def; }
-};
-const set = (id, v) => {
-  if (!hayMemoria) return;
-  try { localStorage.setItem(PRE + id, JSON.stringify(v)); } catch (e) {}
-};
-const del = (id) => {
-  if (!hayMemoria) return;
-  try { localStorage.removeItem(PRE + id); } catch (e) {}
-};
-
-/* Normaliza texto para comparar respuestas */
-const norm = s => String(s).toLowerCase().normalize('NFD')
-  .replace(/[\u0300-\u036f]/g, '').replace(/[\u201c\u201d]/g, '"')
-  .replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
-const sinEspacios = s => norm(s).replace(/\s+/g, '');
-const numero = s => {
-  const t = String(s).trim().replace(/\s|%/g, '').replace(',', '.');
-  return t === '' || isNaN(+t) ? null : +t;
-};
-
-/* Copiar con plan B: si el portapapeles falla, selecciona el texto */
-const copiar = (texto, nodo, aviso) => {
-  const plan = () => {
-    try {
-      const r = doc.createRange(); r.selectNodeContents(nodo);
-      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-    } catch (e) {}
-    if (aviso) aviso('Texto seleccionado. Cópialo con Ctrl+C o con el menú de tu celular.');
-  };
-  try {
-    if (!navigator.clipboard || !navigator.clipboard.writeText) { plan(); return; }
-    navigator.clipboard.writeText(texto).then(
-      () => { if (aviso) aviso('Copiado.'); }, plan);
-  } catch (e) { plan(); }
-};
-
-const textoDeCodigo = pre => [...pre.querySelectorAll('.ln')].map(l => {
-  const c = l.cloneNode(true);
-  c.querySelectorAll('input.hueco').forEach(i => i.replaceWith(i.value || '____'));
-  return c.textContent;
-}).join('\n');
-
-const avisador = (cont, cls) => {
-  let p = cont.querySelector('.' + cls);
-  return msg => {
-    if (!p) { p = doc.createElement('p'); p.className = cls; p.setAttribute('aria-live', 'polite'); cont.appendChild(p); }
-    p.textContent = msg;
-  };
-};
-
-const arranca = (nombre, fn) => { try { fn(); } catch (e) { console.error('Componente ' + nombre, e); } };
-
-/* 1. Campos que se guardan solos: todo input, textarea o select con id */
-arranca('campos', () => {
-  doc.querySelectorAll('main input[id], main textarea[id], main select[id]').forEach(el => {
-    if (el.hasAttribute('data-no-guardar')) return;
-    const v = get('campo:' + el.id);
-    if (v !== undefined) {
-      if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!v;
-      else el.value = v;
-    }
-    const guarda = () => {
-      if (el.type === 'radio') {
-        doc.querySelectorAll('input[type=radio][name="' + el.name + '"]').forEach(r => { if (r.id) set('campo:' + r.id, r.checked); });
-      } else set('campo:' + el.id, el.type === 'checkbox' ? el.checked : el.value);
-    };
-    el.addEventListener('change', guarda);
-    if (el.type !== 'checkbox' && el.type !== 'radio') el.addEventListener('input', guarda);
-  });
-});
-
-/* 2. Botones de copiar en código y en el mensaje inicial de IA */
-arranca('copiar', () => {
-  doc.querySelectorAll('[data-copiar]').forEach(b => {
-    const caja = b.closest('.codigo, .prompt');
-    if (!caja) return;
-    const pre = caja.querySelector('pre');
-    const aviso = avisador(caja, 'copiado-aviso');
-    b.addEventListener('click', () => {
-      const t = caja.classList.contains('codigo') ? textoDeCodigo(pre) : pre.textContent;
-      copiar(t, pre, aviso);
-    });
-  });
-});
-
-/* 3. Cajas de predicción: primero comprometerse, después ver la salida */
-arranca('prediccion', () => {
-  doc.querySelectorAll('.prediccion[id]').forEach(box => {
-    const btn = box.querySelector('.pred-ver');
-    const real = box.querySelector('.pred-real');
-    const tu = box.querySelector('.pred-tu');
-    const fb = box.querySelector('.pred-fb');
-    const campo = () => {
-      const t = box.querySelector('textarea, input[type=text]');
-      if (t) return t.value.trim();
-      const r = box.querySelector('input[type=radio]:checked');
-      return r ? r.value : '';
-    };
-    const muestra = () => {
-      const v = campo();
-      box.classList.add('vista');
-      if (real) real.hidden = false;
-      if (tu) tu.textContent = 'Tú dijiste: ' + v;
-      const salida = box.querySelector('.salida');
-      if (fb && salida) {
-        const r = box.querySelector('input[type=radio]:checked');
-        const igual = r ? r.dataset.ok === '1'
-          : sinEspacios(v) === sinEspacios(salida.textContent);
-        fb.className = 'fb pred-fb ' + (igual ? 'ok' : '');
-        fb.textContent = igual ? 'Coincide con tu predicción.'
-          : 'Compara tu predicción con la salida. Busca la línea que hace la diferencia.';
-      }
-      btn.textContent = 'Salida a la vista';
-      btn.disabled = true;
-    };
-    if (get('pred:' + box.id) && campo()) muestra();
-    btn.addEventListener('click', () => {
-      if (!campo()) {
-        fb.className = 'fb pred-fb no';
-        fb.textContent = 'Primero escribe o elige lo que crees. Equivocarte aquí no cuenta para nada.';
-        const f = box.querySelector('textarea, input'); if (f) f.focus();
-        return;
-      }
-      set('pred:' + box.id, 1);
-      muestra();
-    });
-  });
-});
-
-/* 4. Opción múltiple: respuesta inmediata con la razón, sin puntaje */
-arranca('pregunta', () => {
-  doc.querySelectorAll('.pregunta').forEach(q => {
-    const fb = q.querySelector('.fb');
-    q.querySelectorAll('.op').forEach(op => {
-      op.addEventListener('click', () => {
-        const bien = op.dataset.ok === '1';
-        q.querySelectorAll('.op').forEach(o => { o.removeAttribute('data-r'); o.setAttribute('aria-pressed', 'false'); });
-        op.dataset.r = bien ? 'ok' : 'no';
-        op.setAttribute('aria-pressed', 'true');
-        const porque = op.parentElement.querySelector('.porque');
-        fb.className = 'fb ' + (bien ? 'ok' : 'no');
-        fb.innerHTML = '';
-        const b = doc.createElement('b');
-        b.textContent = bien ? 'Sí. ' : 'Todavía no. ';
-        fb.appendChild(b);
-        fb.appendChild(doc.createTextNode(porque ? porque.textContent : ''));
-      });
-    });
-  });
-});
-
-/* 5. Respuesta corta: texto o número, con tolerancia */
-arranca('respuesta', () => {
-  doc.querySelectorAll('.respuesta[id]').forEach(r => {
-    const inp = r.querySelector('input');
-    const fb = r.querySelector('.fb');
-    const ver = r.querySelector('.resp-ver');
-    const porque = r.querySelector('.porque');
-    const acepta = (r.dataset.acepta || '').split('|');
-    const tol = +(r.dataset.tolerancia || 0);
-    let intentos = 0;
-    const revisa = () => {
-      const v = inp.value;
-      if (!v.trim()) { fb.className = 'fb no'; fb.textContent = 'Escribe tu respuesta primero.'; return; }
-      let bien;
-      if (r.dataset.tipo === 'numero') {
-        const n = numero(v);
-        bien = n !== null && acepta.some(a => Math.abs(n - numero(a)) <= tol + 1e-9);
-      } else bien = acepta.some(a => sinEspacios(a) === sinEspacios(v));
-      intentos++;
-      fb.className = 'fb ' + (bien ? 'ok' : 'no');
-      fb.textContent = bien ? 'Sí. ' + (porque ? porque.textContent : '')
-        : (r.dataset.pista && intentos === 1 ? 'Todavía no. Pista: ' + r.dataset.pista : 'Todavía no. Revisa la cuenta paso a paso.');
-      if (!bien && intentos >= 2 && ver) ver.hidden = false;
-    };
-    r.querySelector('.resp-ok').addEventListener('click', revisa);
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); revisa(); } });
-    if (ver) ver.addEventListener('click', () => {
-      fb.className = 'fb';
-      fb.textContent = 'Respuesta: ' + acepta[0] + '. ' + (porque ? porque.textContent : '');
-    });
-  });
-});
-
-/* 6. Huecos en ejemplos incompletos */
-arranca('huecos', () => {
-  doc.querySelectorAll('.codigo[data-huecos]').forEach(c => {
-    const btn = c.querySelector('.huecos-ok');
-    const fb = c.querySelector('.huecos-fb');
-    btn.addEventListener('click', () => {
-      const hs = [...c.querySelectorAll('input.hueco')];
-      let buenos = 0, vacios = 0;
-      hs.forEach(h => {
-        h.classList.remove('ok', 'no');
-        if (!h.value.trim()) { vacios++; return; }
-        const ok = h.dataset.acepta.split('|').some(a => sinEspacios(a) === sinEspacios(h.value));
-        h.classList.add(ok ? 'ok' : 'no'); if (ok) buenos++;
-      });
-      const malos = hs.length - buenos;
-      fb.textContent = vacios ? (vacios === 1 ? 'Te falta llenar 1 hueco.' : 'Te faltan llenar ' + vacios + ' huecos.')
-        : !malos ? 'Todos los huecos están bien. Ahora escríbelo ' + (window.TL_EDITOR || 'en Colab') + ' y ejecútalo.'
-        : malos === 1 ? 'Hay 1 hueco que no coincide. Está marcado en rojo.'
-        : 'Hay ' + malos + ' huecos que no coinciden. Están marcados en rojo.';
-    });
-  });
-});
-
-/* 7. Problemas de Parsons: tocar para mover, teclado para ordenar */
-arranca('parsons', () => {
-  doc.querySelectorAll('.parsons[id]').forEach(pz => {
-    const banco = pz.querySelector('.pz-banco');
-    const prog = pz.querySelector('.pz-prog');
-    const fb = pz.querySelector('.pz-fb');
-    const mover = pz.querySelector('.pz-mover');
-    const lineas = [...banco.querySelectorAll('li')];
-    const original = lineas.slice();
-    let sel = null;
-    const vacio = (ol, txt) => {
-      const v = ol.querySelector('.pz-vacio');
-      const hay = ol.querySelectorAll('li:not(.pz-vacio)').length > 0;
-      if (!hay && !v) { const p = doc.createElement('li'); p.className = 'pz-vacio'; p.textContent = txt; ol.appendChild(p); }
-      if (hay && v) v.remove();
-    };
-    const refresca = () => {
-      vacio(banco, 'Ya usaste todas las líneas.');
-      vacio(prog, 'Toca una línea de arriba para ponerla aquí.');
-      prog.querySelectorAll('.pz-l').forEach(b => b.setAttribute('aria-pressed', b === sel ? 'true' : 'false'));
-      mover.hidden = !sel;
-      prog.querySelectorAll('li').forEach(li => li.classList.remove('mal'));
-    };
-    const elegir = b => { sel = b; refresca(); if (b) b.focus(); };
-    const mueve = d => {
-      if (!sel) return;
-      const li = sel.parentElement;
-      if (d < 0 && li.previousElementSibling) prog.insertBefore(li, li.previousElementSibling);
-      if (d > 0 && li.nextElementSibling) prog.insertBefore(li.nextElementSibling, li);
-      sel.focus(); fb.textContent = ''; refresca();
-    };
-    const quita = () => {
-      if (!sel) return;
-      const li = sel.parentElement;
-      const i = original.indexOf(li);
-      const despues = original.slice(i + 1).find(x => x.parentElement === banco);
-      banco.insertBefore(li, despues || null);
-      const b = sel; sel = null; refresca(); b.focus(); fb.textContent = '';
-    };
-    lineas.forEach(li => {
-      const b = li.querySelector('.pz-l');
-      b.addEventListener('click', () => {
-        if (li.parentElement === banco) {
-          prog.appendChild(li); fb.textContent = ''; elegir(b);
-        } else elegir(sel === b ? null : b);
-      });
-      b.addEventListener('keydown', e => {
-        if (li.parentElement !== prog) return;
-        if (e.key === 'ArrowUp') { e.preventDefault(); sel = b; mueve(-1); }
-        else if (e.key === 'ArrowDown') { e.preventDefault(); sel = b; mueve(1); }
-        else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); sel = b; quita(); }
-      });
-    });
-    pz.querySelector('.pz-sube').addEventListener('click', () => mueve(-1));
-    pz.querySelector('.pz-baja').addEventListener('click', () => mueve(1));
-    pz.querySelector('.pz-quita').addEventListener('click', quita);
-    pz.querySelector('.pz-reset').addEventListener('click', () => {
-      original.forEach(li => banco.appendChild(li)); sel = null; fb.textContent = ''; fb.className = 'fb pz-fb'; refresca();
-    });
-    pz.querySelector('.pz-check').addEventListener('click', () => {
-      const r = revisarParsons(pz, [...prog.querySelectorAll('li:not(.pz-vacio)')]);
-      fb.className = 'fb pz-fb ' + (r.ok ? 'ok' : 'no');
-      fb.textContent = r.msg;
-      if (r.mal) r.mal.classList.add('mal');
-    });
-    refresca();
-  });
-});
-
-/* Revisión de Parsons. Compara el texto de cada línea, así dos líneas
-   iguales valen lo mismo. Las líneas con el mismo grupo (data-g)
-   pueden ir en cualquier orden entre ellas. */
-function revisarParsons(pz, usadas) {
-  const sol = JSON.parse(pz.dataset.solucion);
-  const total = sol.length;
-  const txt = li => li.querySelector('.pz-l').dataset.t;
-  if (usadas.some(li => li.dataset.d === '1'))
-    return { ok: false, msg: 'Una de tus líneas sobra. Hay una que no debe estar en el programa.', mal: usadas.find(li => li.dataset.d === '1') };
-  if (usadas.length < total)
-    return { ok: false, msg: 'Faltan líneas. Usaste ' + usadas.length + ' de ' + total + '.' };
-  let i = 0;
-  for (const grupo of sol) {
-    const tramo = usadas.slice(i, i + grupo.length);
-    const a = tramo.map(txt).sort().join('\n'), b = grupo.slice().sort().join('\n');
-    if (a !== b) {
-      const k = tramo.findIndex((li, j) => !grupo.includes(txt(li)));
-      const mal = tramo[k < 0 ? 0 : k];
-      return { ok: false, msg: 'El orden no da todavía. Revisa la línea ' + (usadas.indexOf(mal) + 1) + ' de tu programa: ¿puede ir ahí si Python lee de arriba hacia abajo?', mal };
-    }
-    i += grupo.length;
-  }
-  const extra = pz.querySelector('.pz-porque');
-  return { ok: true, msg: 'Correcto. ' + (extra ? extra.textContent : '') };
-}
-
-/* 8. Lista de entregables: cuenta lo marcado */
-arranca('entregables', () => {
-  doc.querySelectorAll('.entregables').forEach(ul => {
-    const cuenta = doc.querySelector('[data-cuenta="' + ul.id + '"]');
-    const act = () => {
-      const cs = ul.querySelectorAll('input[type=checkbox]');
-      const n = [...cs].filter(c => c.checked).length;
-      if (cuenta) cuenta.textContent = n + ' de ' + cs.length + ' listos';
-    };
-    ul.addEventListener('change', act); act();
-  });
-});
-
-/* 9. Notas al costado del código en pantallas anchas: evita que se monten */
-arranca('notas', () => {
-  const notas = [...doc.querySelectorAll('.codigo.con-notas .codigo-notas')];
-  if (!notas.length) return;
-  const acomoda = () => notas.forEach(ol => {
-    let fondo = 0;
-    ol.querySelectorAll('li').forEach(li => {
-      li.style.marginTop = '0px';
-      if (getComputedStyle(li).position !== 'absolute') return;
-      const top = li.offsetTop;
-      if (top < fondo + 8) li.style.marginTop = (fondo + 8 - top) + 'px';
-      fondo = li.offsetTop + li.offsetHeight;
-    });
-    if (getComputedStyle(ol).display === 'block') ol.style.minHeight = (fondo + 12) + 'px';
-    else ol.style.minHeight = '';
-  });
-  const roNotas = new ResizeObserver(acomoda);
-  roNotas.observe(doc.body);
-});
-
-/* 10. Tablas .stack: en el celular cada celda muestra el nombre de su columna */
-const etiquetaTablas = () => {
-  doc.querySelectorAll('table.stack td:not([data-l])').forEach(c => {
-    let i = 0, p = c;
-    while ((p = p.previousElementSibling)) i += p.colSpan;
-    const h = c.closest('table').rows[0].cells[i];
-    c.dataset.l = h ? h.textContent : '';
-  });
-};
-arranca('tablas', etiquetaTablas);
-
-/* API pequeña para el JavaScript propio de cada página */
-window.TL = {
-  sesion: SES, memoria: hayMemoria, get, set, del, copiar, norm,
-  etiquetarTablas: etiquetaTablas,
-  /* Dibuja un gráfico al ancho de su contenedor y lo vuelve a dibujar si cambia */
-  dibujar(el, fn) {
-    const ro = new ResizeObserver(() => { try { fn(el.clientWidth); } catch (e) { console.error(e); } });
-    ro.observe(el);
-  },
-  esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
-};
-}
-
-</script>
+<script src="ejercicios.js"></script>
 <script>
 {
 

@@ -1,5 +1,6 @@
 (() => {
   document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<symbol id="reiniciar" viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 .5 6"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
 <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5v7l5-3.5z" fill="currentColor" stroke-width="1.5"/></symbol>
@@ -37,7 +38,9 @@
       const enlace = fila.querySelector('a');
       if (n === proxima) {
         fila.classList.add('hoy');
-        fila.querySelector('time').append(' · Próxima sesión');
+        const estado = document.createElement('strong');
+        estado.textContent = fila.dataset.fecha === hoy ? 'Hoy' : 'Próxima sesión';
+        fila.querySelector('time').append(estado);
       }
       if (n <= limite) return;
       const cerrada = document.createElement('div');
@@ -47,12 +50,18 @@
       cerrada.querySelector('.dibujo').insertAdjacentHTML('beforeend',
         '<svg class="icon" role="img" aria-label="Sesión cerrada"><use href="#lock"/></svg>');
     });
+    const cuenta = document.createElement('p');
+    cuenta.className = 'vh';
+    cuenta.setAttribute('role', 'status');
+    $('.filtros').after(cuenta);
     $('.filtros').hidden = false;
     document.querySelectorAll('.filtros button').forEach(b => {
       b.onclick = () => {
         $('.filtros [aria-pressed=true]').setAttribute('aria-pressed', false);
         b.setAttribute('aria-pressed', true);
         filas.forEach(f => f.hidden = b.dataset.fase !== '-1' && b.dataset.fase !== f.dataset.grupo);
+        const n = filas.filter(f => !f.hidden).length;
+        cuenta.textContent = n === 1 ? '1 sesión' : n + ' sesiones';
       };
     });
     return limite;
@@ -118,14 +127,40 @@
   const limite = Number.isNaN(sesion) ? calendario() : sesion;
   if (!Number.isNaN(sesion)) {
     document.querySelectorAll('figure.codigo:not(#cr-codigo)').forEach(lectura);
-    const secciones = [...document.querySelectorAll('.parte[id]')];
-    const enlaces = [...document.querySelectorAll('.indice a')];
+  }
+
+  function indice() {
+    const nav = $('.indice');
+    const lista = nav.querySelector('ol');
+    const enlaces = [...lista.querySelectorAll('li:not([hidden]) a')];
+    const secciones = enlaces.map(a => document.getElementById(a.hash.slice(1)));
+    const corto = document.createElement('form');
+    corto.innerHTML = '<label for="seccion">Sección</label><select id="seccion"></select><button type="submit">Ir</button>';
+    const selector = corto.querySelector('select');
+    enlaces.forEach((a,i) => selector.add(new Option((i+1) + '. ' + a.textContent, a.hash)));
+    corto.onsubmit = e => {
+      e.preventDefault();
+      location.hash = selector.value;
+    };
+    nav.append(corto);
+    // Si no caben todos los enlaces, el selector permite saltar a cualquiera.
+    function ajustar() {
+      lista.hidden = false;
+      const compacto = lista.scrollWidth > lista.clientWidth || window.innerWidth < 800;
+      lista.hidden = compacto;
+      corto.hidden = !compacto;
+    }
+    ajustar();
+    document.fonts.ready.then(ajustar);
+    window.addEventListener('resize', ajustar);
+    let anterior;
     function destacar() {
-      const actual = secciones.filter(s => s.getBoundingClientRect().top < 110).pop();
-      enlaces.forEach(a => {
-        if (actual && a.hash === '#' + actual.id) a.setAttribute('aria-current','location');
-        else a.removeAttribute('aria-current');
-      });
+      const activa = secciones.findLastIndex(s => s.getBoundingClientRect().top <= 100);
+      if (anterior === activa) return;
+      enlaces[anterior]?.removeAttribute('aria-current');
+      enlaces[activa]?.setAttribute('aria-current','location');
+      if (!corto.contains(document.activeElement)) selector.selectedIndex = Math.max(activa,0);
+      anterior = activa;
     }
     window.addEventListener('scroll', destacar, {passive:true});
     destacar();
@@ -149,36 +184,53 @@
     montar(sitio, a);
   });
 
+  if ($('.indice')) indice();
+  const desbordamiento = new ResizeObserver(entradas => {
+    for (const {target: el} of entradas) {
+      if (el.scrollWidth > el.clientWidth) el.tabIndex = 0;
+      else el.removeAttribute("tabindex");
+    }
+  });
+  document.querySelectorAll('.tabla, .salida, .texto').forEach(el => desbordamiento.observe(el));
+
   const dialogo = document.createElement('dialog');
   dialogo.setAttribute('aria-labelledby','titulo-ejemplos');
-  dialogo.innerHTML = '<div><h2 id="titulo-ejemplos">Ejemplos interactivos</h2><button aria-label="Cerrar">×</button></div><select aria-label="Elige un ejemplo"></select><div></div>';
+  dialogo.innerHTML = `<div><h2 id="titulo-ejemplos">Ejemplos</h2>
+    <button type="button" aria-label="Cerrar ejemplos">×</button></div>
+    <div class="selector-ejemplos">
+      <select aria-label="Elige una sesión" autofocus></select>
+      <select aria-label="Elige un ejemplo"></select>
+    </div><div class="actividad"></div>`;
   document.body.append(dialogo);
-  const selector = dialogo.querySelector('select');
-  const lista = [];
-  function opciones(titulo, ejemplos) {
-    const grupo = document.createElement('optgroup');
-    grupo.label = titulo;
-    for (const a of ejemplos) {
-      if (a.sesion > limite) continue;
-      lista.push(a);
-      grupo.append(new Option('Sesión ' + a.sesion + ' · ' + a.titulo));
-    }
-    if (grupo.children.length) selector.append(grupo);
-  }
-  opciones('Código en acción', recorridos);
-  opciones('Ejemplos breves', actividades);
-  selector.selectedIndex = Math.max(0, lista.findIndex(a => a.sesion === sesion));
-  selector.onchange = () => {
-    const elegido = lista[selector.selectedIndex];
-    const panel = dialogo.lastChild;
-    panel.className = '';
+  const [grupo, selector] = dialogo.querySelectorAll('select');
+  const panel = dialogo.lastChild;
+  const lista = [...recorridos, ...actividades];
+  for (let i = 0; i <= limite; i++) grupo.add(new Option('Sesión ' + i, i));
+  grupo.value = Number.isNaN(sesion) ? 0 : sesion;
+  function cargarEjemplo() {
+    const elegido = lista[selector.value];
+    panel.className = 'actividad';
     if (elegido.crear) window.recorridos.montar(panel, elegido);
     else montar(panel, elegido);
-    dialogo.scrollTop = 0;
+    panel.scrollTop = 0;
+  }
+  grupo.onchange = () => {
+    selector.replaceChildren();
+    lista.forEach((a,i) => {
+      if (a.sesion === Number(grupo.value)) {
+        const nombre = a.crear ? 'Código en acción' : a.titulo;
+        selector.add(new Option(nombre, i));
+      }
+    });
+    cargarEjemplo();
   };
+  selector.onchange = cargarEjemplo;
   dialogo.querySelector('button').onclick = () => dialogo.close();
   document.querySelectorAll('[data-ejemplos]').forEach(b => {
     b.hidden = false;
-    b.onclick = () => { selector.onchange(); dialogo.showModal(); };
+    b.onclick = () => {
+      if (!selector.options.length) grupo.onchange();
+      dialogo.showModal();
+    };
   });
 })();

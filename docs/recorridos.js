@@ -14,12 +14,12 @@ window.recorridos = (() => {
   const flecha = '<span class="rv-flecha">→</span>';
   const salida = valor => `<div class="rv-salida">Pantalla <samp>${valor}</samp></div>`;
   const pelota = '<img src="balon.svg" width="22" height="22" alt="">';
-  const pelotas = n => `<div class="rv-balones">${pelota.repeat(n) || '—'}</div>`;
+  const pelotas = n => `<div class="rv-balones" aria-hidden="true">${pelota.repeat(n) || '—'}</div>`;
   const tabla = (titulos, filas, resaltar = () => '') =>
     `<table><thead><tr>${titulos.map(t=>`<th>${t}</th>`).join('')}</tr></thead>
       <tbody>${filas.map((f,i)=>`<tr class="${resaltar(i)}">${f.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  const grafico = (alto, cuerpo) =>
-    `<svg class="rv-svg" viewBox="0 0 340 ${alto}" aria-hidden="true">${cuerpo}</svg>`;
+  const grafico = (alto, etiqueta, cuerpo) =>
+    `<svg class="rv-svg" viewBox="0 0 340 ${alto}" role="img" aria-label="${etiqueta}">${cuerpo}</svg>`;
   const texto = (x,y,t,ancla='middle') =>
     `<text x="${x}" y="${y}" text-anchor="${ancla}">${t}</text>`;
 
@@ -30,7 +30,7 @@ window.recorridos = (() => {
       <h3>${titulo}</h3><p>${pregunta}</p>
       <div class="rv-opciones" role="group" aria-label="Elige los datos del ejemplo"></div>
       <div class="rv-vista">
-        <div class="rv-dibujo" aria-hidden="true"></div>
+        <div class="rv-dibujo"></div>
         <div class="rv-linea"><span></span><code></code></div>
       </div>
       <p class="rv-nota" aria-live="polite" aria-atomic="true"></p>
@@ -75,16 +75,16 @@ window.recorridos = (() => {
     pintar();
   }
 
-  recorrido(0,'Un gol, línea por línea','Elige el marcador inicial. Avanza para ver qué guarda Python y qué sale en la pantalla.',
+  recorrido(0,'Un gol, línea por línea','Elige cuántos goles lleva tu equipo. Avanza para ver qué guarda Python y qué sale en la pantalla.',
     ['0 goles','1 gol','3 goles'],i=>{
       const g = [0,1,3][i];
       const memoria = n => caja('goles',n + pelotas(n),true);
       return {
         codigo:[`goles = ${g}`,'goles = goles + 1','print(goles)'],
         pasos:[
-          [1,`El signo = guarda ${g} en una caja con el nombre goles.`,fila(memoria(g))],
-          [2,`¡Gol! Python lee ${g}, suma 1 y guarda ${g+1} en la misma caja.`,fila(caja('Antes',g),'+ 1',flecha,memoria(g+1))],
-          [3,`print muestra ${g+1}. El valor sigue en la caja para la próxima jugada.`,fila(memoria(g+1),flecha,caja('Pantalla',g+1))]
+          [1,`Con el signo = asignas el valor ${g} a la variable goles.`,fila(memoria(g))],
+          [2,`¡Gol! Suma 1 al valor anterior, ${g}. Ahora goles vale ${g+1}.`,fila(caja('Antes',g),'+ 1',flecha,memoria(g+1))],
+          [3,`La instrucción print muestra ${g+1}. La variable conserva ese valor.`,fila(memoria(g+1),flecha,caja('Pantalla',g+1))]
         ]
       };
     });
@@ -107,8 +107,8 @@ window.recorridos = (() => {
     return `<div class="rv-memoria">${nombre} = <b>${valor}</b></div>`;
   }
 
-  recorrido(2,'Sigue el recorrido de un for','Cada vuelta usa el siguiente partido. Sigue la casilla marcada y fíjate en el total.',
-    ['Ganó primero','Empató primero','Perdió primero'],i=>{
+  recorrido(2,'Cómo funciona un bucle for','Elige el orden de los resultados. ¿Cambiará el total si la victoria llega al final?',
+    ['3, 1, 0','1, 0, 3','0, 3, 1'],i=>{
       const puntos = [[3,1,0],[1,0,3],[0,3,1]][i];
       const pista = (j,total) => fila(...puntos.map((n,k)=>caja('P'+(k+1),n,k===j)))+salidaMemoria('total',total);
       const pasos = [[1,'Antes de empezar, el total vale cero. Cada partido aportará 3, 1 o 0 puntos.',pista(-1,0)]];
@@ -118,7 +118,7 @@ window.recorridos = (() => {
         pasos.push([3,`La línea con sangría está dentro del bucle. Suma ${total} + ${n} y guarda ${total+n}.`,pista(j,total+n)]);
         total+=n;
       });
-      pasos.push([4,'Se acabó la lista. print está fuera del bucle, así que muestra el total una sola vez.',pista(-1,total)+salida(total)]);
+      pasos.push([4,'El orden cambia, pero siempre sumas 4 puntos. La línea print está fuera del bucle y solo se ejecuta una vez.',pista(-1,total)+salida(total)]);
       return {codigo:['total = 0',`for p in [${puntos.join(', ')}]:`,'    total = total + p','print(total)'],pasos};
     });
 
@@ -146,18 +146,18 @@ window.recorridos = (() => {
         codigo:['reales = "LVELLE"',`regla = "${apuesta}"`,'aciertos = reales.count(regla)','print(round(aciertos / len(reales) * 100, 1))'],
         pasos:[
           [1,'Estas seis letras guardan los resultados reales de una liga de ejemplo.',tira(false)],
-          [2,`El modelo más sencillo pronostica ${apuesta} en los seis partidos. Esta es la marca que intentaremos superar.`,tira(false)+salidaMemoria('regla',apuesta)],
+          [2,`Con esta regla pronosticas ${apuesta} en los seis partidos. Esta es la marca que intentaremos superar.`,tira(false)+salidaMemoria('regla',apuesta)],
           [3,`count cuenta cuántas veces apareció ${apuesta}. Tu regla acertó ${n} veces.`,tira(true)],
           [4,`Divide ${n} aciertos entre 6 partidos y multiplica por 100. La exactitud es ${(100*n/6).toFixed(1)} %. Prueba otra regla.`,tira(true)+salida((100*n/6).toFixed(1))]
         ]
       };
     });
 
-  recorrido(5,'Elo aprende de un resultado','El rival tiene 1600 puntos y tú tienes 1400. Elige cómo terminó el partido en cancha neutral.',
+  recorrido(5,'Cómo se actualiza el puntaje Elo','El rival tiene 1600 puntos y tú tienes 1400. Elige cómo terminó el partido en cancha neutral.',
     ['Ganaste','Empataste','Perdiste'],i=>{
       const real = [1,0.5,0][i], esperado = 1/(1+10**0.5);
       const cambio = Math.round(30*(real-esperado));
-      const balance = d => grafico(126,
+      const balance = d => grafico(126, `Tu puntaje es ${1400+d} y el del rival es ${1600-d}.`,
         texto(10,18,'Tú','start')+texto(330,18,'Rival','end')+
         [1400+d,1600-d].map((v,j)=>{
           const x = j?252:88, h = (v-1300)*.19;
@@ -188,7 +188,7 @@ window.recorridos = (() => {
     ['0.7 goles','1.5 goles','2.4 goles'],i=>{
       const tasa = [0.7,1.5,2.4][i], datos = [...simulaciones[i]].map(Number);
       const frecuencias = Array.from({length:7},(_,j)=>datos.filter(n=>n===j).length);
-      const histograma = marcar => grafico(157,
+      const histograma = marcar => grafico(157, frecuencias.map((v,j)=>`${j} goles en ${v} partidos`).join('. '),
         frecuencias.map((n,j)=>{
           const x = 31+46*j, h = n*1.84;
           return `<rect x="${x-15}" y="${114-h}" width="30" height="${h}" rx="4" fill="${marcar&&j>=2?'#169867':'#87a5bf'}"/>
@@ -226,7 +226,7 @@ window.recorridos = (() => {
     return {etiquetas,opciones,...mejor};
   }
   function compararCortes(opciones) {
-    return grafico(139,texto(170,15,'Mezcla de resultados')+
+    return grafico(139, opciones.map(o=>`Corte en ${o.corte}, mezcla ${redondear(o.mezcla)}`).join('. '),texto(170,15,'Mezcla de resultados')+
       opciones.map(({corte,mezcla},j)=>{
         const x = 38+66*j, h = mezcla*165;
         return `<rect x="${x-20}" y="${92-h}" width="40" height="${Math.max(3,h)}" rx="3" fill="${mezcla?'#87a5bf':'#169867'}"/>
@@ -236,7 +236,7 @@ window.recorridos = (() => {
   function muestras(i,mostrarCorte) {
     const {etiquetas,corte} = entrenar(i);
     const x = v => 170+v*.9;
-    return grafico(115, texto(170,15,'Ventaja Elo del local')+
+    return grafico(115, ventajas.map((v,j)=>`Ventaja ${v}, ganó ${etiquetas[j]==='L'?'el local':'la visita'}`).join('. '), texto(170,15,'Ventaja Elo del local')+
       '<path class="rv-eje" d="M12 72H328"/>'+
       ventajas.map((v,j)=>`<circle cx="${x(v)}" cy="50" r="16" fill="${etiquetas[j]==='V'?'#376799':'#08774e'}"/>
         <text x="${x(v)}" y="55" text-anchor="middle" style="fill:white">${etiquetas[j]}</text>${texto(x(v),90,v)}`).join('')+
@@ -244,7 +244,7 @@ window.recorridos = (() => {
   }
   function arbol(corte,x) {
     const local = x>corte;
-    return grafico(155, texto(170,16,`Partido nuevo · ventaja ${x}`)+
+    return grafico(155, `La ventaja es ${x}. El corte está en ${corte}. El árbol elige ${local?'al local':'a la visita'}.`, texto(170,16,`Partido nuevo · ventaja ${x}`)+
       `<rect x="76" y="28" width="188" height="34" class="rv-nodo" rx="10"/>${texto(170,50,`¿Ventaja > ${corte}?`)}`+
       ['Visita','Local'].map((t,j)=>{
         const activo = Boolean(j)===local, cx = j?257:83;
@@ -260,7 +260,7 @@ window.recorridos = (() => {
     'arbol = DecisionTreeClassifier(max_depth=1, random_state=7)',
     'arbol.fit(X, y)'
   ];
-  recorrido(7,'Entrena un árbol de decisión','Usamos seis partidos sin empates. V indica victoria de la visita y L, del local. ¿Cambiará el pronóstico si cambian los resultados?',
+  recorrido(7,'Entrena un árbol de decisión','Usamos seis partidos sin empates. V indica que ganó la visita y L que ganó el local. ¿Cambiará el pronóstico si cambian los resultados?',
     ['2 victorias V','3 victorias V','4 victorias V'],i=>{
       const {corte,predecir,opciones} = entrenar(i);
       const prueba = [-120,-20,15,120], reales = 'VVLL';
@@ -272,14 +272,14 @@ window.recorridos = (() => {
         pasos:[
           [3,'X guarda una pista de cada partido, la ventaja Elo del local. La letra de cada círculo es la respuesta que le damos para aprender.',muestras(i,false)],
           [5,'El árbol prueba cinco cortes entre los seis partidos. Una barra alta significa que se mezclan victorias locales y visitantes. Busca la barra más baja.',compararCortes(opciones)],
-          [5,`fit busca dónde separar los dos grupos con una sola pregunta. Aquí un corte en ${corte} separa perfectamente las seis respuestas.`,muestras(i,true)],
+          [5,`Con fit entrenas el árbol. El corte en ${corte} deja todas las victorias de la visita a la izquierda y las del local a la derecha.`,muestras(i,true)],
           [6,`predict usa el corte con un partido nuevo. Como 15 ${15>corte?'supera':'no supera'} ${corte}, elige ${predecir(15)==='L'?'al local':'a la visita'}.`,arbol(corte,15)],
-          [8,`score compara las predicciones con cuatro resultados que el árbol nunca vio. Acertó ${aciertos} de 4. Entrenar sin errores no garantiza acertar el examen.`,tabla(['Elo','Predijo','Real','¿Acertó?'],prueba.map((x,j)=>[x,resultados[j],reales[j],resultados[j]===reales[j]?'✓':'×']),j=>resultados[j]===reales[j]?'rv-si':'')+salida(aciertos===4?'1.0':aciertos/4)]
+          [8,`Con score mides los aciertos en cuatro partidos que reservaste para la prueba. El árbol acertó ${aciertos} de 4. ¿Qué pasa si cambias las victorias de la visita?`,tabla(['Elo','Predijo','Real','¿Acertó?'],prueba.map((x,j)=>[x,resultados[j],reales[j],resultados[j]===reales[j]?'✓':'×']),j=>resultados[j]===reales[j]?'rv-si':'')+salida(aciertos===4?'1.0':aciertos/4)]
         ]
       };
     });
 
-  recorrido(8,'Aprende una recta con cuatro puntos','Cada punto es un partido. Cambia las amarillas del último partido y observa qué aprende la recta.',
+  recorrido(8,'Ajusta una recta a cuatro puntos','Cada punto es un partido. Cambia las amarillas del último partido. ¿Cuánto cambia la estimación para 18 faltas?',
     ['2 amarillas','4 amarillas','6 amarillas'],i=>{
       const x = [5,10,15,20], y = [1,2,3,2+2*i];
       const mediaX = suma(x)/4, mediaY = suma(y)/4;
@@ -287,7 +287,7 @@ window.recorridos = (() => {
       const b = mediaY-m*mediaX, estimar = n => m*n+b;
       const px = n => 33+n*13.5, py = n => 159-n*20;
       function recta(paso) {
-        return grafico(205,
+        return grafico(205, x.map((v,j)=>`${v} faltas y ${y[j]} tarjetas`).join('. '),
           texto(16,13,'Amarillas','start')+
           serie(4,j=>texto(18,164-j*40,j*2)+`<path class="rv-eje" opacity=".4" d="M33 ${py(j*2)}H320"/>`)+
           serie(5,j=>texto(px(j*5),178,j*5))+texto(170,201,'Faltas')+

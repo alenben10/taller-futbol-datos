@@ -5,8 +5,8 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sesión 3. Datos reales con pandas</title>
-<meta name="claude:search" content="Página de la sesión 3 de un taller de programación con fútbol para un estudiante de secundaria. Enseña a abrir una temporada entera de la Premier League con pandas, filtrar, ordenar, contar, agrupar y graficar. Tiene una máquina de agrupar partidos de la Liga 1 y la misión de encontrar cinco hallazgos. Diseño de camiseta blanca con banda roja y tablero de estadio.">
-<link rel="stylesheet" href="leccion.css">
+<meta name="description" content="Busca cinco datos que te llamen la atención en una liga europea. Explica cada uno con una frase y muestra cómo lo calculaste con una tabla o un gráfico.">
+<link rel="stylesheet" href="leccion.css?v=3">
 <style>
 .reto{border:3px solid var(--ink);border-radius:var(--r);padding:16px;display:grid;gap:12px}
 .reto>p{margin:0}
@@ -54,10 +54,10 @@
 </style>
 
 <link rel="icon" href="balon.svg">
-<link rel="stylesheet" href="taller.css?v=2">
-<script defer src="ejemplos.js"></script>
-<script defer src="recorridos.js"></script>
-<script defer src="taller.js?v=2"></script>
+<link rel="stylesheet" href="taller.css?v=3">
+<script defer src="ejemplos.js?v=3"></script>
+<script defer src="recorridos.js?v=3"></script>
+<script defer src="taller.js?v=3"></script>
 </head>
 <body data-sesion="03">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -67,14 +67,14 @@
 <button data-ejemplos hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ejemplos</button>
 <button id="tema" hidden aria-label="Modo oscuro" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon" aria-hidden="true"><use href="#sun"/></svg></button>
 </nav></div>
-<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 3</span><span>sábado 23 de enero de 2027</span></p><h1>¿Qué esconde una temporada entera?</h1><p class="cab-fin"><b>Al final tendrás</b>cinco hallazgos de una liga europea, cada uno con su código, su gráfico o tabla y una frase con el número.</p><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-03.ipynb">Abrir el cuaderno en Colab</a></div><a href="#en-accion" class="ir-codigo" hidden>Ver el código en acción ↓</a></div>
+<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 3</span><span>sábado 23 de enero de 2027</span></p><h1>¿Qué cuentan los 380 partidos de la Premier?</h1><p class="cab-fin">Busca cinco datos que te llamen la atención en una liga europea. Explica cada uno con una frase y muestra cómo lo calculaste con una tabla o un gráfico.</p><div class="acciones-cab"><a href="#en-accion" class="ir-codigo" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Código en acción</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-03.ipynb">Abrir en Colab</a></div></div></div>
 <div id="muestra" hidden></div></header>
-<details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hoy" aria-current="step">3</li><li class="">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="">5</li><li class="">6</li><li class="">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 3 de 12. Fase 1. Python con datos de fútbol.</p></nav></details>
+<details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hoy" aria-current="step">3</li><li class="">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="">5</li><li class="">6</li><li class="">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 3. Fase 1. Python con datos de fútbol.</p></nav></details>
 <nav class="indice" aria-label="En esta página"><ol><li><a href="#repaso">Repaso</a></li><li hidden><a href="#en-accion">Código en acción</a></li><li><a href="#idea">La idea</a></li><li><a href="#practica">Cuaderno</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
 <main id="contenido">
 <section class="parte" id="repaso" data-toc="Repaso">
-  <h2>Repaso sin mirar</h2>
-  <p>No cuenta para nada. Responde sin mirar tus apuntes. Si fallas, lee el porqué.</p>
+  <h2>Repaso sin apuntes</h2>
+  <p>Practica sin nota. Si te equivocas, lee la explicación y vuelve a intentarlo.</p>
   <div class="repaso-lista">
     <div class="pregunta" id="rq-empate">
       <p class="de">De la sesión 2</p>
@@ -122,7 +122,7 @@
 </section>
 <section class="parte" id="idea" data-toc="La idea">
   <h2>Antes de abrir la tabla</h2>
-  <p class="entrada">Hoy abres en Python una temporada entera de la Premier League 2025-26. Antes, dos cuentas en papel, sin código.</p>
+  <p class="entrada">Antes de abrir la tabla de la Premier League 2025-26 en Python, resuelve dos preguntas en papel.</p>
 
   <div class="reto">
     <p class="tarjeta">Para pensar, 5 minutos en papel</p>
@@ -183,13 +183,13 @@
 
 <section class="parte" id="practica" data-toc="Cuaderno">
   <h2>La Premier en tu cuaderno</h2>
-  <p class="entrada">Ahora la temporada entera: 380 partidos con 132 datos cada uno. Abre el cuaderno de la sesión 3 y ejecuta primero la celda de preparación.</p>
-  <div class="colab"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-03.ipynb">Abrir el cuaderno en Colab</a><p class="colab-nota">Se abre con tu cuenta de Google. Antes de escribir, guarda una copia: Archivo, luego Guardar una copia en Drive.</p></div>
+  <p class="entrada">La tabla contiene 380 partidos y 132 datos por partido. Abre el cuaderno de la sesión 3 y ejecuta la primera celda para preparar los datos.</p>
+  <div class="colab"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-03.ipynb">Abrir el cuaderno en Colab</a><p class="colab-nota">Entra con tu cuenta de Google. En el menú Archivo, elige "Guardar una copia en Drive" antes de escribir.</p></div>
   <p>En cada bloque, predice antes de ejecutar. En esta página solo verás totales y promedios del archivo. Los partidos uno por uno los ves en tu cuaderno.</p>
 
   <article class="bloque" id="b-tabla"><p class="bloque-n"><span>Bloque 1 de 6</span><span class="bloque-barra" style="--p:16.7%" aria-hidden="true"></span></p>
     <h3>Abrir una tabla</h3>
-    <p>pandas es una librería: código que otras personas escribieron para trabajar con tablas. <code>import</code> la trae a tu cuaderno.</p>
+    <p>pandas es una biblioteca de Python para trabajar con tablas. La instrucción <code>import</code> te permite usarla en el cuaderno.</p>
     <p><code>read_csv</code> lee un archivo CSV, que es una tabla escrita como texto con comas entre las columnas. pandas lo abre como una hoja de cálculo. Cada fila es un partido y cada columna es un dato del partido.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Abrir la Premier</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Abrir la Premier"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos</span></span><span class="ln tn"><span class="t-k">import</span> pandas <span class="t-k">as</span> pd</span><span class="ln">URL_PREMIER = (<span class="t-s">&quot;https://www.football-data.co.uk/&quot;</span></span><span class="ln tn">               <span class="t-s">&quot;mmz4281/2526/E0.csv&quot;</span>)</span><span class="ln m tn">premier = pd.read_csv(URL_PREMIER)</span><span class="ln"><span class="t-sg"># 2. Mostrar</span></span><span class="ln tn"><span class="t-b">print</span>(premier.shape)</span><span class="ln"><span class="t-b">print</span>(<span class="t-b">len</span>(premier))</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>pd es el apodo corto de pandas.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>La dirección no entra en una línea. Dos textos seguidos se pegan en uno.</span></li><li style="--l:5"><span class="nl">Línea 5</span><span>Lee el archivo y lo guarda como tabla en premier.</span></li><li style="--l:7"><span class="nl">Línea 7</span><span>shape: filas y columnas.</span></li></ol></div></figure>
     <div class="prediccion" id="p-shape" data-opciones="(132, 380)|*(380, 132)|(20, 380)"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Qué imprime <code>print(premier.shape)</code>? Usa tu cuenta del papel.</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-shape-op" id="p-shape-op1" value="(132, 380)"><label for="p-shape-op1">(132, 380)</label><input type="radio" name="p-shape-op" id="p-shape-op2" value="(380, 132)" data-ok="1"><label for="p-shape-op2">(380, 132)</label><input type="radio" name="p-shape-op" id="p-shape-op3" value="(20, 380)"><label for="p-shape-op3">(20, 380)</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">(380, 132)
@@ -217,11 +217,11 @@
       </ul>
     <p class="fb" aria-live="polite"></p></div>
     <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p><code>head()</code> muestra solo 5 filas. La tabla sigue entera en <code>premier</code>, con sus 380 partidos.</p></aside>
-  <p><a class="bloque-sig" href="#b-columna">Siguiente: bloque 2 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#b-columna">Sigue con el bloque 2<span>Una columna y su promedio</span></a></p></article>
 
   <article class="bloque" id="b-columna"><p class="bloque-n"><span>Bloque 2 de 6</span><span class="bloque-barra" style="--p:33.3%" aria-hidden="true"></span></p>
     <h3>Una columna y su promedio</h3>
-    <p><code>premier["FTHG"]</code> saca una columna entera: los goles del local en los 380 partidos. Funciona como una lista.</p>
+    <p>Con <code>premier["FTHG"]</code> seleccionas una columna de la tabla. Contiene los goles del local en cada uno de los 380 partidos.</p>
     <p><code>.mean()</code> le saca el promedio. Es el mismo <code>sum / len</code> de la sesión 1, en una palabra.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Promedio de goles</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Promedio de goles"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos (ya está premier)</span></span><span class="ln"><span class="t-sg"># 2. Calcular</span></span><span class="ln m tn"><span class="t-b">print</span>(premier[<span class="t-s">&quot;FTHG&quot;</span>].mean())</span><span class="ln tn"><span class="t-b">print</span>(premier[<span class="t-s">&quot;FTAG&quot;</span>].mean())</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>Promedio de goles del local.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>Promedio de goles de la visita.</span></li></ol></div></figure>
     <div class="prediccion" id="p-media" data-opciones="*Mayor|Menor|Igual"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿El promedio de goles del local será mayor, menor o igual que el de la visita?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-media-op" id="p-media-op1" value="Mayor" data-ok="1"><label for="p-media-op1">Mayor</label><input type="radio" name="p-media-op" id="p-media-op2" value="Menor"><label for="p-media-op2">Menor</label><input type="radio" name="p-media-op" id="p-media-op3" value="Igual"><label for="p-media-op3">Igual</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">1.5263157894736843
@@ -242,7 +242,7 @@
       </ul>
     <p class="fb" aria-live="polite"></p></div>
     <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>El nombre de la columna va entre comillas. Sin comillas, <code>premier[FTHG]</code> busca una variable llamada FTHG y sale <code>NameError: name 'FTHG' is not defined</code>.</p></aside>
-  <p><a class="bloque-sig" href="#b-filtro">Siguiente: bloque 3 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#b-filtro">Sigue con el bloque 3<span>Filtrar: quedarse con algunas filas</span></a></p></article>
 
   <article class="bloque" id="b-filtro"><p class="bloque-n"><span>Bloque 3 de 6</span><span class="bloque-barra" style="--p:50.0%" aria-hidden="true"></span></p>
     <h3>Filtrar: quedarse con algunas filas</h3>
@@ -264,7 +264,7 @@
       </ul>
     <p class="fb" aria-live="polite"></p></div>
     <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p>Dentro del filtro van dos signos <code>==</code>. Con uno solo sale <code>SyntaxError: cannot assign to subscript here. Maybe you meant '==' instead of '='?</code></p></aside>
-  <p><a class="bloque-sig" href="#b-ordenar">Siguiente: bloque 4 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#b-ordenar">Sigue con el bloque 4<span>Ordenar y contar</span></a></p></article>
 
   <article class="bloque" id="b-ordenar"><p class="bloque-n"><span>Bloque 4 de 6</span><span class="bloque-barra" style="--p:66.7%" aria-hidden="true"></span></p>
     <h3>Ordenar y contar</h3>
@@ -289,11 +289,11 @@ Name: count, dtype: int64</pre><p class="porque">El local ganó 162, la visita 1
       </ul>
     <p class="fb" aria-live="polite"></p></div>
     <aside class="nota cuidado"><p class="nota-t">Cuidado</p><p><code>value_counts</code> ordena por cuántas veces sale cada valor, no por el valor. Por eso sale H, A, D y no en orden de letras.</p></aside>
-  <p><a class="bloque-sig" href="#b-agrupar">Siguiente: bloque 5 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#b-agrupar">Sigue con el bloque 5<span>Agrupar: una tablita por equipo</span></a></p></article>
 
   <article class="bloque" id="b-agrupar"><p class="bloque-n"><span>Bloque 5 de 6</span><span class="bloque-barra" style="--p:83.3%" aria-hidden="true"></span></p>
     <h3>Agrupar: una tablita por equipo</h3>
-    <p><code>groupby</code> separa los partidos en montones, uno por equipo. Después eliges una columna y sacas el promedio de cada montón.</p>
+    <p>Usa <code>groupby</code> para reunir los partidos de cada equipo. Después elige una columna y calcula el promedio de cada grupo.</p>
     <p>Pruébalo con 25 partidos de la Liga 1: los de local de Alianza Lima, Universitario y Sporting Cristal en el Apertura 2026. Toca los botones en orden.</p>
 
     <div class="mq" id="mq">
@@ -349,7 +349,7 @@ Name: amarillas, dtype: float64
       </ul>
     <p class="fb" aria-live="polite"></p></div>
     <aside class="nota idea"><p class="nota-t">Idea clave</p><p>Un promedio hecho con pocos partidos engaña. Antes de creerle a un promedio, mira de cuántos partidos sale.</p></aside>
-  <p><a class="bloque-sig" href="#b-graficos">Siguiente: bloque 6 de 6</a></p></article>
+  <p><a class="bloque-sig" href="#b-graficos">Sigue con el bloque 6<span>Gráficos: barras e histograma</span></a></p></article>
 
   <article class="bloque" id="b-graficos"><p class="bloque-n"><span>Bloque 6 de 6</span><span class="bloque-barra" style="--p:100.0%" aria-hidden="true"></span></p>
     <h3>Gráficos: barras e histograma</h3>
@@ -396,7 +396,7 @@ Name: count, dtype: int64</pre><p class="porque">La barra de 3 goles es la más 
 
 <section class="parte" id="ejemplo" data-toc="Ejemplo">
   <h2>Ordena, completa y escribe</h2>
-  <p class="entrada">Primero ordenas código ya escrito. Después llenas huecos. En la misión escribes el tuyo.</p>
+  <p class="entrada">Ordena las líneas del ejemplo y completa las que faltan. En la misión escribirás tu propio programa.</p>
 
   <div class="parsons" id="pz-chelsea" data-solucion="[[&quot;chelsea = premier[premier[\&quot;AwayTeam\&quot;] == \&quot;Chelsea\&quot;]&quot;], [&quot;promedio = chelsea[\&quot;FTAG\&quot;].mean()&quot;], [&quot;promedio = round(promedio, 2)&quot;], [&quot;print(f\&quot;Chelsea metió {promedio} goles de visita\&quot;)&quot;]]"><p class="tarjeta">Ordena el código</p><p>Ordena las líneas para que el programa imprima cuántos goles metió Chelsea por partido de visita. Una línea sobra.</p><div class="pz"><div><p class="pz-t" id="pz-chelsea-tb">Líneas para usar</p><ol class="pz-banco" aria-labelledby="pz-chelsea-tb"><li data-d="0"><button type="button" class="pz-l" data-t="promedio = chelsea[&quot;FTAG&quot;].mean()">promedio = chelsea[&quot;FTAG&quot;].mean()</button></li><li data-d="1"><button type="button" class="pz-l" data-t="chelsea = premier[&quot;AwayTeam&quot;] == &quot;Chelsea&quot;">chelsea = premier[&quot;AwayTeam&quot;] == &quot;Chelsea&quot;</button></li><li data-d="0"><button type="button" class="pz-l" data-t="print(f&quot;Chelsea metió {promedio} goles de visita&quot;)">print(f&quot;Chelsea metió {promedio} goles de visita&quot;)</button></li><li data-d="0"><button type="button" class="pz-l" data-t="chelsea = premier[premier[&quot;AwayTeam&quot;] == &quot;Chelsea&quot;]">chelsea = premier[premier[&quot;AwayTeam&quot;] == &quot;Chelsea&quot;]</button></li><li data-d="0"><button type="button" class="pz-l" data-t="promedio = round(promedio, 2)">promedio = round(promedio, 2)</button></li></ol></div><div><p class="pz-t" id="pz-chelsea-tp">Tu programa</p><ol class="pz-prog" aria-labelledby="pz-chelsea-tp"></ol></div></div><div class="pz-mover acciones" hidden><button type="button" class="sec pz-sube">Subir</button><button type="button" class="sec pz-baja">Bajar</button><button type="button" class="sec pz-quita">Devolver arriba</button></div><div class="acciones"><button type="button" class="pz-check">Comprobar</button><button type="button" class="sec pz-reset">Empezar de nuevo</button></div><p class="fb pz-fb" aria-live="polite"></p><p class="pz-porque" hidden>Primero el filtro, después el promedio, después el redondeo y al final el print. Imprime Chelsea metió 1.68 goles de visita. La línea sin premier[ ] afuera da la columna de True y False, no las filas.</p></div>
 
@@ -432,7 +432,7 @@ Ganó 9 de 19 fuera</pre>
 
 <section class="parte campo" id="mision" data-toc="Misión">
   <h2>Misión para el sábado 30 de enero</h2>
-  <p class="entrada">Esta semana buscas cinco hallazgos en una temporada entera de una liga europea. Un hallazgo es un número que nadie te contó, con su prueba en código.</p>
+  <p class="entrada">Busca cinco datos de una temporada de una liga europea. Por cada dato, escribe una frase con el resultado e incluye el código que usaste para calcularlo.</p>
 
   <div class="niveles">
     <div class="nivel" data-nivel="calentamiento"><header class="nivel-cab"><h3>Calentamiento</h3><p>1 hora. Obligatorio</p></header>
@@ -504,7 +504,7 @@ Ganó 9 de 19 fuera</pre>
 <pre class="texto">Soy estudiante de 14 años y aprendo pandas con datos de fútbol. Mi tabla tiene estas columnas: HomeTeam, AwayTeam, FTHG, FTAG, FTR, HY, AY, HR, AR, HS, AS, HST, AST, HC, AC, Referee. Proponme 5 preguntas curiosas que se puedan responder con estas columnas. No me des el código.</pre>
 </div>
         <p>Elige las que te gusten. Pueden ser dos de tus cinco hallazgos. Si una pregunta necesita un dato que no está en esas columnas, como los minutos de los goles, descártala. Descarta también las que necesitan dos condiciones a la vez.</p>
-        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -560,7 +560,7 @@ Mi intento hasta ahora:
 <div class="codigo-bar"><span>Mensaje para tu asistente</span><button type="button" data-copiar>Copiar</button></div>
 <pre class="texto">¿Mi código responde la pregunta? No lo corrijas. Si hay un error, dime en qué línea mirar.</pre>
 </div>
-        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 1, de la pregunta al código</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 1, de la pregunta al código</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -588,7 +588,7 @@ Mi pregunta es: [escribe aquí la pregunta de tu hallazgo]
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 2, los gráficos</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 2, los gráficos</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -614,7 +614,7 @@ Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier Lea
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 3, la frase con el número</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 3, la frase con el número</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -649,7 +649,7 @@ Mi intento hasta ahora:
         <h4>Premier contra LaLiga</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Carga LaLiga 2025-26 cambiando <code>E0</code> por <code>SP1</code> en la dirección. Compara las dos ligas en goles por partido, amarillas por partido y porcentaje de victorias del local.</p>
         <p>¿Cuál de las dos es más "de local"? ¿Cuál saca más tarjetas?</p>
-        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -681,7 +681,7 @@ Mi intento hasta ahora:
         <p>El cuaderno trae la Liga 1 2026 como tabla <code>liga1</code>, con las columnas torneo, local, visita, goles_local y goles_visita.</p>
         <p>Rehaz con filtros lo que en la sesión 2 hiciste con un for: ¿cuántos partidos ganó el local en el Apertura? Filtra dos veces, primero el torneo y después la victoria. Si te sale 82 de 153, coincide con tu for.</p>
         <p>Después usa <code>groupby("local")</code> para ver qué equipo metió más goles por partido en casa en todo el año.</p>
-        <details class="prompt-ej"><summary>Prompt para tu IA</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -716,7 +716,7 @@ Mi intento hasta ahora:
         <h4>Rojas, córners y el equipo más amonestado</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Crea las columnas <code>rojas</code> y <code>corners</code> sumando local y visita. Las rojas son HR y AR. Los córners son HC y AC. ¿Cuántas rojas hubo? ¿En cuántos partidos hubo dos? ¿Qué equipo saca más córners de local?</p>
         <p>Reto: ¿qué equipo recibió más amarillas en toda la temporada? Suma <code>premier.groupby("HomeTeam")["HY"].sum()</code> con <code>premier.groupby("AwayTeam")["AY"].sum()</code>. pandas junta los equipos por su nombre.</p>
-        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 1, rojas y córners</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 1, rojas y córners</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -746,7 +746,7 @@ Después quiero saber cuántas rojas hubo en toda la temporada, en cuántos part
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Prompt para tu IA. Paso 2, el equipo más amonestado</summary><p>Primero intenta 10 minutos sin ayuda. Si sigues atascado, copia este mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 2, el equipo más amonestado</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -787,7 +787,7 @@ Mi intento hasta ahora:
 
 <section class="parte" id="ayuda" data-toc="Ayuda">
   <h2>Ayuda</h2>
-  <aside class="reglas" id="reglas-ia"><h3>Cómo usar tu asistente de IA</h3><p>Sirve cualquier asistente que puedas usar con tu cuenta. Estas siete reglas valen para todos.</p><ol><li><span><b>Primero tú.</b> Intenta 10 minutos y anota qué crees que pasa antes de preguntar.</span></li><li><span><b>Pide pistas y no soluciones.</b> Pega tu intento y el error, y pregunta dónde mirar.</span></li><li><span><b>La regla de explicar.</b> No te quedes con una línea que no puedas explicar en voz alta. Alen elegirá dos líneas al azar en la próxima reunión.</span></li><li><span><b>Escribe, no pegues.</b> En la parte de código tecleas tú. Copiar y pegar solo vale en la parte con IA libre.</span></li><li><span><b>La IA se equivoca.</b> Ejecuta el código y comprueba un resultado a mano.</span></li><li><span><b>Hazte preguntar.</b> Termina cada conversación pidiendo tres preguntas de repaso.</span></li><li><span><b>Bitácora.</b> Anota en el cuaderno una línea por conversación: qué preguntaste y qué aprendiste.</span></li></ol><p class="prompt-t">Cada ejercicio con IA de la misión trae su propio prompt, listo para copiar. Para cualquier otra duda, pega este mensaje al empezar la conversación y completa las dos últimas partes:</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><p>Puedes usar el asistente de IA que tengas disponible. Sigue estas siete reglas.</p><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -805,8 +805,8 @@ Mi problema:
 [Escribe aquí tu problema con tus palabras]
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>El mensaje le pide a tu asistente que haga de tutor socrático: te enseña con preguntas en lugar de darte la respuesta. Puedes escribirle "muestra mi progreso", "más fácil" o "más difícil". Con "guarda el estado" te da un bloque de texto para seguir otro día en una conversación nueva.</p></aside>
-  <aside class="atasco" id="atasco"><h3>Si te atascas</h3><ol><li><span><b>La regla de los 15 minutos.</b> Si llevas 15 minutos en lo mismo, para. Lee otra vez el error, despacio.</span></li><li><span><b>Busca tu error aquí.</b> Estos son los tres más probables esta semana.<dl class="errores">
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Este mensaje le pide al asistente que te guíe con preguntas. Puedes escribirle "muestra mi progreso", "más fácil" o "más difícil". Con "guarda el estado" te da un bloque de texto para seguir otro día en una conversación nueva.</p></details></aside>
+  <aside class="atasco" id="atasco"><h3>Si te atascas</h3><ol><li><span>Si llevas 15 minutos sin avanzar, haz una pausa. Vuelve a leer el mensaje de error.</span></li><li><span>Busca tu mensaje entre estos tres errores frecuentes esta semana.<dl class="errores">
       <dt>KeyError: 'Hometeam'</dt>
       <dd>Esa columna no existe. Los nombres distinguen mayúsculas: es HomeTeam, con T mayúscula. Mira los nombres exactos con print(premier.columns).</dd>
       <dt>NameError: name 'pd' is not defined. Did you mean: 'id'?</dt>
@@ -881,390 +881,12 @@ Mi intento hasta ahora:
 </main>
 <footer class="pie">
 <div class="pie-in">
-<p>Taller de fútbol y datos, verano 2027. Sesión 3 de 12.</p>
-<p>Esta página guarda tus respuestas y tus marcas solo en este navegador. Nadie más las ve.</p>
+<a href="index.html#sesiones">Volver a las sesiones</a>
+<p>Taller de fútbol y datos, verano 2027. Sesión 3.</p>
+<p>Tus respuestas y tus marcas se guardan en este navegador. Si compartes el dispositivo, otra persona que use el mismo perfil podrá verlas.</p>
 </div>
 </footer>
-<script>
-/* Taller de fútbol y datos. Comportamiento común a las 13 páginas.
-   Cada componente arranca dentro de su propio try, así un error en uno
-   no apaga los demás. La página funciona sin localStorage. */
-{
-const doc = document, raiz = doc.documentElement;
-raiz.classList.add('js');
-const SES = doc.body.dataset.sesion || 'xx';
-const PRE = 'taller-lean:s' + SES + ':';
-
-/* Memoria del navegador, siempre dentro de try */
-let hayMemoria = false;
-try {
-  const k = PRE + '__prueba';
-  localStorage.setItem(k, '1'); localStorage.removeItem(k); hayMemoria = true;
-} catch (e) { hayMemoria = false; }
-const get = (id, def) => {
-  if (!hayMemoria) return def;
-  try { const v = localStorage.getItem(PRE + id); return v === null ? def : JSON.parse(v); }
-  catch (e) { return def; }
-};
-const set = (id, v) => {
-  if (!hayMemoria) return;
-  try { localStorage.setItem(PRE + id, JSON.stringify(v)); } catch (e) {}
-};
-const del = (id) => {
-  if (!hayMemoria) return;
-  try { localStorage.removeItem(PRE + id); } catch (e) {}
-};
-
-/* Normaliza texto para comparar respuestas */
-const norm = s => String(s).toLowerCase().normalize('NFD')
-  .replace(/[\u0300-\u036f]/g, '').replace(/[\u201c\u201d]/g, '"')
-  .replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
-const sinEspacios = s => norm(s).replace(/\s+/g, '');
-const numero = s => {
-  const t = String(s).trim().replace(/\s|%/g, '').replace(',', '.');
-  return t === '' || isNaN(+t) ? null : +t;
-};
-
-/* Copiar con plan B: si el portapapeles falla, selecciona el texto */
-const copiar = (texto, nodo, aviso) => {
-  const plan = () => {
-    try {
-      const r = doc.createRange(); r.selectNodeContents(nodo);
-      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-    } catch (e) {}
-    if (aviso) aviso('Texto seleccionado. Cópialo con Ctrl+C o con el menú de tu celular.');
-  };
-  try {
-    if (!navigator.clipboard || !navigator.clipboard.writeText) { plan(); return; }
-    navigator.clipboard.writeText(texto).then(
-      () => { if (aviso) aviso('Copiado.'); }, plan);
-  } catch (e) { plan(); }
-};
-
-const textoDeCodigo = pre => [...pre.querySelectorAll('.ln')].map(l => {
-  const c = l.cloneNode(true);
-  c.querySelectorAll('input.hueco').forEach(i => i.replaceWith(i.value || '____'));
-  return c.textContent;
-}).join('\n');
-
-const avisador = (cont, cls) => {
-  let p = cont.querySelector('.' + cls);
-  return msg => {
-    if (!p) { p = doc.createElement('p'); p.className = cls; p.setAttribute('aria-live', 'polite'); cont.appendChild(p); }
-    p.textContent = msg;
-  };
-};
-
-const arranca = (nombre, fn) => { try { fn(); } catch (e) { console.error('Componente ' + nombre, e); } };
-
-/* 1. Campos que se guardan solos: todo input, textarea o select con id */
-arranca('campos', () => {
-  doc.querySelectorAll('main input[id], main textarea[id], main select[id]').forEach(el => {
-    if (el.hasAttribute('data-no-guardar')) return;
-    const v = get('campo:' + el.id);
-    if (v !== undefined) {
-      if (el.type === 'checkbox' || el.type === 'radio') el.checked = !!v;
-      else el.value = v;
-    }
-    const guarda = () => {
-      if (el.type === 'radio') {
-        doc.querySelectorAll('input[type=radio][name="' + el.name + '"]').forEach(r => { if (r.id) set('campo:' + r.id, r.checked); });
-      } else set('campo:' + el.id, el.type === 'checkbox' ? el.checked : el.value);
-    };
-    el.addEventListener('change', guarda);
-    if (el.type !== 'checkbox' && el.type !== 'radio') el.addEventListener('input', guarda);
-  });
-});
-
-/* 2. Botones de copiar en código y en el mensaje inicial de IA */
-arranca('copiar', () => {
-  doc.querySelectorAll('[data-copiar]').forEach(b => {
-    const caja = b.closest('.codigo, .prompt');
-    if (!caja) return;
-    const pre = caja.querySelector('pre');
-    const aviso = avisador(caja, 'copiado-aviso');
-    b.addEventListener('click', () => {
-      const t = caja.classList.contains('codigo') ? textoDeCodigo(pre) : pre.textContent;
-      copiar(t, pre, aviso);
-    });
-  });
-});
-
-/* 3. Cajas de predicción: primero comprometerse, después ver la salida */
-arranca('prediccion', () => {
-  doc.querySelectorAll('.prediccion[id]').forEach(box => {
-    const btn = box.querySelector('.pred-ver');
-    const real = box.querySelector('.pred-real');
-    const tu = box.querySelector('.pred-tu');
-    const fb = box.querySelector('.pred-fb');
-    const campo = () => {
-      const t = box.querySelector('textarea, input[type=text]');
-      if (t) return t.value.trim();
-      const r = box.querySelector('input[type=radio]:checked');
-      return r ? r.value : '';
-    };
-    const muestra = () => {
-      const v = campo();
-      box.classList.add('vista');
-      if (real) real.hidden = false;
-      if (tu) tu.textContent = 'Tú dijiste: ' + v;
-      const salida = box.querySelector('.salida');
-      if (fb && salida) {
-        const r = box.querySelector('input[type=radio]:checked');
-        const igual = r ? r.dataset.ok === '1'
-          : sinEspacios(v) === sinEspacios(salida.textContent);
-        fb.className = 'fb pred-fb ' + (igual ? 'ok' : '');
-        fb.textContent = igual ? 'Coincide con tu predicción.'
-          : 'Compara tu predicción con la salida. Busca la línea que hace la diferencia.';
-      }
-      btn.textContent = 'Salida a la vista';
-      btn.disabled = true;
-    };
-    if (get('pred:' + box.id) && campo()) muestra();
-    btn.addEventListener('click', () => {
-      if (!campo()) {
-        fb.className = 'fb pred-fb no';
-        fb.textContent = 'Primero escribe o elige lo que crees. Equivocarte aquí no cuenta para nada.';
-        const f = box.querySelector('textarea, input'); if (f) f.focus();
-        return;
-      }
-      set('pred:' + box.id, 1);
-      muestra();
-    });
-  });
-});
-
-/* 4. Opción múltiple: respuesta inmediata con la razón, sin puntaje */
-arranca('pregunta', () => {
-  doc.querySelectorAll('.pregunta').forEach(q => {
-    const fb = q.querySelector('.fb');
-    q.querySelectorAll('.op').forEach(op => {
-      op.addEventListener('click', () => {
-        const bien = op.dataset.ok === '1';
-        q.querySelectorAll('.op').forEach(o => { o.removeAttribute('data-r'); o.setAttribute('aria-pressed', 'false'); });
-        op.dataset.r = bien ? 'ok' : 'no';
-        op.setAttribute('aria-pressed', 'true');
-        const porque = op.parentElement.querySelector('.porque');
-        fb.className = 'fb ' + (bien ? 'ok' : 'no');
-        fb.innerHTML = '';
-        const b = doc.createElement('b');
-        b.textContent = bien ? 'Sí. ' : 'Todavía no. ';
-        fb.appendChild(b);
-        fb.appendChild(doc.createTextNode(porque ? porque.textContent : ''));
-      });
-    });
-  });
-});
-
-/* 5. Respuesta corta: texto o número, con tolerancia */
-arranca('respuesta', () => {
-  doc.querySelectorAll('.respuesta[id]').forEach(r => {
-    const inp = r.querySelector('input');
-    const fb = r.querySelector('.fb');
-    const ver = r.querySelector('.resp-ver');
-    const porque = r.querySelector('.porque');
-    const acepta = (r.dataset.acepta || '').split('|');
-    const tol = +(r.dataset.tolerancia || 0);
-    let intentos = 0;
-    const revisa = () => {
-      const v = inp.value;
-      if (!v.trim()) { fb.className = 'fb no'; fb.textContent = 'Escribe tu respuesta primero.'; return; }
-      let bien;
-      if (r.dataset.tipo === 'numero') {
-        const n = numero(v);
-        bien = n !== null && acepta.some(a => Math.abs(n - numero(a)) <= tol + 1e-9);
-      } else bien = acepta.some(a => sinEspacios(a) === sinEspacios(v));
-      intentos++;
-      fb.className = 'fb ' + (bien ? 'ok' : 'no');
-      fb.textContent = bien ? 'Sí. ' + (porque ? porque.textContent : '')
-        : (r.dataset.pista && intentos === 1 ? 'Todavía no. Pista: ' + r.dataset.pista : 'Todavía no. Revisa la cuenta paso a paso.');
-      if (!bien && intentos >= 2 && ver) ver.hidden = false;
-    };
-    r.querySelector('.resp-ok').addEventListener('click', revisa);
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); revisa(); } });
-    if (ver) ver.addEventListener('click', () => {
-      fb.className = 'fb';
-      fb.textContent = 'Respuesta: ' + acepta[0] + '. ' + (porque ? porque.textContent : '');
-    });
-  });
-});
-
-/* 6. Huecos en ejemplos incompletos */
-arranca('huecos', () => {
-  doc.querySelectorAll('.codigo[data-huecos]').forEach(c => {
-    const btn = c.querySelector('.huecos-ok');
-    const fb = c.querySelector('.huecos-fb');
-    btn.addEventListener('click', () => {
-      const hs = [...c.querySelectorAll('input.hueco')];
-      let buenos = 0, vacios = 0;
-      hs.forEach(h => {
-        h.classList.remove('ok', 'no');
-        if (!h.value.trim()) { vacios++; return; }
-        const ok = h.dataset.acepta.split('|').some(a => sinEspacios(a) === sinEspacios(h.value));
-        h.classList.add(ok ? 'ok' : 'no'); if (ok) buenos++;
-      });
-      const malos = hs.length - buenos;
-      fb.textContent = vacios ? (vacios === 1 ? 'Te falta llenar 1 hueco.' : 'Te faltan llenar ' + vacios + ' huecos.')
-        : !malos ? 'Todos los huecos están bien. Ahora escríbelo ' + (window.TL_EDITOR || 'en Colab') + ' y ejecútalo.'
-        : malos === 1 ? 'Hay 1 hueco que no coincide. Está marcado en rojo.'
-        : 'Hay ' + malos + ' huecos que no coinciden. Están marcados en rojo.';
-    });
-  });
-});
-
-/* 7. Problemas de Parsons: tocar para mover, teclado para ordenar */
-arranca('parsons', () => {
-  doc.querySelectorAll('.parsons[id]').forEach(pz => {
-    const banco = pz.querySelector('.pz-banco');
-    const prog = pz.querySelector('.pz-prog');
-    const fb = pz.querySelector('.pz-fb');
-    const mover = pz.querySelector('.pz-mover');
-    const lineas = [...banco.querySelectorAll('li')];
-    const original = lineas.slice();
-    let sel = null;
-    const vacio = (ol, txt) => {
-      const v = ol.querySelector('.pz-vacio');
-      const hay = ol.querySelectorAll('li:not(.pz-vacio)').length > 0;
-      if (!hay && !v) { const p = doc.createElement('li'); p.className = 'pz-vacio'; p.textContent = txt; ol.appendChild(p); }
-      if (hay && v) v.remove();
-    };
-    const refresca = () => {
-      vacio(banco, 'Ya usaste todas las líneas.');
-      vacio(prog, 'Toca una línea de arriba para ponerla aquí.');
-      prog.querySelectorAll('.pz-l').forEach(b => b.setAttribute('aria-pressed', b === sel ? 'true' : 'false'));
-      mover.hidden = !sel;
-      prog.querySelectorAll('li').forEach(li => li.classList.remove('mal'));
-    };
-    const elegir = b => { sel = b; refresca(); if (b) b.focus(); };
-    const mueve = d => {
-      if (!sel) return;
-      const li = sel.parentElement;
-      if (d < 0 && li.previousElementSibling) prog.insertBefore(li, li.previousElementSibling);
-      if (d > 0 && li.nextElementSibling) prog.insertBefore(li.nextElementSibling, li);
-      sel.focus(); fb.textContent = ''; refresca();
-    };
-    const quita = () => {
-      if (!sel) return;
-      const li = sel.parentElement;
-      const i = original.indexOf(li);
-      const despues = original.slice(i + 1).find(x => x.parentElement === banco);
-      banco.insertBefore(li, despues || null);
-      const b = sel; sel = null; refresca(); b.focus(); fb.textContent = '';
-    };
-    lineas.forEach(li => {
-      const b = li.querySelector('.pz-l');
-      b.addEventListener('click', () => {
-        if (li.parentElement === banco) {
-          prog.appendChild(li); fb.textContent = ''; elegir(b);
-        } else elegir(sel === b ? null : b);
-      });
-      b.addEventListener('keydown', e => {
-        if (li.parentElement !== prog) return;
-        if (e.key === 'ArrowUp') { e.preventDefault(); sel = b; mueve(-1); }
-        else if (e.key === 'ArrowDown') { e.preventDefault(); sel = b; mueve(1); }
-        else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); sel = b; quita(); }
-      });
-    });
-    pz.querySelector('.pz-sube').addEventListener('click', () => mueve(-1));
-    pz.querySelector('.pz-baja').addEventListener('click', () => mueve(1));
-    pz.querySelector('.pz-quita').addEventListener('click', quita);
-    pz.querySelector('.pz-reset').addEventListener('click', () => {
-      original.forEach(li => banco.appendChild(li)); sel = null; fb.textContent = ''; fb.className = 'fb pz-fb'; refresca();
-    });
-    pz.querySelector('.pz-check').addEventListener('click', () => {
-      const r = revisarParsons(pz, [...prog.querySelectorAll('li:not(.pz-vacio)')]);
-      fb.className = 'fb pz-fb ' + (r.ok ? 'ok' : 'no');
-      fb.textContent = r.msg;
-      if (r.mal) r.mal.classList.add('mal');
-    });
-    refresca();
-  });
-});
-
-/* Revisión de Parsons. Compara el texto de cada línea, así dos líneas
-   iguales valen lo mismo. Las líneas con el mismo grupo (data-g)
-   pueden ir en cualquier orden entre ellas. */
-function revisarParsons(pz, usadas) {
-  const sol = JSON.parse(pz.dataset.solucion);
-  const total = sol.length;
-  const txt = li => li.querySelector('.pz-l').dataset.t;
-  if (usadas.some(li => li.dataset.d === '1'))
-    return { ok: false, msg: 'Una de tus líneas sobra. Hay una que no debe estar en el programa.', mal: usadas.find(li => li.dataset.d === '1') };
-  if (usadas.length < total)
-    return { ok: false, msg: 'Faltan líneas. Usaste ' + usadas.length + ' de ' + total + '.' };
-  let i = 0;
-  for (const grupo of sol) {
-    const tramo = usadas.slice(i, i + grupo.length);
-    const a = tramo.map(txt).sort().join('\n'), b = grupo.slice().sort().join('\n');
-    if (a !== b) {
-      const k = tramo.findIndex((li, j) => !grupo.includes(txt(li)));
-      const mal = tramo[k < 0 ? 0 : k];
-      return { ok: false, msg: 'El orden no da todavía. Revisa la línea ' + (usadas.indexOf(mal) + 1) + ' de tu programa: ¿puede ir ahí si Python lee de arriba hacia abajo?', mal };
-    }
-    i += grupo.length;
-  }
-  const extra = pz.querySelector('.pz-porque');
-  return { ok: true, msg: 'Correcto. ' + (extra ? extra.textContent : '') };
-}
-
-/* 8. Lista de entregables: cuenta lo marcado */
-arranca('entregables', () => {
-  doc.querySelectorAll('.entregables').forEach(ul => {
-    const cuenta = doc.querySelector('[data-cuenta="' + ul.id + '"]');
-    const act = () => {
-      const cs = ul.querySelectorAll('input[type=checkbox]');
-      const n = [...cs].filter(c => c.checked).length;
-      if (cuenta) cuenta.textContent = n + ' de ' + cs.length + ' listos';
-    };
-    ul.addEventListener('change', act); act();
-  });
-});
-
-/* 9. Notas al costado del código en pantallas anchas: evita que se monten */
-arranca('notas', () => {
-  const notas = [...doc.querySelectorAll('.codigo.con-notas .codigo-notas')];
-  if (!notas.length) return;
-  const acomoda = () => notas.forEach(ol => {
-    let fondo = 0;
-    ol.querySelectorAll('li').forEach(li => {
-      li.style.marginTop = '0px';
-      if (getComputedStyle(li).position !== 'absolute') return;
-      const top = li.offsetTop;
-      if (top < fondo + 8) li.style.marginTop = (fondo + 8 - top) + 'px';
-      fondo = li.offsetTop + li.offsetHeight;
-    });
-    if (getComputedStyle(ol).display === 'block') ol.style.minHeight = (fondo + 12) + 'px';
-    else ol.style.minHeight = '';
-  });
-  const roNotas = new ResizeObserver(acomoda);
-  roNotas.observe(doc.body);
-});
-
-/* 10. Tablas .stack: en el celular cada celda muestra el nombre de su columna */
-const etiquetaTablas = () => {
-  doc.querySelectorAll('table.stack td:not([data-l])').forEach(c => {
-    let i = 0, p = c;
-    while ((p = p.previousElementSibling)) i += p.colSpan;
-    const h = c.closest('table').rows[0].cells[i];
-    c.dataset.l = h ? h.textContent : '';
-  });
-};
-arranca('tablas', etiquetaTablas);
-
-/* API pequeña para el JavaScript propio de cada página */
-window.TL = {
-  sesion: SES, memoria: hayMemoria, get, set, del, copiar, norm,
-  etiquetarTablas: etiquetaTablas,
-  /* Dibuja un gráfico al ancho de su contenedor y lo vuelve a dibujar si cambia */
-  dibujar(el, fn) {
-    const ro = new ResizeObserver(() => { try { fn(el.clientWidth); } catch (e) { console.error(e); } });
-    ro.observe(el);
-  },
-  esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
-};
-}
-
-</script>
+<script src="ejercicios.js"></script>
 <script>
 {
 
