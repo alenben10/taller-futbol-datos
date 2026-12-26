@@ -29,3 +29,9 @@ Abre `docs/index.html` para probar el taller sin instalar nada. El botón **Ejem
 Para revisar todas las actividades desde la portada, añade `?todas` a la dirección. Para ensayar el calendario con una fecha concreta, usa por ejemplo `?hoy=2027-01-10`. El calendario solo controla los enlaces de la portada.
 
 Las actividades están en `docs/ejemplos.js`. El segundo argumento de cada llamada a `ejemplo` indica el identificador del bloque donde aparece. El valor `null` la coloca en la cabecera. La lectura por pasos y el calendario están en `docs/taller.js`. Los estilos compartidos están en `docs/taller.css` y los componentes de las lecciones en `docs/leccion.css`.
+
+## Código en acción
+
+Cada sesión incluye un recorrido en `#en-accion`. Desde la portada, abre **Ejemplos** y elige un recorrido. Para comparar dos casos, avanza hasta la línea que te interesa y cambia una opción. El dibujo y el código se actualizan sin cambiar de paso. **Ver el programa completo** permite copiar el ejemplo y probarlo en Colab.
+
+Los recorridos se definen en `docs/recorridos.js`. Usan datos pequeños de práctica. La sesión 6 reproduce tres simulaciones de NumPy con semilla fija. Las sesiones 7 y 9 calculan un árbol de una sola pregunta y la 8 ajusta una recta por mínimos cuadrados. Los programas correspondientes usan NumPy, pandas o scikit-learn según la actividad.

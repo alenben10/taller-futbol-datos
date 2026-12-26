@@ -132,7 +132,14 @@
   }
 
   const {actividades, montar} = window.ejemplos;
-  const lista = actividades.filter(a => a.sesion <= limite);
+  const recorridos = window.recorridos?.catalogo || [];
+  const actual = recorridos.find(r => r.sesion === sesion);
+  if (actual) {
+    window.recorridos.montar($('.recorrido'), actual);
+    $('#en-accion').hidden = false;
+    $('.ir-codigo').hidden = false;
+    $('.indice a[href="#en-accion"]').parentNode.hidden = false;
+  }
   actividades.filter(a => a.sesion === sesion).forEach(a => {
     let sitio = $('#muestra');
     if (a.bloque) {
@@ -147,9 +154,28 @@
   dialogo.innerHTML = '<div><h2 id="titulo-ejemplos">Ejemplos interactivos</h2><button aria-label="Cerrar">×</button></div><select aria-label="Elige un ejemplo"></select><div></div>';
   document.body.append(dialogo);
   const selector = dialogo.querySelector('select');
-  lista.forEach(a => selector.add(new Option('Sesión ' + a.sesion + ' · ' + a.titulo)));
+  const lista = [];
+  function opciones(titulo, ejemplos) {
+    const grupo = document.createElement('optgroup');
+    grupo.label = titulo;
+    for (const a of ejemplos) {
+      if (a.sesion > limite) continue;
+      lista.push(a);
+      grupo.append(new Option('Sesión ' + a.sesion + ' · ' + a.titulo));
+    }
+    if (grupo.children.length) selector.append(grupo);
+  }
+  opciones('Código en acción', recorridos);
+  opciones('Ejemplos breves', actividades);
   selector.selectedIndex = Math.max(0, lista.findIndex(a => a.sesion === sesion));
-  selector.onchange = () => montar(dialogo.lastChild, lista[selector.selectedIndex]);
+  selector.onchange = () => {
+    const elegido = lista[selector.selectedIndex];
+    const panel = dialogo.lastChild;
+    panel.className = '';
+    if (elegido.crear) window.recorridos.montar(panel, elegido);
+    else montar(panel, elegido);
+    dialogo.scrollTop = 0;
+  };
   dialogo.querySelector('button').onclick = () => dialogo.close();
   document.querySelectorAll('[data-ejemplos]').forEach(b => {
     b.hidden = false;
