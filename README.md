@@ -35,3 +35,16 @@ Las actividades están en `docs/ejemplos.js`. El segundo argumento de cada llama
 Cada sesión incluye un recorrido en `#en-accion`. Desde la portada, abre **Ejemplos** y elige un recorrido. Para comparar dos casos, avanza hasta la línea que te interesa y cambia una opción. El dibujo y el código se actualizan sin cambiar de paso. **Ver el programa completo** permite copiar el ejemplo y probarlo en Colab.
 
 Los recorridos se definen en `docs/recorridos.js`. Usan datos pequeños de práctica. La sesión 6 reproduce tres simulaciones de NumPy con semilla fija. Las sesiones 7 y 9 calculan un árbol de una sola pregunta y la 8 ajusta una recta por mínimos cuadrados. Los programas correspondientes usan NumPy, pandas o scikit-learn según la actividad.
+
+## Laboratorio de fútbol y datos
+
+Abre [el laboratorio](https://alenben10.github.io/taller-futbol-datos/laboratorio.html#jugadores) o usa **Experimentar** al comienzo de una sesión. Las seis actividades funcionan en el navegador con datos de práctica. Al cambiar de actividad o recargar la página se reinicia el experimento.
+
+- En **Clasificación**, alterna entre vecinos, árbol y Random Forest sin mover al jugador. Con el árbol, compara los aciertos de entrenamiento y de prueba al pasar de 4 a 8 preguntas.
+- En **Alineación**, guarda el equipo inicial, cambia a Nico por Isa y luego a Luz por Max. Compara los 25 marcadores posibles con una simulación de 10 000 partidos.
+- En **Python**, cambia `=` por `+=` y observa qué se guarda en cada vuelta del bucle.
+- En **Datos**, sigue un envío desde la tabla original hasta el total de cada participante.
+- En **Elo**, compara dos victorias contra rivales distintos y recalcula la temporada con otro valor de K.
+- En **Regresión**, añade un partido atípico y vuelve a ajustar la recta.
+
+Los cálculos están en `docs/modelos.js` y los experimentos en `docs/laboratorio.js`. Ejecuta `node --test tests/modelos.test.js` para comprobar los modelos sin instalar paquetes.

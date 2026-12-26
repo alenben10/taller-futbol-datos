@@ -54,10 +54,13 @@
 </style>
 
 <link rel="icon" href="balon.svg">
-<link rel="stylesheet" href="taller.css?v=3">
+<link rel="stylesheet" href="taller.css?v=4">
 <script defer src="ejemplos.js?v=3"></script>
 <script defer src="recorridos.js?v=3"></script>
-<script defer src="taller.js?v=3"></script>
+<link rel="stylesheet" href="laboratorio.css?v=1">
+<script defer src="modelos.js?v=1"></script>
+<script defer src="laboratorio.js?v=1"></script>
+<script defer src="taller.js?v=4"></script>
 </head>
 <body data-sesion="03">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -67,11 +70,12 @@
 <button data-ejemplos hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ejemplos</button>
 <button id="tema" hidden aria-label="Modo oscuro" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon" aria-hidden="true"><use href="#sun"/></svg></button>
 </nav></div>
-<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 3</span><span>sábado 23 de enero de 2027</span></p><h1>¿Qué cuentan los 380 partidos de la Premier?</h1><p class="cab-fin">Busca cinco datos que te llamen la atención en una liga europea. Explica cada uno con una frase y muestra cómo lo calculaste con una tabla o un gráfico.</p><div class="acciones-cab"><a href="#en-accion" class="ir-codigo" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Código en acción</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-03.ipynb">Abrir en Colab</a></div></div></div>
-<div id="muestra" hidden></div></header>
+<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 3</span><span>sábado 23 de enero de 2027</span></p><h1>¿Qué cuentan los 380 partidos de la Premier?</h1><p class="cab-fin">Busca cinco datos que te llamen la atención en una liga europea. Explica cada uno con una frase y muestra cómo lo calculaste con una tabla o un gráfico.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-codigo" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Experimentar</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-03.ipynb">Abrir en Colab</a></div></div></div>
+</header>
 <details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hoy" aria-current="step">3</li><li class="">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="">5</li><li class="">6</li><li class="">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 3. Fase 1. Python con datos de fútbol.</p></nav></details>
-<nav class="indice" aria-label="En esta página"><ol><li><a href="#repaso">Repaso</a></li><li hidden><a href="#en-accion">Código en acción</a></li><li><a href="#idea">La idea</a></li><li><a href="#practica">Cuaderno</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
+<nav class="indice" aria-label="En esta página"><ol><li hidden><a href="#laboratorio">Laboratorio</a></li><li><a href="#repaso">Repaso</a></li><li hidden><a href="#en-accion">Código en acción</a></li><li><a href="#idea">La idea</a></li><li><a href="#practica">Cuaderno</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
 <main id="contenido">
+<section class="parte" id="laboratorio" hidden></section>
 <section class="parte" id="repaso" data-toc="Repaso">
   <h2>Repaso sin apuntes</h2>
   <p>Practica sin nota. Si te equivocas, lee la explicación y vuelve a intentarlo.</p>
@@ -119,6 +123,7 @@
 <section class="parte" id="en-accion" data-toc="Código en acción" hidden>
   <h2>Código en acción</h2>
   <div class="recorrido"></div>
+  <details><summary>Práctica breve</summary><div id="muestra" hidden></div></details>
 </section>
 <section class="parte" id="idea" data-toc="La idea">
   <h2>Antes de abrir la tabla</h2>

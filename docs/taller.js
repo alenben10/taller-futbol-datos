@@ -27,6 +27,8 @@
     try { localStorage.setItem('taller-tema', document.documentElement.dataset.theme); } catch {}
   };
 
+  if (document.body.classList.contains('laboratorios')) return;
+
   function calendario() {
     // ?todas abre el calendario completo. ?hoy=2027-01-10 simula otra fecha.
     const params = new URLSearchParams(location.search);
