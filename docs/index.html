@@ -7,10 +7,10 @@
 <title>Taller de fútbol y datos</title>
 <meta name="description" content="Aprende a programar en Python con partidos reales de fútbol. Explora las 13 sesiones del taller y prueba los ejemplos interactivos.">
 <link rel="icon" href="balon.svg">
-<link rel="stylesheet" href="taller.css?v=4">
-<script defer src="ejemplos.js?v=3"></script>
+<link rel="stylesheet" href="taller.css?v=5">
+<script defer src="ejemplos.js?v=4"></script>
 <script defer src="recorridos.js?v=3"></script>
-<script defer src="taller.js?v=4"></script>
+<script defer src="taller.js?v=5"></script>
 </head>
 <body class="inicio">
 <a class="saltar" href="#sesiones">Saltar a las sesiones</a>
@@ -23,9 +23,6 @@
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <g id="adorno">
   <ellipse cx="152" cy="111" rx="58" ry="5" fill="#123c36" opacity=".1"/>
-  <path d="M-12 104Q65 116 70 76C73 51 39 67 56 85Q68 100 93 88M210 53Q225 5 263 27T315 12" stroke="#1f5a48" opacity=".48" stroke-width="2" fill="none" stroke-dasharray="6 7" stroke-linecap="round"/>
-  <path fill="#fff" d="M220 66q1 14 13 15-12 2-13 15-2-13-13-15 11-1 13-15M98 40q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9"/>
-  <path d="M244 58v8m-4-4h8M87 99v8m-4-4h8" fill="none" stroke="#24735d" stroke-width="2.5" stroke-linecap="round"/>
 </g>
 <g id="copa" stroke="#263d36" stroke-linejoin="round" stroke-width="3.5">
  <path d="M126 31H105Q107 62 136 64M174 31h21Q193 62 164 64" fill="none" stroke-width="6"/>
@@ -78,16 +75,15 @@
 <main>
 <header class="portada">
 <div>
-<p class="temporada"><svg class="icon" aria-hidden="true"><use href="#sun"/></svg> Verano 2027</p>
 <h1>Taller de<br>fútbol y <span>datos<svg viewBox="0 0 180 16" aria-hidden="true"><path d="M3 11Q94 -6 177 9Q180 12 175 13Q100 6 7 16Q0 16 3 11" fill="#ffba35"/></svg></span></h1>
-<p>Aprende Python con partidos reales. Calcula los puntos de tu equipo y crea un modelo para pronosticar resultados.</p>
+<p>Aprende Python con partidos reales y crea tu propio modelo de pronósticos.</p>
 <div class="botonera"><a class="principal" href="sesion-00.html">Empezar el taller <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
 <a class="laboratorio-link" href="laboratorio.html#jugadores"><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Abrir laboratorio</a></div>
 </div>
 <img src="futbol.webp" alt="" width="1536" height="1024" fetchpriority="high">
 </header>
 <section id="sesiones">
-<div class="cab-lista"><h2>Sesiones del taller</h2>
+<div class="cab-lista"><h2>Sesiones <span>Verano 2027</span></h2>
 <div class="filtros" role="group" aria-label="Filtrar sesiones" hidden>
 <button aria-pressed="true" data-fase="-1">Todas</button>
 <button aria-pressed="false" data-fase="0">Arranque</button>
@@ -175,7 +171,7 @@
 <h3>Lanzamiento</h3><p>¿Quién ganó la última fecha?</p><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></div>
 </a></li>
 </ul>
-<p class="aviso">Puedes abrir las sesiones anteriores y la próxima. El candado indica qué sesiones se abrirán más adelante.</p>
+<p class="aviso" hidden>Después de cada sesión se abre la siguiente.</p>
 </section>
 </main>
 </body>

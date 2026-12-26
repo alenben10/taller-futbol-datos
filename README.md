@@ -1,6 +1,6 @@
 # Taller de fútbol y datos
 
-Páginas y cuadernos de Google Colab de un taller de programación con datos de fútbol, verano 2027. Hay una página y un cuaderno por sesión.
+Páginas y cuadernos de Google Colab de un taller de programación con datos de fútbol, verano 2027. Hay 13 páginas de sesión y cuadernos para las sesiones 0 a 10.
 
 Las páginas están en https://alenben10.github.io/taller-futbol-datos/
 
@@ -26,7 +26,7 @@ Los datos de la Liga 1 2026 vienen de las tablas de resultados de Wikipedia.
 
 Abre `docs/index.html` para probar el taller sin instalar nada. El botón **Ejemplos** reúne las actividades disponibles hasta esa sesión. Al cambiar un control se actualizan el dibujo, la explicación y el fragmento de **Ver en Python**. Son simulaciones en JavaScript. Para ejecutar Python usa el cuaderno o el entorno indicado en la lección.
 
-Para revisar todas las actividades desde la portada, añade `?todas` a la dirección. Para ensayar el calendario con una fecha concreta, usa por ejemplo `?hoy=2027-01-10`. El calendario solo controla los enlaces de la portada.
+Para revisar todas las actividades desde la portada, añade `?todas` a la dirección. Para ensayar el calendario con una fecha concreta, usa por ejemplo `?hoy=2027-01-10`. El calendario solo controla los enlaces de la portada. Al filtrar las sesiones, la dirección conserva la fase elegida para que puedas compartirla o volver a abrirla.
 
 Las actividades están en `docs/ejemplos.js`. El segundo argumento de cada llamada a `ejemplo` indica el identificador del bloque donde aparece. El valor `null` la coloca en la cabecera. La lectura por pasos y el calendario están en `docs/taller.js`. Los estilos compartidos están en `docs/taller.css` y los componentes de las lecciones en `docs/leccion.css`.
 
@@ -38,7 +38,7 @@ Los recorridos se definen en `docs/recorridos.js`. Usan datos pequeños de prác
 
 ## Laboratorio de fútbol y datos
 
-Abre [el laboratorio](https://alenben10.github.io/taller-futbol-datos/laboratorio.html#jugadores) o usa **Experimentar** al comienzo de una sesión. Las seis actividades funcionan en el navegador con datos de práctica. Al cambiar de actividad o recargar la página se reinicia el experimento.
+Abre [el laboratorio](https://alenben10.github.io/taller-futbol-datos/laboratorio.html#jugadores) o usa **Ir al laboratorio** al comienzo de una sesión. Las seis actividades funcionan en el navegador con datos de práctica. Al cambiar de actividad o recargar la página se reinicia el experimento.
 
 - En **Clasificación**, alterna entre vecinos, árbol y Random Forest sin mover al jugador. Con el árbol, compara los aciertos de entrenamiento y de prueba al pasar de 4 a 8 preguntas.
 - En **Alineación**, guarda el equipo inicial, cambia a Nico por Isa y luego a Luz por Max. Compara los 25 marcadores posibles con una simulación de 10 000 partidos.

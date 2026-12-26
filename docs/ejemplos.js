@@ -30,11 +30,11 @@ window.ejemplos = (() => {
   const goles = [rango('Goles del local',2,0,5),rango('Goles de la visita',1,0,5)];
 
   function montar(sitio, a) {
-    const titulo = sitio.id === 'muestra' ? 'h2' : 'h3';
+    const enDialogo = sitio.closest('dialog');
     sitio.hidden = false;
     sitio.className = 'prueba';
-    sitio.innerHTML = `<div class="prueba-top"><b>Prueba tú</b><button aria-label="Reiniciar ejemplo" title="Reiniciar"><svg class="icon" aria-hidden="true"><use href="#reiniciar"/></svg></button></div>
-      <${titulo}>${a.titulo}</${titulo}><p>${a.reto}</p>
+    sitio.innerHTML = `<div class="prueba-top">${enDialogo ? `<p>${a.reto}</p>` : `<h3>${a.titulo}</h3>`}<button aria-label="Reiniciar ejemplo" title="Reiniciar"><svg class="icon" aria-hidden="true"><use href="#reiniciar"/></svg></button></div>
+      ${enDialogo ? '' : `<p>${a.reto}</p>`}
       <div class="escena"></div>
       <div class="mandos"></div><p class="explica" aria-live="polite"></p>
       <details><summary>Ver en Python</summary><pre></pre></details>`;
@@ -71,7 +71,7 @@ window.ejemplos = (() => {
           mando.append(boton);
         });
       } else {
-        mando.innerHTML = `<span>${c.nombre} <b></b></span><input type="range" min="${c.min}" max="${c.max}" step="${c.paso}" aria-label="${c.nombre}">`;
+        mando.innerHTML = `<span>${c.nombre} <b aria-hidden="true"></b></span><input type="range" min="${c.min}" max="${c.max}" step="${c.paso}">`;
         mando.querySelector('input').oninput = e => { valores[i] = e.target.valueAsNumber; actualizar(); };
       }
       mandos.append(mando);

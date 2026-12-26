@@ -149,7 +149,7 @@ arranca('prediccion', () => {
       opciones.forEach(c => c.removeAttribute('aria-invalid'));
       box.classList.add('vista');
       if (real) real.hidden = false;
-      if (tu) tu.textContent = 'Tú dijiste: ' + v;
+      if (tu) tu.textContent = 'Tu predicción: ' + v;
       const salida = box.querySelector('.salida');
       if (fb && salida) {
         const r = box.querySelector('input[type=radio]:checked');
@@ -166,7 +166,7 @@ arranca('prediccion', () => {
     btn.addEventListener('click', () => {
       if (!campo()) {
         fb.className = 'fb pred-fb no';
-        fb.textContent = 'Escribe o elige tu predicción antes de ver el resultado.';
+        fb.textContent = 'Primero indica tu predicción.';
         opciones.forEach(c => c.setAttribute('aria-invalid','true'));
         opciones[0]?.focus();
         return;
@@ -212,7 +212,7 @@ arranca('respuesta', () => {
     let intentos = 0;
     const revisa = () => {
       const v = inp.value;
-      if (!v.trim()) { inp.setAttribute('aria-invalid','true'); inp.focus(); fb.className = 'fb no'; fb.textContent = 'Escribe una respuesta antes de comprobarla.'; return; }
+      if (!v.trim()) { inp.setAttribute('aria-invalid','true'); inp.focus(); fb.className = 'fb no'; fb.textContent = 'Escribe tu respuesta.'; return; }
       let bien;
       if (r.dataset.tipo === 'numero') {
         const n = numero(v);
@@ -240,7 +240,12 @@ arranca('huecos', () => {
     const btn = c.querySelector('.huecos-ok');
     const fb = c.querySelector('.huecos-fb');
     const hs = [...c.querySelectorAll('input.hueco')];
-    hs.forEach(h => relacionarAviso(h, fb));
+    const lineas = [...c.querySelectorAll('.ln')];
+    hs.forEach((h, i) => {
+      const linea = lineas.indexOf(h.closest('.ln')) + 1;
+      h.setAttribute('aria-label', 'Hueco ' + (i+1) + ', línea ' + linea);
+      relacionarAviso(h, fb);
+    });
     btn.addEventListener('click', () => {
       let buenos = 0, vacios = 0;
       hs.forEach(h => {
@@ -255,8 +260,8 @@ arranca('huecos', () => {
       if (revisar) revisar.focus();
       fb.textContent = vacios ? (vacios === 1 ? 'Te falta llenar 1 hueco.' : 'Te quedan por completar ' + vacios + ' huecos.')
         : !malos ? 'Todos los huecos están bien. Ahora escríbelo ' + (window.TL_EDITOR || 'en Colab') + ' y ejecútalo.'
-        : malos === 1 ? 'Revisa el espacio ' + (hs.indexOf(revisar)+1) + '. Prueba otro valor.'
-        : 'Hay ' + malos + ' errores. Empieza por el espacio ' + (hs.indexOf(revisar)+1) + '.';
+        : malos === 1 ? 'Revisa el hueco ' + (hs.indexOf(revisar)+1) + '. Prueba otro valor.'
+        : 'Hay ' + malos + ' errores. Empieza por el hueco ' + (hs.indexOf(revisar)+1) + '.';
     });
   });
 });
@@ -295,10 +300,16 @@ arranca('parsons', () => {
     const quita = () => {
       if (!sel) return;
       const li = sel.parentElement;
+      li.classList.remove('mal');
       const i = original.indexOf(li);
       const despues = original.slice(i + 1).find(x => x.parentElement === banco);
       banco.insertBefore(li, despues || null);
-      const b = sel; sel = null; refresca(); b.focus(); fb.textContent = '';
+      const b = sel;
+      b.removeAttribute('aria-pressed');
+      sel = null;
+      refresca();
+      b.focus();
+      fb.textContent = '';
     };
     lineas.forEach(li => {
       const b = li.querySelector('.pz-l');
@@ -318,7 +329,12 @@ arranca('parsons', () => {
     pz.querySelector('.pz-baja').addEventListener('click', () => mueve(1));
     pz.querySelector('.pz-quita').addEventListener('click', quita);
     pz.querySelector('.pz-reset').addEventListener('click', () => {
-      original.forEach(li => banco.appendChild(li)); sel = null; fb.textContent = ''; fb.className = 'fb pz-fb'; refresca();
+      original.forEach(li => {
+        li.querySelector('.pz-l').removeAttribute('aria-pressed');
+        li.classList.remove('mal');
+        banco.appendChild(li);
+      });
+      sel = null; fb.textContent = ''; fb.className = 'fb pz-fb'; refresca();
     });
     pz.querySelector('.pz-check').addEventListener('click', () => {
       const r = revisarParsons(pz, [...prog.querySelectorAll('li:not(.pz-vacio)')]);

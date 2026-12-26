@@ -32,14 +32,19 @@
   function acciones(el,fn) {
     el.addEventListener('click',e=>{
       const b = e.target.closest('button[data-op]');
-      if (!b) return;
+      if (!b || b.disabled) return;
       const {op,v=''} = b.dataset;
       fn(op,+v);
-      if (!b.isConnected) $(el,`button[data-op="${op}"][data-v="${v}"]`)?.focus({preventScroll:true});
+      if (!b.isConnected) {
+        const relevo = $(el,`button[data-op="${op}"][data-v="${v}"]`);
+        if (relevo && !relevo.disabled) relevo.focus({preventScroll:true});
+        else if (op==='optimo') $(el,'[data-corte]').focus({preventScroll:true});
+        else if (op==='undo' || op==='add') $(el,'.lx-agregar button:enabled')?.focus({preventScroll:true});
+      }
     });
   }
   function panel(el,titulo,objetivo,principal,lateral,extra='') {
-    el.innerHTML = `<div class="lx-titulo"><div><h2>${titulo}</h2><p>${objetivo}</p></div>${boton('reset','Reiniciar')}</div>
+    el.innerHTML = `<div class="lx-titulo"><h2>${titulo}</h2><p>${objetivo}</p>${boton('reset','Reiniciar')}</div>
       <div class="lx-duo"><div class="lx-principal">${principal}</div><div class="lx-lado">${lateral}</div></div>${extra}`;
   }
   const clases = ['Medio','Defensa','Arquero'];
@@ -63,14 +68,15 @@
       inspeccion=-1; examen=-1; agregar=0; intento=-1;
     }
     iniciar();
-    panel(el,sesion===9?'¿Qué debería mostrar tu app?':'¿En qué posición jugaba?', sesion===9?'Prueba tu app con futbolistas ficticios. Introduce 180 cm y 73 kg. Compara los tres modelos. ¿Qué información mostrarías para que quien la use entienda el desacuerdo?':'Cada punto es un futbolista ficticio. Toca el mapa para colocar a alguien nuevo. ¿Coinciden los tres modelos al ver las mismas medidas?',
+    panel(el,sesion===9?'¿Qué debería mostrar tu app?':'¿En qué posición jugaba?', sesion===9?'Compara los tres modelos con un jugador ficticio de 180 cm y 73 kg. ¿Cómo explicarías las diferencias en tu app?':'Cada punto es un jugador ficticio. Mueve el aro o cambia las medidas y compara las tres predicciones.',
       `<div class="lx-modos"></div>
       <div class="lx-leyenda">${clases.map((_,c)=>etiqueta(c)).join('')}</div>
       <div class="lx-plano"></div>
       <div class="lx-breve"></div>
       <div class="lx-inputs"><label>Estatura (cm)<input type="number" min="160" max="200" step="1" value="180"></label>
       <label>Peso (kg)<input type="number" min="55" max="95" step="1" value="73"></label></div>
-      <p class="lx-pie">El aro negro señala tu jugador. El fondo indica el puesto que el modelo elige en cada zona. La forma de cada punto indica el puesto que ocupó.</p>
+      <p class="lx-aviso" role="status"></p>
+      <p class="lx-pie">El fondo indica la predicción del modelo. La forma de cada punto indica el puesto que ocupó el jugador.</p>
       <div class="lx-param"></div><div class="lx-corte"></div>`,
       `<div class="lx-pred" aria-live="polite"></div><div class="lx-razon"></div>
       <div class="lx-compara"></div>`,
@@ -83,7 +89,7 @@
       <div class="lx-test"></div></section></div>
       <p class="lx-limite"><b>¿Y el puesto ideal?</b> Dos personas con las mismas medidas pueden jugar en puestos distintos. Aquí faltan pistas como los pases, las atajadas y el puesto que prefiere cada jugador. El mapa solo reproduce patrones de esta muestra.</p>
       ${detalle('Cómo se construye el mapa y cómo leer los empates',`<p>El fondo se calcula cada medio centímetro y medio kilo. Vecinos compara distancias contando 1 cm y 1 kg como un paso cada uno. Un árbol busca el corte que menos mezcle las posiciones en los dos grupos, según la impureza de Gini. Repite la búsqueda dentro de cada grupo hasta llegar al límite de profundidad o a un grupo con una sola clase.</p><p>En este Random Forest cada árbol recibe tantas fichas como jugadores hay, sorteadas con repetición. Para cada pregunta sortea una columna y busca dónde cortarla. Cada árbol emite un voto. Los empates se resuelven en el orden medio, defensa, arquero. Las fichas a igual distancia se ordenan por orden de entrada. Los votos miden cuánto coinciden los árboles. Aunque todos voten lo mismo, pueden fallar.</p>`)}
-      <details><summary>Consultar las fichas de entrenamiento</summary><div class="lx-datos"></div></details>`);
+      <details><summary>Consultar las fichas de entrenamiento</summary><div class="lx-datos" tabindex="0" role="region" aria-label="Fichas de entrenamiento"></div></details>`);
     const q = s=>$(el,'.lx-'+s);
     const entradas = el.querySelectorAll('.lx-inputs input');
     function entrenar() {
@@ -206,14 +212,21 @@
         (examen<0?'':`<p><b>Ficha ${examen+1}</b> · ${a} cm, ${b} kg. ¿Dónde jugó?</p>${grupo('intento',clases,intento)}`+
           (intento<0?'':`<p role="status">${intento===casos[examen][2]?'Acertaste.':'Jugaba de '+clases[casos[examen][2]].toLowerCase()+'.'} ${modelos[modo]} ${c===casos[examen][2]?'acertó':'falló'}. Para esta ficha, ${modelos[modo]} eligió ${clases[c].toLowerCase()}.</p>`));
     }
-    function mover(a,b){p=[a,b];examen=-1;intento=-1;pintar()}
+    function mover(a,b){q('aviso').textContent='';p=[a,b];examen=-1;intento=-1;pintar()}
     moverPlano(q('plano'),(u,v)=>mover(160+Math.round(40*u),55+Math.round(40*v)));
     entradas.forEach(n=>{
-      n.oninput=()=>{if(n.value&&n.validity.valid)mover(...Array.from(entradas,t=>t.valueAsNumber))};
-      n.onchange=()=>{if(!n.value||!n.validity.valid)n.value=p[Array.from(entradas).indexOf(n)]};
+      n.oninput=()=>{
+        q('aviso').textContent='';
+        if(n.value&&n.validity.valid)mover(...Array.from(entradas,t=>t.valueAsNumber));
+      };
+      n.onchange=()=>{
+        if(n.value&&n.validity.valid)return;
+        n.value=p[Array.from(entradas).indexOf(n)];
+        q('aviso').textContent=`Usa un número entero entre ${n.min} y ${n.max}. Se mantuvo ${n.value}.`;
+      };
     });
     acciones(el,(op,v)=>{
-      if(op==='reset') iniciar();
+      if(op==='reset'){iniciar();q('aviso').textContent=''}
       if(op==='eje'){
         eje=v;
         const valores=datos.map(d=>d[eje]).sort((a,b)=>a-b);
@@ -252,13 +265,13 @@
     }
     iniciar();
     panel(el,({4:'¿Le ganas a una regla sencilla?',6:'¿Cuántos partidos necesitas?'})[sesion]||'¿Quién entra a la cancha?', ({
-        4:'Imagina que siempre eliges al equipo de casa. ¿Puedes armar una alineación en la que fuera mejor elegir al rival? Comprueba tu idea con 100 partidos.',
-        6:'Elige a tus cinco titulares. Juega primero un partido, luego cien y al final diez mil. ¿Cómo cambia la distancia entre el cálculo y la simulación?'
-      })[sesion]||'Cambia a Nico por Isa. Pierdes ataque, pero Isa y Luz se entienden bien. ¿Qué pasa si después sacas a Luz?',
-      `<div class="lx-campo"></div><p>Elige uno por puesto. Cada ficha muestra ataque y defensa, en ese orden.</p><div class="lx-plantel"></div><div class="lx-breve"></div>`,
+        4:'Arma una alineación que favorezca al visitante y compruébala con 100 partidos.',
+        6:'Simula 1, 100 y 10 000 partidos con el mismo equipo. Compara los resultados con las probabilidades calculadas.'
+      })[sesion]||'Cambia a Nico por Isa y luego a Luz por Max. ¿Cómo cambia la probabilidad de ganar?',
+      `<div class="lx-campo"></div><p>Elige un jugador por puesto. Los números indican ataque y defensa.</p><div class="lx-plantel"></div><div class="lx-breve"></div>`,
       `<div class="lx-balance" aria-live="polite"></div><div class="lx-grupo">${boton('guardar','Guardar para comparar') }${boton('volver','Recuperar equipo')}</div>
        <div class="lx-reglas"></div>`,
-      `<p class="lx-limite"><b>Reglas inventadas para este juego.</b> Cada equipo remata cuatro veces. Cada tiro es independiente. El ataque de tu equipo y la pareja Luz e Isa cambian la puntería. Tu defensa le resta puntería al rival. Prueba las 32 alineaciones posibles.</p>
+      `<p class="lx-limite"><b>Reglas inventadas para este juego.</b> Cada equipo hace cuatro tiros independientes. El ataque de tu equipo y la pareja Luz e Isa cambian la puntería. Tu defensa le resta puntería al rival. Prueba las 32 alineaciones posibles.</p>
        <div class="lx-practica"><section><h3>¿De dónde sale la probabilidad?</h3><p>Cada casilla es un marcador. Tus goles van por filas, los del rival por columnas. Toca una casilla.</p><div class="lx-matriz"></div><div class="lx-calculo" aria-live="polite"></div></section>
        <section><h3>Juega el mismo partido muchas veces</h3><p>Sorteamos un número del 1 al 100 por tiro. Si sale un número igual o menor que la puntería, es gol.</p>
        <div class="lx-grupo">${[1,100,10000].map(n=>boton('simular','Jugar '+dec(n,0),n)).join('')}</div>
@@ -274,7 +287,7 @@
         historial[a>b?0:a===b?1:2]++;
       }
     }
-    function pintar(){
+    function pintar(guardado=false){
       const {once,ataque,defensa,juntos,local,visita,matriz,resultado}=M.partido(titulares);
       const cambio=(resultado[0]-base.resultado[0])*100;
       const posiciones=[[55,137],[156,137],[274,65],[274,205],[410,137]];
@@ -291,8 +304,8 @@
       q('breve').innerHTML=`Ganar · ${pct(resultado[0])} · Empatar · ${pct(resultado[1])}`;
       q('balance').innerHTML=`<h3>¿Cómo podría terminar?</h3><div class="lx-franja">${resultado.map((p,i)=>`<i style="width:${p*100}%;background:${colores[i]}"></i>`).join('')}</div>
         <div class="lx-cifras">${resultado.map((p,i)=>`<div>${resultados[i]}<strong>${pct(p)}</strong></div>`).join('')}</div>
-        <p>Ganar con ${base.once.map(j=>j[0]).join(', ')} · <b>${pct(base.resultado[0])}</b></p>
-        <p>${cambio?`Cambio en la probabilidad de ganar · <b>${signo(cambio)} puntos porcentuales</b>`:'La probabilidad de ganar coincide con la del equipo guardado.'}</p>`;
+        <p>${guardado?'Alineación guardada para comparar':'Equipo de referencia'} · ${base.once.map(j=>j[0]).join(', ')} · <b>${pct(base.resultado[0])}</b> de victoria</p>
+        ${cambio?`<p>Cambio · <b>${signo(cambio)} puntos porcentuales</b></p>`:''}`;
       q('reglas').innerHTML=`<h3>Del equipo a cada tiro</h3><p>Ataque · ${once.map(j=>j[1]).join(' + ')} = <b>${ataque}</b></p>
         <p>Defensa · ${once.map(j=>j[2]).join(' + ')} = <b>${defensa}</b></p>
         <p>${juntos?'Luz e Isa juegan juntas. Suma 4 al ataque.':'Si juntas a Luz e Isa, sumas 4 al ataque.'}</p>
@@ -326,7 +339,7 @@
       if(op==='titular'&&titulares[v>>1]!==v%2){titulares[v>>1]=v%2;limpiar()}
       if(op==='celda')celda=v;
       if(op==='simular')simular(v);
-      pintar();
+      pintar(op==='guardar');
     });
     pintar();
   }
@@ -338,7 +351,7 @@
     function iniciar(){lista=[3,1,0,3];operador=sesion===1?1:0;paso=0;apuesta=null}
     iniciar();
     const pronosticos=sesion===10;
-    panel(el,sesion===1?'¿Cómo se guarda un total?':'¿Adónde se fueron los puntos?', sesion===1?'Anota tus cuatro resultados y calcula el total en papel. ¿Qué se guarda en cada variable después de cada fecha?':'Este programa debería sumar los puntos de cuatro partidos. Predice el total, sigue la memoria y cambia el signo que provoca el error.',
+    panel(el,sesion===1?'¿Cómo se guarda un total?':'¿Adónde se fueron los puntos?', sesion===1?'Calcula el total en papel y sigue las variables después de cada fecha.':'Predice el total de cuatro fechas. Ejecuta el programa línea por línea y corrige la suma.',
       `<h3>${pronosticos?'Tus pronósticos':'Resultados del equipo'}</h3><p>${pronosticos?'Usa la regla A. Suma 3 si aciertas el marcador, 1 si solo aciertas el resultado y 0 si fallas.':'Elige un resultado para cada fecha. Una victoria vale 3 puntos, un empate 1 y una derrota 0.'}</p>
        <div class="lx-fechas"></div><div class="lx-lineas"></div>
        <div class="lx-grupo">${boton('atr','Atrás')}${boton('paso','Ejecutar línea')}${boton('fin','Hasta el final')}</div>`,
@@ -350,7 +363,7 @@
       const total=M.suma(lista);
       const opciones=[...new Set([lista.at(-1),total,lista.length,0,3])].sort((a,b)=>a-b);
       const lineas=[`fechas = [${lista.join(', ')}]`,'puntos = 0','for valor in fechas:',`    puntos ${sumar?'+=':'='} valor`,'print(puntos)'];
-      const rastro=[[0,null,null,-1,'El programa está listo. ¿Qué número imprimirá?'],
+      const rastro=[[0,null,null,-1,'Antes de ejecutar, elige tu predicción.'],
         [1,null,null,-1,'Python guarda los cuatro resultados en una lista.'],
         [2,0,null,-1,'Se abre un lugar en la memoria para el total. Empieza en cero.']];
       let puntos=0;
@@ -401,10 +414,10 @@
     const inicial=()=>sesion===11?[true,true,false]:[false,false,false];
     let activos=inicial(), foco=0;
     panel(el,sesion===3?'¿Qué filas se suman juntas?':'¿Quién va primero?', ({
-        3:'Toca una fila y sigue su apodo hasta el total. Activa una regla a la vez y busca la línea de pandas que aparece debajo.',
+        3:'Activa una regla a la vez y compara el total con el código de pandas.',
         11:'Luz y El Bot empatan. Desactiva la regla del último envío. ¿Quién se beneficia y qué fecha se contó dos veces?'
       })[sesion]||'Luz aparece con tres apodos y corrigió su primer envío. Reconstruye la tabla. ¿Cuántos puntos le corresponden?',
-      `<h3>Envíos en orden de llegada</h3><p>Toca un número de fila para seguir su recorrido. El símbolo · representa un espacio.</p>
+      `<h3>Envíos en orden de llegada</h3><p>Elige una fila para seguir sus puntos. El símbolo · indica un espacio.</p>
        <div class="lx-origen"></div>`,
       `<h3>Prueba las reglas de limpieza</h3><div class="lx-filtros"></div>
        <div class="lx-tabla" aria-live="polite"></div>`,
@@ -426,7 +439,7 @@
       const ids=grupos.get(elegido)||[];
       const suma=g=>M.suma(g.map(i=>datos[i][2]??0));
       q('origen').innerHTML=`<table><thead><tr><th>Fila</th><th>Apodo</th><th>Fecha</th><th>Pts.</th><th>Destino</th></tr></thead>
-        <tbody>${filas.map(([n,f,p],i)=>`<tr class="${ids.includes(i)?'lx-on':''}"><td>${boton('foco',i+1,i,i===foco)}</td><td>${nombre(n)}</td><td>${f}</td><td>${p??'—'}</td><td>${salida[i]}</td></tr>`).join('')}</tbody></table>`;
+        <tbody>${filas.map(([n,f,p],i)=>`<tr data-fila class="${ids.includes(i)?'lx-on':''}"><td>${boton('foco',`<span class="vh">Fila </span>${i+1}`,i,i===foco)}</td><td>${nombre(n)}</td><td>${f}</td><td>${p??'—'}</td><td>${salida[i]}</td></tr>`).join('')}</tbody></table>`;
       q('filtros').innerHTML=pasos.map((t,i)=>boton('limpiar',(activos[i]?'✓ ':'+ ')+t,i,activos[i])).join('');
       q('tabla').innerHTML=`<h3>Tabla de posiciones</h3><table><thead><tr><th>Apodo</th><th>Filas</th><th>Puntos</th></tr></thead>
         <tbody>${[...grupos].sort((a,b)=>suma(b[1])-suma(a[1])).map(([n,g])=>`<tr class="${n===elegido?'lx-on':''}"><td>${nombre(n)}</td><td>${g.length}</td><td>${suma(g)}</td></tr>`).join('')}</tbody></table>
@@ -455,7 +468,7 @@
       m=.1;b=2;modo=0;indice=5;
     }
     iniciar();
-    panel(el,'¿Cuántas amarillas habrá?', 'Cada punto representa un partido inventado. Acerca la recta a los puntos. ¿Qué ocurre si agregas un partido con 39 faltas y ninguna tarjeta?',
+    panel(el,'De faltas a tarjetas', 'Ajusta la recta a los partidos ficticios. ¿Qué cambia si añades uno con 39 faltas y ninguna tarjeta?',
       `<div class="lx-herramienta"></div><div class="lx-plano"></div><div class="lx-instruccion"></div>
       <div class="lx-inputs"><label>Faltas<input type="number" required min="0" max="40" value="39"></label><label>Tarjetas<input type="number" required min="0" max="10" value="0"></label></div>
       <div class="lx-grupo">${boton('insertar','Añadir partido')}${boton('quitar','Deshacer')}</div>`,
@@ -482,7 +495,7 @@
         <p>Con 30 faltas esperamos <b>${dec(pred(30),2)} amarillas</b>.</p>
         <h3>Promedio de errores al cuadrado</h3>
         <div class="lx-cifras"><div>Tu recta<strong>${dec(error(m,b),3)}</strong></div><div>Mínimo<strong>${dec(error(mejorM,mejorB),3)}</strong></div></div>
-        <p>${error(m,b)-error(mejorM,mejorB)<1e-8?'¡Llegaste al mínimo para estos partidos!':'Cuanto menor sea este número, mejor se ajusta la recta a estos partidos.'}</p>`;
+        <p>${error(m,b)-error(mejorM,mejorB)<1e-8?'La recta ya tiene el menor error posible.':'Cuanto menor sea este número, mejor se ajusta la recta a estos partidos.'}</p>`;
       q('residuo').innerHTML=`<h3>Partido ${indice+1} de ${datos.length}</h3>
         <p>Con ${a} faltas hubo ${t} tarjetas. La recta estimó ${dec(pred(a),2)}.</p><p>Distancia al cuadrado · (${t} − ${dec(pred(a),2)})² ≈ <b>${dec((t-pred(a))**2,2)}</b></p>
         <p>Haz lo mismo con cada punto. Suma los cuadrados y divide entre ${datos.length}.</p><div class="lx-grupo">${boton('otro','Ver otro error')}</div>`;
@@ -529,11 +542,11 @@
     let partidos,k,rival;
     function iniciar(){partidos=[[1700,1],[1300,1],[1500,0]];k=30;rival=1700}
     iniciar();
-    panel(el,'¿Todas las victorias valen igual?', 'Empiezas con 1500 puntos Elo. Compara las dos primeras victorias. Luego juega contra rivales distintos y mira cómo aprende el sistema.',
+    panel(el,'¿Todas las victorias valen igual?', 'Empiezas con 1500 puntos Elo. Compara las dos victorias y juega contra otro rival.',
       `<div class="lx-curva"></div><div class="lx-historia"></div>`,
-      `<div class="lx-elo" aria-live="polite"></div><h3>Juega otra fecha</h3>
+      `<div class="lx-elo" aria-live="polite"></div><h3>Elige el Elo de tu rival</h3>
       <div class="lx-rival"></div><div class="lx-grupo">${resultados.map((t,i)=>boton('jugar',t,i)).join('')}</div>${boton('borrar','Deshacer partido')}
-      <h3>¿Cuánto pesa cada partido?</h3><div class="lx-k"></div><p>K multiplica la sorpresa de cada resultado. Cambia K y vuelve a mirar toda la temporada.</p>`,
+      <h3>Peso de cada partido (K)</h3><div class="lx-k"></div><p>K multiplica la sorpresa de cada resultado. Cambia K y vuelve a mirar toda la temporada.</p>`,
       `<p class="lx-limite">En cancha neutral, una victoria vale 1, un empate 0.5 y una derrota 0. La expectativa es el promedio que se espera de esos valores. Aquí cada fecha trae un rival nuevo con el puntaje indicado.</p>`);
     function pintar(){
       let puntos=1500;
@@ -548,8 +561,8 @@
       q('curva').innerHTML=svg(382,`Elo después de ${hist.length} fechas, ${dec(puntos)} puntos`,
         ejes(x,y,[0,2,4,6,8,10],[1100,1300,1500,1700,1900],'Fecha','Puntos Elo')+marca(0,x(0),y(1500))+
         hist.map(({antes,puntos,delta},i)=>linea(x(i),y(antes),x(i+1),y(puntos),'stroke-width="3"')+marca(delta<0?1:0,x(i+1),y(puntos))).join(''));
-      q('historia').innerHTML=`<table><thead><tr><th>Fecha</th><th>Rival</th><th>Logro</th><th>Esperado</th><th>Cambio</th></tr></thead>
-        <tbody>${hist.map(({r,s,e,delta},i)=>`<tr><td>${i+1}</td><td>${r}</td><td>${s}</td><td>${dec(e,3)}</td><td>${signo(delta)}</td></tr>`).join('')}</tbody></table>`;
+      q('historia').innerHTML=hist.length?`<table><thead><tr><th>Fecha</th><th>Rival</th><th>Logro</th><th>Esperado</th><th>Cambio</th></tr></thead>
+        <tbody>${hist.map(({r,s,e,delta},i)=>`<tr><td>${i+1}</td><td>${r}</td><td>${s}</td><td>${dec(e,3)}</td><td>${signo(delta)}</td></tr>`).join('')}</tbody></table>`:'<p>Elige un rival y un resultado para jugar la primera fecha.</p>';
       q('elo').innerHTML=`<h3>Tu equipo · ${dec(puntos)} Elo</h3>`+
         (ultimo?`<p>Último partido · ${resultados[2-2*ultimo.s]} ante un rival con ${ultimo.r} puntos.</p>
         <p>Cambio = K × (logro − esperado)</p><p>${k} × (${ultimo.s} − ${dec(ultimo.e,3)}) ≈ <b>${signo(ultimo.delta)}</b></p>`:'')+
@@ -582,8 +595,9 @@
     catalogo[nombre](el);
     contenedor.hidden=false;
     if(temas[sesion]){
+      document.querySelector('.ir-lab').hidden=false;
       document.querySelector('.indice a[href="#laboratorio"]').parentNode.hidden=false;
-      el.insertAdjacentHTML('beforeend',`<a class="lx-link" href="laboratorio.html#${nombre}">Explorar los seis laboratorios →</a>`);
+      el.insertAdjacentHTML('beforeend',`<a class="lx-link" href="laboratorio.html#${nombre}">Ver todos los experimentos →</a>`);
     }else{
       document.querySelectorAll('.lx-nav a').forEach(a=>{
         if(a.hash==='#'+nombre)a.setAttribute('aria-current','page');
@@ -592,5 +606,15 @@
     }
   }
   abrir();
-  if(!temas[sesion])window.addEventListener('hashchange',()=>{if(location.hash!=='#laboratorio')abrir()});
+  if(!temas[sesion]){
+    // El salto al contenido no debe reemplazar el experimento en la URL.
+    document.querySelector('.saltar').onclick=e=>{
+      e.preventDefault();
+      const seccion=document.getElementById('laboratorio');
+      seccion.tabIndex=-1;
+      seccion.focus({preventScroll:true});
+      seccion.scrollIntoView();
+    };
+    window.addEventListener('hashchange',abrir);
+  }
 })();

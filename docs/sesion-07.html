@@ -6,9 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sesión 7. El árbol de decisión</title>
 <meta name="description" content="Entrena un árbol con 566 partidos. Reserva otros 194 para comparar sus aciertos con los de Elo y los de elegir siempre al local.">
-<link rel="stylesheet" href="leccion.css?v=3">
+<link rel="stylesheet" href="leccion.css?v=4">
 <style>
-.ca{border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:16px;background:var(--bg)}
 .ca-t{font:800 26px/1.1 var(--f-disp)}
 .ca .tablero .eq b{font-size:clamp(38px,8vw,60px)}
 .ca-datos legend{font-size:16px;color:var(--ink)}
@@ -17,7 +16,7 @@
 .ca-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;align-items:end}
 .ca-l{display:grid;gap:4px;font-weight:700;font-size:15px}
 .ca-l output{font:700 16px var(--f-mono)}
-.ca input[type=range],.md input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--rojo)}
+.ca input[type=range],.md input[type=range]{width:100%;min-height:44px;margin:0}
 .ca-frase{font:700 17px/1.35 var(--f-mono);overflow-wrap:anywhere}
 .ca-ramas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .ca-sub .ca-ramas{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
@@ -51,7 +50,6 @@
 .maq-lado{display:grid;gap:10px;align-content:start}
 .maq-si{font:800 18px/1.1 var(--f-disp)}
 .maq-hojas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
-.md{border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px;background:var(--bg)}
 .md-t{font:800 24px/1.1 var(--f-disp)}
 .md-ley{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--ink-2)}
 .md-ley span{display:inline-flex;align-items:center;gap:6px}
@@ -69,13 +67,13 @@
 </style>
 
 <link rel="icon" href="balon.svg">
-<link rel="stylesheet" href="taller.css?v=4">
-<script defer src="ejemplos.js?v=3"></script>
+<link rel="stylesheet" href="taller.css?v=5">
+<script defer src="ejemplos.js?v=4"></script>
 <script defer src="recorridos.js?v=3"></script>
-<link rel="stylesheet" href="laboratorio.css?v=1">
+<link rel="stylesheet" href="laboratorio.css?v=2">
 <script defer src="modelos.js?v=1"></script>
-<script defer src="laboratorio.js?v=1"></script>
-<script defer src="taller.js?v=4"></script>
+<script defer src="laboratorio.js?v=2"></script>
+<script defer src="taller.js?v=5"></script>
 </head>
 <body data-sesion="07">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -85,7 +83,7 @@
 <button data-ejemplos hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ejemplos</button>
 <button id="tema" hidden aria-label="Modo oscuro" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon" aria-hidden="true"><use href="#sun"/></svg></button>
 </nav></div>
-<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 7</span><span>sábado 20 de febrero de 2027</span></p><h1>¿Cómo aprende un árbol de decisión?</h1><p class="cab-fin">Entrena un árbol con 566 partidos. Reserva otros 194 para comparar sus aciertos con los de Elo y los de elegir siempre al local.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-codigo" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Experimentar</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-07.ipynb">Abrir en Colab</a></div></div></div>
+<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 7</span><span>sábado 20 de febrero de 2027</span></p><h1>¿Cómo aprende un árbol de decisión?</h1><p class="cab-fin">Entrena un árbol con 566 partidos. Usa otros 194 para compararlo con Elo y con elegir siempre al local.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-lab" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ir al laboratorio</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-07.ipynb">Abrir en Colab</a></div></div></div>
 </header>
 <details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hecha">3</li><li class="hecha">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="hecha">5</li><li class="hecha">6</li><li class="hoy" aria-current="step">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 7. Fase 2. Modelos.</p></nav></details>
 <nav class="indice" aria-label="En esta página"><ol><li hidden><a href="#laboratorio">Laboratorio</a></li><li><a href="#repaso">Repaso</a></li><li hidden><a href="#en-accion">Código en acción</a></li><li><a href="#idea">La idea</a></li><li><a href="#tu-arbol">Tu árbol</a></li><li><a href="#maquina">La máquina</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#practica">Cuaderno</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
@@ -93,7 +91,7 @@
 <section class="parte" id="laboratorio" hidden></section>
 <section class="parte" id="repaso" data-toc="Repaso">
   <h2>Repaso sin apuntes</h2>
-  <p>Practica sin nota. Si te equivocas, lee la explicación y vuelve a intentarlo.</p>
+  <p>Sin nota. Puedes volver a intentarlo.</p>
   <div class="repaso-lista">
     <div class="respuesta" id="rq-minuto" data-acepta="0.01|1" data-tipo="numero" data-pista="Reparte los goles esperados entre los 90 minutos.">
       <p class="de">De la sesión 6</p>
@@ -132,7 +130,7 @@
 </section>
 
 <section class="parte" id="en-accion" data-toc="Código en acción" hidden>
-  <h2>Código en acción</h2>
+  <h2 class="vh">Código en acción</h2>
   <div class="recorrido"></div>
   <details><summary>Práctica breve</summary><div id="muestra" hidden></div></details>
 </section>
@@ -269,7 +267,7 @@ Siempre gana el local: 38.7%</pre><p class="porque">El local ganó 75 de 194. En
     <li><span>Cuando estés conforme, pasa a "Prueba" una sola vez. Ese es el examen.</span></li>
   </ol>
 
-  <div class="ca ancho" id="ca">
+  <div class="ca simulador ancho" id="ca">
     <p class="ca-t">El constructor de árboles</p>
     <fieldset class="elige ca-datos" id="ca-datos">
       <legend>¿Con qué partidos lo mides?</legend>
@@ -387,7 +385,7 @@ profundidad 20: entreno 96.1%, prueba 40.2%</pre>
     <div class="prediccion" id="p-sinlimite" data-opciones="54.8 %|70.7 %|*97.7 %"><p class="tarjeta">Antes de ejecutar</p><p class="enunciado">¿Cuánto acierta el árbol sin límite en el entreno?</p><fieldset class="elige"><legend>Tu predicción</legend><input type="radio" name="p-sinlimite-op" id="p-sinlimite-op1" value="54.8 %"><label for="p-sinlimite-op1">54.8 %</label><input type="radio" name="p-sinlimite-op" id="p-sinlimite-op2" value="70.7 %"><label for="p-sinlimite-op2">70.7 %</label><input type="radio" name="p-sinlimite-op" id="p-sinlimite-op3" value="97.7 %" data-ok="1"><label for="p-sinlimite-op3">97.7 %</label></fieldset><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">sin límite: entreno 97.7%, prueba 40.7%
 profundidad: 26</pre><p class="porque">Con 26 preguntas seguidas casi cada partido tiene su propia hoja. Acierta 97.7 % de lo que vio, pero solo 40.7 % de lo nuevo.</p></div></div>
 
-    <div class="md" id="md">
+    <div class="md simulador" id="md">
       <p class="md-t">Mueve la profundidad</p>
       <div class="md-ley" aria-hidden="true"><span>Entreno, partidos que vio</span><span class="P">Prueba, partidos nuevos</span><span class="D">Siempre local en la prueba, 38.7 %</span></div>
       <figure class="grafico"><svg id="md-svg" role="img" aria-label="Exactitud en el entreno y en la prueba según la profundidad del árbol"></svg></figure>
@@ -548,7 +546,7 @@ Prueba: 37.6%</pre>
           <label class="enunciado" for="r-p1-in">Cuando termines: ¿qué exactitud en la prueba da el árbol de profundidad 3 con las cinco pistas?</label><div class="resp-fila"><input type="text" id="r-p1-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
           <p class="porque" hidden>43.8 %, igual que el de tres pistas. Las profundidades 1 y 2 también dan 43.8 %, la 4 da 39.7 % y la 5 da 40.2 %. El árbol de profundidad 3 usa los goles en algunas ramas, pero acierta lo mismo. Mira su dibujo: una hoja tiene samples = 1. Eso es memorizar.</p>
         </div>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 1, la tabla con goles</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 1, la tabla con goles</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -566,7 +564,7 @@ Mi problema:
 Tengo una tabla de la Premier llamada partidos, ordenada por fecha, con las columnas local, visita, goles_local y goles_visita. Tengo que completar una función tabla_de_pistas_2(partidos) que recorre los partidos con iterrows y arma una fila por partido con fecha, dif_elo, forma_local, forma_visita y resultado. Para la forma usa un diccionario puntos, donde cada equipo tiene la lista de sus puntos, y la función forma(lista), que devuelve el promedio de los últimos cinco números de la lista, o 1.4 si está vacía. Tengo que agregar dos pistas, goles_local_5 y goles_visita_5, que son el promedio de goles a favor de cada equipo en sus últimos cinco partidos. Debo hacerlo con un tercer diccionario goles que funcione igual que puntos, y la función tiene siete huecos ____ para eso. Sé que la fila debe tener solo lo que se sabía antes del partido. No entiendo qué va en la fila y qué va al final del for, ni si a la visita le toca goles_local o goles_visita.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -574,7 +572,7 @@ Tengo una tabla de la Premier llamada partidos, ordenada por fecha, con las colu
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 2, las profundidades</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 2, las profundidades</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -592,7 +590,7 @@ Mi problema:
 Ya tengo la tabla pistas_2 con fecha, cinco pistas y la columna resultado, que vale L si gana el local, E si empatan y V si gana la visita. Las cinco pistas están en la lista COLUMNAS_2. Con FECHA_CORTE = &quot;2026-01-01&quot; separé entreno_2, los partidos antes de esa fecha, y prueba_2, los de después. Tengo un for que entrena un DecisionTreeClassifier para cada profundidad de 1 a 5 y mide la exactitud en el entreno y en la prueba. Me faltan los datos que van dentro de fit y la línea que pronostica la prueba. No sé qué va primero en fit, ni dónde uso entreno_2 y dónde prueba_2. Después tengo que elegir una profundidad y explicarla en una línea, sin elegirla solo por ser la mejor en la prueba.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -600,7 +598,7 @@ Ya tengo la tabla pistas_2 con fecha, cinco pistas y la columna resultado, que v
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 3, la tabla comparativa</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 3, la tabla comparativa</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -618,7 +616,7 @@ Mi problema:
 Ya entrené mi árbol de cinco pistas y lo dibujé con plot_tree. Tengo que escribir su regla en palabras y no sé cómo leer las preguntas de las cajas del dibujo. También tengo que armar un DataFrame comparar con una columna modelo y una columna exactitud, con cuatro filas: mi árbol de cinco pistas, el árbol de tres pistas, Elo con la regla dif_elo &gt; 0 y siempre local, todos medidos en los mismos 194 partidos de prueba. Las exactitudes ya las calculé en celdas anteriores, guardadas en las variables mi_ex, exactitud, ex_elo y local_siempre, pero no recuerdo cuál es cuál. Al final tengo que escribir si mi árbol le gana a Elo y por cuántos partidos de 194. No sé cómo pasar una diferencia en porcentaje a número de partidos.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -635,7 +633,7 @@ Mi intento hasta ahora:
         <h4>¿Funciona en LaLiga?</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Repite el árbol de profundidad 2 con LaLiga 2024-25 y 2025-26, con la misma fecha de corte. El cuaderno trae la dirección de los archivos.</p>
         <p>¿Le gana a siempre local? ¿En qué valor corta dif_elo? Compáralo con el 52.5 de la Premier y piensa por qué cambia. Una pista. En la sesión 4 viste en qué liga pesa más jugar de local.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -653,7 +651,7 @@ Mi problema:
 Quiero repetir mi árbol de decisión de profundidad 2 con LaLiga 2024-25 y 2025-26, en lugar de la Premier. Tengo la función cargar(url), que lee un archivo de football-data.co.uk, y la función tabla_de_pistas(partidos), que devuelve una tabla con fecha, dif_elo, forma_local, forma_visita y resultado, con L, E o V. Ya junté las dos temporadas en laliga y armé la tabla pistas_sp. Me falta separar ent_sp y pru_sp con FECHA_CORTE = &quot;2026-01-01&quot;, entrenar el árbol con la lista COLUMNAS, que tiene dif_elo, forma_local y forma_visita, y medir si le gana a la regla de siempre local. En la Premier el árbol cortó dif_elo en 52.5. Quiero entender por qué en LaLiga ese corte puede cambiar y qué tiene que ver con cuánto pesa jugar de local en cada liga.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -666,7 +664,7 @@ Mi intento hasta ahora:
         <h4>Un bosque de árboles</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Pídele a tu asistente de IA que te explique qué es <code>RandomForestClassifier</code>. Entrena uno con 200 árboles de profundidad 3 y compáralo con tu árbol en la prueba.</p>
         <p>Pregúntale también cómo pueden salir 200 árboles distintos si todos aprenden de los mismos 566 partidos. Después cuenta: ¿por cuántos partidos de 194 gana o pierde el bosque?</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -684,7 +682,7 @@ Mi problema:
 Quiero entender qué es RandomForestClassifier de scikit-learn. Ya sé entrenar un DecisionTreeClassifier con fit(entradas, respuesta), donde entradas tiene las columnas dif_elo, forma_local y forma_visita de 566 partidos de entreno, y respuesta es la columna resultado con L, E o V. Pronostico la tabla prueba, de 194 partidos, con predict(prueba[COLUMNAS]). La exactitud de mi árbol de profundidad 2 en la prueba está en la variable exactitud. Quiero entrenar un bosque de 200 árboles de profundidad 3 con los mismos datos y compararlo con mi árbol en la misma prueba. No entiendo cómo pueden salir 200 árboles distintos si todos aprenden de los mismos 566 partidos. También quiero pasar la diferencia de exactitud a número de partidos de 194.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -697,7 +695,7 @@ Mi intento hasta ahora:
         <h4>La tabla de confusión y los empates</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Usa <code>pd.crosstab</code> para cruzar dos cosas. En las filas va lo que pasó y en las columnas lo que dijo el árbol. ¿Dónde se equivoca más?</p>
         <p>El árbol nunca dice empate y hubo 62. Pídele a tu asistente de IA que te explique <code>class_weight="balanced"</code>. Entrena un árbol de profundidad 3 con esa opción. ¿Cuántos empates acierta ahora? ¿Qué le pasó a la exactitud? ¿Por qué?</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 1, la tabla de confusión</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 1, la tabla de confusión</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -715,7 +713,7 @@ Mi problema:
 Tengo la tabla prueba con 194 partidos de la Premier y una columna resultado que vale L si gana el local, E si empatan y V si gana la visita. Tengo la Series dijo con lo que pronosticó mi árbol de decisión para esos mismos partidos, con el mismo índice que prueba. Quiero usar pd.crosstab para hacer una tabla con lo que pasó en las filas y lo que dijo el árbol en las columnas. No sé qué le paso a crosstab ni en qué orden. Después quiero leer la tabla y decir dónde se equivoca más mi árbol.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -723,7 +721,7 @@ Tengo la tabla prueba con 194 partidos de la Premier y una columna resultado que
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 2, los empates</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 2, los empates</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -741,7 +739,7 @@ Mi problema:
 Mi árbol de decisión de profundidad 2 pronostica partidos de la Premier con L, E o V, pero nunca dice E, y en los 194 partidos de prueba hubo 62 empates. Quiero entender qué hace la opción class_weight=&quot;balanced&quot; de DecisionTreeClassifier. Voy a entrenar un árbol de profundidad 3 con esa opción, con entradas y respuesta del entreno, y contar cuántos empates acierta en la prueba. No entiendo por qué la exactitud total puede cambiar cuando el árbol empieza a decir empate.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -759,7 +757,7 @@ Mi intento hasta ahora:
     <p>20 minutos. La IA explica las palabras. Tú compruebas cada número contando.</p>
     <ol class="pasos">
       <li><span>En el cuaderno, copia el texto de la caja de la izquierda del primer nivel del dibujo del bloque 4.</span></li>
-      <li><span>Abre la caja "Mensaje para pedir ayuda a la IA" de abajo y copia el mensaje en tu asistente. Al final, donde va tu intento, pega el texto de la caja del árbol.</span></li>
+      <li><span>Abre «Mensaje para la IA» y copia el texto en tu asistente. Al final, donde va tu intento, pega el texto de la caja del árbol.</span></li>
       <li><span>Sin IA, filtra el entreno con <code>dif_elo &lt;= 52.5</code> y cuenta los resultados con <code>value_counts()</code>.</span></li>
       <li><span>Comprueba que coinciden con <code>samples</code> y <code>value</code> de la caja.</span></li>
       <li><span>Explica en voz alta por qué esa caja dice V.</span></li>
@@ -769,7 +767,7 @@ Mi intento hasta ahora:
       <label class="enunciado" for="r-caja-in">¿Cuántos partidos te salieron en el filtro?</label><div class="resp-fila"><input type="text" id="r-caja-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
       <p class="porque" hidden>167: V 101, E 33 y L 33. Es la caja con value = [33, 33, 101]. Dice V porque V es la mayoría, 101 de 167.</p>
     </div>
-    <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+    <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -787,7 +785,7 @@ Mi problema:
 Entrené un árbol de decisión de profundidad 2 con 566 partidos de la Premier para pronosticar L si gana el local, E si empatan y V si gana la visita. Las pistas son dif_elo, forma_local y forma_visita. Dibujé el árbol con plot_tree y cada caja tiene las líneas gini, samples, value y class. Abajo, donde va mi intento, pego el texto de la caja de la izquierda del primer nivel. Quiero entender qué significan gini, samples y value con un ejemplo de fútbol, sin código. Después voy a comprobar yo los números contando con value_counts, así que no los cuentes tú. Al final hazme una pregunta para ver si entendí gini.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -802,7 +800,7 @@ Mi intento hasta ahora:
 
 <section class="parte" id="ayuda" data-toc="Ayuda">
   <h2>Ayuda</h2>
-  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><p>Puedes usar el asistente de IA que tengas disponible. Sigue estas siete reglas.</p><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 7, &quot;El árbol de decisión&quot;. Esta semana aprendo árboles de decisión con scikit-learn, entrenando con partidos viejos de la Premier y probando con partidos nuevos. Ya sé variables, listas, if, for, funciones, diccionarios, pandas con iterrows y value_counts, y el Elo de clubes de la sesión 5. Programo en Google Colab.
@@ -894,7 +892,7 @@ Mi intento hasta ahora:
 <p>Tus respuestas y tus marcas se guardan en este navegador. Si compartes el dispositivo, otra persona que use el mismo perfil podrá verlas.</p>
 </div>
 </footer>
-<script src="ejercicios.js"></script>
+<script src="ejercicios.js?v=2"></script>
 <script>
 {
 
@@ -1175,6 +1173,5 @@ rango.addEventListener("input", dibujarMD);
 }
 </script>
 
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

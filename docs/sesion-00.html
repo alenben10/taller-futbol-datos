@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sesión 0. Arranque</title>
 <meta name="description" content="Pronostica diez partidos y compara tus aciertos con los de la máquina. Después, escribe tus primeras líneas de Python en Colab.">
-<link rel="stylesheet" href="leccion.css?v=3">
+<link rel="stylesheet" href="leccion.css?v=4">
 <style>
 .juego{display:grid;gap:18px}
 .juego .tablero{position:sticky;top:var(--arriba);z-index:4;box-shadow:0 6px 0 var(--bg)}
@@ -17,7 +17,8 @@
 }
 .jt-acc{grid-column:1/-1;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .jt-acc button{background:#ffd100;border-color:#ffd100;color:#16110f}
-.jt-acc button:disabled{background:transparent;border-color:#5b524c;color:#c9bdb5;opacity:1}
+.jt-acc button:disabled{background:transparent;border-color:var(--code-line);color:var(--code-2);opacity:1}
+#jt-reset{color:var(--error);border-color:currentColor}
 .partidos{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
 .pt{margin:0;border:2px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:12px;align-content:start;background:var(--bg)}
 .pt.listo{border-color:var(--ink-2)}
@@ -50,13 +51,13 @@
 </style>
 
 <link rel="icon" href="balon.svg">
-<link rel="stylesheet" href="taller.css?v=4">
-<script defer src="ejemplos.js?v=3"></script>
+<link rel="stylesheet" href="taller.css?v=5">
+<script defer src="ejemplos.js?v=4"></script>
 <script defer src="recorridos.js?v=3"></script>
-<link rel="stylesheet" href="laboratorio.css?v=1">
+<link rel="stylesheet" href="laboratorio.css?v=2">
 <script defer src="modelos.js?v=1"></script>
-<script defer src="laboratorio.js?v=1"></script>
-<script defer src="taller.js?v=4"></script>
+<script defer src="laboratorio.js?v=2"></script>
+<script defer src="taller.js?v=5"></script>
 </head>
 <body data-sesion="00">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -66,7 +67,7 @@
 <button data-ejemplos hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ejemplos</button>
 <button id="tema" hidden aria-label="Modo oscuro" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon" aria-hidden="true"><use href="#sun"/></svg></button>
 </nav></div>
-<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 0</span><span>sábado 19 de diciembre de 2026</span></p><h1>¿Quién acierta más, tú o la máquina?</h1><p class="cab-fin">Pronostica diez partidos y compara tus aciertos con los de la máquina. Después, escribe tus primeras líneas de Python en Colab.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-codigo" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Experimentar</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-00.ipynb">Abrir en Colab</a></div></div></div>
+<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 0</span><span>sábado 19 de diciembre de 2026</span></p><h1>¿Quién acierta más, tú o la máquina?</h1><p class="cab-fin">Pronostica diez partidos, compara tus aciertos y escribe tus primeras líneas de Python en Colab.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-lab" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ir al laboratorio</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-00.ipynb">Abrir en Colab</a></div></div></div>
 </header>
 <details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hoy" aria-current="step">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="">1</li><li class="">2</li><li class="">3</li><li class="">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="">5</li><li class="">6</li><li class="">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Hoy es el arranque. En enero empieza la fase 1.</p></nav></details>
 <nav class="indice" aria-label="En esta página"><ol><li hidden><a href="#laboratorio">Laboratorio</a></li><li><a href="#juego">El juego</a></li><li><a href="#maquina">La máquina</a></li><li><a href="#plan">El plan</a></li><li><a href="#scratch">De Scratch a Python</a></li><li hidden><a href="#en-accion">Código en acción</a></li><li><a href="#primera">Tu primera celda</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
@@ -74,9 +75,8 @@
 <section class="parte" id="laboratorio" hidden></section>
 <section class="parte" id="juego" data-toc="El juego">
   <h2>Tú contra la máquina</h2>
-  <p class="entrada">Los diez partidos se jugaron después del Mundial 2026. En cada uno elige si gana el local, empatan o gana la visita. Luego comprueba los resultados uno por uno.</p>
-  <p>Compites contra dos rivales. La máquina usa la fuerza de cada selección, calculada con todos sus partidos desde 1872. La moneda tira cara o sello: cara es local, sello es visita. La moneda nunca dice empate.</p>
-  <p>Si te acuerdas de algún resultado, juega limpio y pronostica como si no lo supieras.</p>
+  <p class="entrada">Elige victoria local, empate o victoria visitante en diez partidos posteriores al Mundial 2026. Luego revela los resultados uno a uno.</p>
+  <p>La máquina calcula la fuerza de cada selección con sus partidos desde 1872. La moneda elige al local si sale cara y a la visita si sale sello. Nunca predice un empate.</p>
 
   <div class="juego ancho" id="juego-app">
     <div class="tablero" aria-live="polite">
@@ -182,7 +182,7 @@
           </div>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Python</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Python"><code><span class="ln tn">goles = <span class="t-n">2</span></span><span class="ln m tn">goles = goles + <span class="t-n">1</span></span><span class="ln"><span class="t-b">print</span>(goles)</span></code></pre><ol class="codigo-notas"><li style="--l:1"><span class="nl">Línea 1</span><span>El = guarda el 2 con el nombre goles.</span></li><li style="--l:2"><span class="nl">Línea 2</span><span>Toma el valor de goles, le suma 1 y lo guarda otra vez.</span></li></ol></div></figure>
         </div>
-        <div class="prediccion" id="p-goles"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-goles-tu">¿Qué imprime el programa de Python?</label><textarea id="p-goles-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">3</pre><p class="porque">goles empieza en 2. La línea 2 le suma 1, así que print muestra 3.</p></div></div>
+        <div class="prediccion" id="p-goles"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-goles-tu">¿Qué imprime el programa de Python?</label><textarea id="p-goles-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">3</pre><p class="porque">goles empieza en 2. La línea 2 le suma 1, así que print muestra 3.</p></div></div>
       </div>
 
       <div>
@@ -214,7 +214,7 @@
 </section>
 
 <section class="parte" id="en-accion" data-toc="Código en acción" hidden>
-  <h2>Código en acción</h2>
+  <h2 class="vh">Código en acción</h2>
   <div class="recorrido"></div>
   <details><summary>Práctica breve</summary><div id="muestra" hidden></div></details>
 </section>
@@ -231,7 +231,7 @@
       <li><span>Escribe estas tres líneas en la celda. Tecléalas, no las copies. Así tus dedos aprenden dónde van las comillas.</span></li>
     </ol>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Tu primera celda</span></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Tu primera celda"><code><span class="ln tn">equipo = <span class="t-s">&quot;Perú&quot;</span></span><span class="ln tn">goles = <span class="t-n">2</span> + <span class="t-n">1</span></span><span class="ln m tn"><span class="t-b">print</span>(equipo, <span class="t-s">&quot;metió&quot;</span>, goles, <span class="t-s">&quot;goles&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:1"><span class="nl">Línea 1</span><span>El texto va entre comillas.</span></li><li style="--l:2"><span class="nl">Línea 2</span><span>Python hace la suma y guarda 3.</span></li><li style="--l:3"><span class="nl">Línea 3</span><span>print muestra todo separado por espacios.</span></li></ol></div></figure>
-    <div class="prediccion" id="p-primera"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-primera-tu">¿Qué va a salir debajo de la celda?</label><textarea id="p-primera-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Perú metió 3 goles</pre><p class="porque">print junta los cuatro valores con un espacio entre cada uno. goles vale 3 porque Python ya hizo la suma.</p></div></div>
+    <div class="prediccion" id="p-primera"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-primera-tu">¿Qué va a salir debajo de la celda?</label><textarea id="p-primera-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Perú metió 3 goles</pre><p class="porque">print junta los cuatro valores con un espacio entre cada uno. goles vale 3 porque Python ya hizo la suma.</p></div></div>
     <ol class="pasos" start="6" style="counter-reset:p 5">
       <li><span>Ejecuta la celda con <kbd>Shift</kbd> + <kbd>Enter</kbd> o con el botón de play a la izquierda de la celda. La primera vez tarda unos segundos.</span></li>
       <li><span>Si salió algo distinto o un error en rojo, compara letra por letra con el código. Mira también la sección Si te atascas.</span></li>
@@ -279,7 +279,7 @@
       <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción A</p>
         <h4>Tu equipo en la celda</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Cambia "Perú" por tu equipo y la suma por otra. Antes de ejecutar, escribe lo que crees que sale.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 0, &quot;Arranque&quot;. Esta semana empiezo el taller y todavía no sé nada de Python, así que explícame cada palabra nueva. Solo ejecuté mi primera celda y comparé un programa corto de Python con su versión en bloques de Scratch. Programo en Google Colab.
@@ -303,7 +303,7 @@ print(equipo, &quot;metió&quot;, goles, &quot;goles&quot;)
 Ahora tengo que cambiar &quot;Perú&quot; por mi equipo y la suma por otra. En el cuaderno la celda tiene huecos ____ donde van el equipo y la suma, y al final una línea marcador(equipo, goles, 0, &quot;Rival&quot;) que dibuja el resultado como un tablero. Antes de ejecutar tengo que escribir lo que creo que va a salir. No entiendo por qué el nombre del equipo va entre comillas y la suma no, ni qué hace el signo =.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -321,7 +321,7 @@ Mi intento hasta ahora:
       <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción B</p>
         <h4>Los puntos de Alianza Lima</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>El cuaderno calcula los puntos de Alianza Lima en el Apertura 2026. Cambia los números para responder: ¿cuántos puntos tendría si hubiera ganado el partido que perdió?</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 0, &quot;Arranque&quot;. Esta semana empiezo el taller y todavía no sé nada de Python, así que explícame cada palabra nueva. Solo ejecuté mi primera celda y comparé un programa corto de Python con su versión en bloques de Scratch. Programo en Google Colab.
@@ -347,7 +347,7 @@ print(&quot;Puntos:&quot;, puntos)
 Primero tengo que adivinar qué imprime y después ejecutarla. Luego tengo que responder cuántos puntos tendría Alianza si hubiera ganado el partido que perdió. La celda siguiente tiene dos huecos, ganados_si = ____ y perdidos_si = ____, calcula puntos_si con la misma cuenta y dibuja un gráfico de barras. No entiendo por qué la cuenta de puntos no usa perdidos, ni qué números tengo que poner en los huecos.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -367,7 +367,7 @@ Mi intento hasta ahora:
       <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción C</p>
         <h4>Tu marca en un gráfico</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Pon tus aciertos y tus partidos reales. El cuaderno dibuja tu marca al lado de la máquina y la moneda.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 0, &quot;Arranque&quot;. Esta semana empiezo el taller y todavía no sé nada de Python, así que explícame cada palabra nueva. Solo ejecuté mi primera celda y comparé un programa corto de Python con su versión en bloques de Scratch. Programo en Google Colab.
@@ -392,7 +392,7 @@ print(&quot;Mi marca de intuición:&quot;, round(marca, 1), &quot;%&quot;)
 Después la celda dibuja un gráfico de barras con mi marca al lado de una máquina que acertó 58.5 % y una moneda que acertó 40.1 %. No sé qué números van en cada hueco. Tampoco entiendo qué hacen la barra / y round, ni por qué se multiplica por 100.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -417,7 +417,7 @@ Mi intento hasta ahora:
 <section class="parte" id="ayuda" data-toc="Ayuda">
   <h2>Ayuda</h2>
   <p>Desde enero vas a pedir pistas a un asistente de IA cada semana. Hoy lee las reglas. Las vas a ver en todas las páginas. Si haces un reto del Tiempo extra, ya puedes usar su prompt.</p>
-  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><p>Puedes usar el asistente de IA que tengas disponible. Sigue estas siete reglas.</p><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 0, &quot;Arranque&quot;. Esta semana empiezo el taller y todavía no sé nada de Python, así que explícame cada palabra nueva. Solo ejecuté mi primera celda y comparé un programa corto de Python con su versión en bloques de Scratch. Programo en Google Colab.
@@ -487,7 +487,7 @@ Mi intento hasta ahora:
 <p>Tus respuestas y tus marcas se guardan en este navegador. Si compartes el dispositivo, otra persona que use el mismo perfil podrá verlas.</p>
 </div>
 </footer>
-<script src="ejercicios.js"></script>
+<script src="ejercicios.js?v=2"></script>
 <script>
 {
 
@@ -606,7 +606,6 @@ $("jt-revelar").addEventListener("click", () => {
   rev++; TL.set("juego-rev", rev);
   revela(rev); pinta();
   if (rev === 10) final();
-  const sig = $("pt-" + Math.min(rev + 1, 10));
   const suave = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   (rev === 10 ? $("jt-final") : $("pt-" + rev)).scrollIntoView({ block: "nearest", behavior: suave ? "smooth" : "auto" });
 });
@@ -641,6 +640,5 @@ pinta();
 }
 </script>
 
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

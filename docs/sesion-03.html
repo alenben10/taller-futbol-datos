@@ -6,14 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sesión 3. Datos reales con pandas</title>
 <meta name="description" content="Busca cinco datos que te llamen la atención en una liga europea. Explica cada uno con una frase y muestra cómo lo calculaste con una tabla o un gráfico.">
-<link rel="stylesheet" href="leccion.css?v=3">
+<link rel="stylesheet" href="leccion.css?v=4">
 <style>
-.reto{border:3px solid var(--ink);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.mq{overflow:hidden}
 .reto>p{margin:0}
 .lista-corta{padding-left:22px;display:grid;gap:6px}
 
 /* La máquina de agrupar */
-.mq{display:grid;gap:14px;border:2px solid var(--line);border-radius:var(--r);padding:14px;overflow:hidden}
 .mq-t{font:800 24px/1.1 var(--f-disp)}
 .mq-linea{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r);padding:10px 12px;overflow-x:auto;font:15px/1.6 var(--f-mono)}
 .mq-linea code{font:inherit;color:inherit;background:none;white-space:normal}
@@ -54,13 +53,13 @@
 </style>
 
 <link rel="icon" href="balon.svg">
-<link rel="stylesheet" href="taller.css?v=4">
-<script defer src="ejemplos.js?v=3"></script>
+<link rel="stylesheet" href="taller.css?v=5">
+<script defer src="ejemplos.js?v=4"></script>
 <script defer src="recorridos.js?v=3"></script>
-<link rel="stylesheet" href="laboratorio.css?v=1">
+<link rel="stylesheet" href="laboratorio.css?v=2">
 <script defer src="modelos.js?v=1"></script>
-<script defer src="laboratorio.js?v=1"></script>
-<script defer src="taller.js?v=4"></script>
+<script defer src="laboratorio.js?v=2"></script>
+<script defer src="taller.js?v=5"></script>
 </head>
 <body data-sesion="03">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -70,7 +69,7 @@
 <button data-ejemplos hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ejemplos</button>
 <button id="tema" hidden aria-label="Modo oscuro" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon" aria-hidden="true"><use href="#sun"/></svg></button>
 </nav></div>
-<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 3</span><span>sábado 23 de enero de 2027</span></p><h1>¿Qué cuentan los 380 partidos de la Premier?</h1><p class="cab-fin">Busca cinco datos que te llamen la atención en una liga europea. Explica cada uno con una frase y muestra cómo lo calculaste con una tabla o un gráfico.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-codigo" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Experimentar</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-03.ipynb">Abrir en Colab</a></div></div></div>
+<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 3</span><span>sábado 23 de enero de 2027</span></p><h1>¿Qué cuentan los 380 partidos de la Premier?</h1><p class="cab-fin">Elige cinco datos de una liga europea. Explica cada uno con una frase y muestra el cálculo en una tabla o un gráfico.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-lab" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ir al laboratorio</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-03.ipynb">Abrir en Colab</a></div></div></div>
 </header>
 <details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hoy" aria-current="step">3</li><li class="">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="">5</li><li class="">6</li><li class="">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 3. Fase 1. Python con datos de fútbol.</p></nav></details>
 <nav class="indice" aria-label="En esta página"><ol><li hidden><a href="#laboratorio">Laboratorio</a></li><li><a href="#repaso">Repaso</a></li><li hidden><a href="#en-accion">Código en acción</a></li><li><a href="#idea">La idea</a></li><li><a href="#practica">Cuaderno</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
@@ -78,7 +77,7 @@
 <section class="parte" id="laboratorio" hidden></section>
 <section class="parte" id="repaso" data-toc="Repaso">
   <h2>Repaso sin apuntes</h2>
-  <p>Practica sin nota. Si te equivocas, lee la explicación y vuelve a intentarlo.</p>
+  <p>Sin nota. Puedes volver a intentarlo.</p>
   <div class="repaso-lista">
     <div class="pregunta" id="rq-empate">
       <p class="de">De la sesión 2</p>
@@ -121,7 +120,7 @@
 </section>
 
 <section class="parte" id="en-accion" data-toc="Código en acción" hidden>
-  <h2>Código en acción</h2>
+  <h2 class="vh">Código en acción</h2>
   <div class="recorrido"></div>
   <details><summary>Práctica breve</summary><div id="muestra" hidden></div></details>
 </section>
@@ -301,7 +300,7 @@ Name: count, dtype: int64</pre><p class="porque">El local ganó 162, la visita 1
     <p>Usa <code>groupby</code> para reunir los partidos de cada equipo. Después elige una columna y calcula el promedio de cada grupo.</p>
     <p>Pruébalo con 25 partidos de la Liga 1: los de local de Alianza Lima, Universitario y Sporting Cristal en el Apertura 2026. Toca los botones en orden.</p>
 
-    <div class="mq" id="mq">
+    <div class="mq simulador" id="mq">
       <p class="mq-t">La máquina de agrupar</p>
       <p class="mq-linea"><code><span id="mq-l0">liga1</span><span id="mq-l1">.groupby("local")</span><span id="mq-l2">["goles_local"]</span><span id="mq-l3">.mean()</span></code></p>
       <div class="acciones mq-acc">
@@ -509,7 +508,7 @@ Ganó 9 de 19 fuera</pre>
 <pre class="texto">Soy estudiante de 14 años y aprendo pandas con datos de fútbol. Mi tabla tiene estas columnas: HomeTeam, AwayTeam, FTHG, FTAG, FTR, HY, AY, HR, AR, HS, AS, HST, AST, HC, AC, Referee. Proponme 5 preguntas curiosas que se puedan responder con estas columnas. No me des el código.</pre>
 </div>
         <p>Elige las que te gusten. Pueden ser dos de tus cinco hallazgos. Si una pregunta necesita un dato que no está en esas columnas, como los minutos de los goles, descártala. Descarta también las que necesitan dos condiciones a la vez.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -527,7 +526,7 @@ Mi problema:
 Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier League 2025-26, una fila por partido. Sus columnas incluyen HomeTeam y AwayTeam, FTHG y FTAG con los goles del local y de la visita, FTR con H, D o A, HY y AY con las amarillas, HR y AR con las rojas, HST y AST con los tiros al arco, HC y AC con los córners y Referee con el árbitro. Mi asistente me propuso preguntas curiosas y tengo que elegir dos para mis hallazgos. Con pandas sé filtrar con una condición, ordenar con sort_values, contar con value_counts, agrupar con groupby y hacer barras o un histograma. No sé cómo darme cuenta, antes de escribir código, si una pregunta se puede responder con estas columnas y con lo que sé.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -565,7 +564,7 @@ Mi intento hasta ahora:
 <div class="codigo-bar"><span>Mensaje para tu asistente</span><button type="button" data-copiar>Copiar</button></div>
 <pre class="texto">¿Mi código responde la pregunta? No lo corrijas. Si hay un error, dime en qué línea mirar.</pre>
 </div>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 1, de la pregunta al código</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 1, de la pregunta al código</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -584,7 +583,7 @@ Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier Lea
 Mi pregunta es: [escribe aquí la pregunta de tu hallazgo]
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -593,7 +592,7 @@ Mi pregunta es: [escribe aquí la pregunta de tu hallazgo]
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 2, los gráficos</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 2, los gráficos</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -611,7 +610,7 @@ Mi problema:
 Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier League 2025-26, con columnas como HomeTeam, AwayTeam, FTHG, FTAG y goles, que son los goles de cada partido. Dos de mis hallazgos deben llevar gráfico: uno de barras con un número por equipo, ordenado de mayor a menor, y un histograma. Para dibujar uso .plot de pandas y después plt.show(), y plt ya está importado. No sé qué tengo que tener antes de escribir .plot(kind=&quot;bar&quot;) para que salga una barra por equipo. Tampoco sé sobre qué columna va el histograma ni qué número poner en bins.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -619,7 +618,7 @@ Tengo una tabla de pandas llamada premier con los 380 partidos de la Premier Lea
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 3, la frase con el número</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 3, la frase con el número</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -637,7 +636,7 @@ Mi problema:
 Cada uno de mis cinco hallazgos sobre la Premier League termina con una frase en un print con f-string que dice el número que encontré. Por ejemplo, para los empates mi frase dice cuántos hubo de 380 partidos y qué porcentaje son. Si mi frase usa un promedio, también tiene que decir de cuántos partidos sale ese promedio. Mi frase sale con muchos decimales y no sé cómo redondear el número dentro del f-string. Tampoco sé cómo contar de cuántos partidos sale un promedio que saqué con groupby.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -654,7 +653,7 @@ Mi intento hasta ahora:
         <h4>Premier contra LaLiga</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Carga LaLiga 2025-26 cambiando <code>E0</code> por <code>SP1</code> en la dirección. Compara las dos ligas en goles por partido, amarillas por partido y porcentaje de victorias del local.</p>
         <p>¿Cuál de las dos es más "de local"? ¿Cuál saca más tarjetas?</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -672,7 +671,7 @@ Mi problema:
 Tengo dos tablas de pandas, una fila por partido: premier con la Premier League 2025-26 y laliga con LaLiga 2025-26. Las dos tienen las columnas FTHG y FTAG con los goles, FTR con H si gana el local, D si empatan y A si gana la visita, y HY y AY con las amarillas del local y de la visita. Ya creé la columna goles en las dos tablas y la columna amarillas en premier. Quiero comparar las dos ligas en tres números: goles por partido, amarillas por partido y porcentaje de victorias del local. Con eso quiero decir cuál liga es más de local y cuál saca más tarjetas. Ya tengo los tres números de la Premier, pero no sé cómo repetir lo mismo para laliga sin mezclar las dos tablas.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -686,7 +685,7 @@ Mi intento hasta ahora:
         <p>El cuaderno trae la Liga 1 2026 como tabla <code>liga1</code>, con las columnas torneo, local, visita, goles_local y goles_visita.</p>
         <p>Rehaz con filtros lo que en la sesión 2 hiciste con un for: ¿cuántos partidos ganó el local en el Apertura? Filtra dos veces, primero el torneo y después la victoria. Si te sale 82 de 153, coincide con tu for.</p>
         <p>Después usa <code>groupby("local")</code> para ver qué equipo metió más goles por partido en casa en todo el año.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -706,7 +705,7 @@ apertura_pd = liga1[liga1[&quot;torneo&quot;] == &quot;Apertura&quot;]
 No sé qué condición escribir para la victoria del local, porque esta tabla no tiene una columna con el resultado. Después quiero usar groupby(&quot;local&quot;) para ver qué equipo metió más goles por partido en casa en todo el año, y no sé qué columna elegir después del groupby.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -721,7 +720,7 @@ Mi intento hasta ahora:
         <h4>Rojas, córners y el equipo más amonestado</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Crea las columnas <code>rojas</code> y <code>corners</code> sumando local y visita. Las rojas son HR y AR. Los córners son HC y AC. ¿Cuántas rojas hubo? ¿En cuántos partidos hubo dos? ¿Qué equipo saca más córners de local?</p>
         <p>Reto: ¿qué equipo recibió más amarillas en toda la temporada? Suma <code>premier.groupby("HomeTeam")["HY"].sum()</code> con <code>premier.groupby("AwayTeam")["AY"].sum()</code>. pandas junta los equipos por su nombre.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 1, rojas y córners</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 1, rojas y córners</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -741,7 +740,7 @@ premier[&quot;goles&quot;] = premier[&quot;FTHG&quot;] + premier[&quot;FTAG&quot
 Después quiero saber cuántas rojas hubo en toda la temporada, en cuántos partidos hubo dos rojas y qué equipo saca más córners por partido de local. No entiendo cómo leer lo que imprime value_counts sobre la columna rojas.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -751,7 +750,7 @@ Después quiero saber cuántas rojas hubo en toda la temporada, en cuántos part
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 2, el equipo más amonestado</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 2, el equipo más amonestado</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -772,7 +771,7 @@ amarillas_fuera = premier.groupby(&quot;AwayTeam&quot;)[&quot;AY&quot;].sum()
 No sé cómo juntarlas en una sola con el total de cada equipo, ni cómo estar seguro de que cada número queda con su equipo.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -792,7 +791,7 @@ Mi intento hasta ahora:
 
 <section class="parte" id="ayuda" data-toc="Ayuda">
   <h2>Ayuda</h2>
-  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><p>Puedes usar el asistente de IA que tengas disponible. Sigue estas siete reglas.</p><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 3, &quot;Datos reales con pandas&quot;. Esta semana aprendo pandas con una temporada entera de la Premier League: abrir una tabla, sacar columnas, filtrar, ordenar, contar, agrupar y hacer gráficos de barras e histogramas. Ya sé variables, listas, if, for, funciones con return y diccionarios, y todavía no sé juntar dos condiciones en un mismo filtro. Programo en Google Colab.
@@ -891,7 +890,7 @@ Mi intento hasta ahora:
 <p>Tus respuestas y tus marcas se guardan en este navegador. Si compartes el dispositivo, otra persona que use el mismo perfil podrá verlas.</p>
 </div>
 </footer>
-<script src="ejercicios.js"></script>
+<script src="ejercicios.js?v=2"></script>
 <script>
 {
 
@@ -1090,6 +1089,5 @@ verGraf();
 }
 </script>
 
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

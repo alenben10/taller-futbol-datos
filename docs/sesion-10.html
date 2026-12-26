@@ -6,9 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sesión 10. Las reglas del juego</title>
 <meta name="description" content="Compara las reglas de puntaje, escribe una función en Python y muestra en tu app qué pronosticó cada jugador.">
-<link rel="stylesheet" href="leccion.css?v=3">
+<link rel="stylesheet" href="leccion.css?v=4">
 <style>
-.reto{border-left:6px solid var(--amarilla);background:var(--amarilla-f);padding:16px 18px;border-radius:0 var(--r) var(--r) 0;display:grid;gap:10px}
 .reto h3{font-size:26px}
 .reto ol{margin:0;padding-left:22px;display:grid;gap:6px}
 .reto label{font-weight:700}
@@ -16,7 +15,6 @@
 .reglas3 li{margin:0;border:2px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .reglas3 b{font:800 22px/1.1 var(--f-disp);display:block;margin-bottom:4px}
 
-.lab{display:grid;gap:16px;border:3px solid var(--ink);border-radius:var(--r);padding:16px}
 .lab-t{font:900 clamp(28px,5vw,38px)/1 var(--f-disp)}
 .lab-res{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
 .lab-res li{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:6px 10px;font:700 15px/1.2 var(--f-txt)}
@@ -24,7 +22,7 @@
 .lab-ctrl{display:grid;gap:14px}
 .lab-ctrl.apagado fieldset{opacity:.5}
 .lab-pre{display:flex;flex-wrap:wrap;gap:8px}
-.lab-pre button.activo{background:var(--rojo);border-color:var(--rojo);color:var(--sobre-rojo)}
+.lab-pre button[aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
 .lab-estado{font:700 18px/1.4 var(--f-txt)}
 .lab-ojo{border-left:6px solid var(--error);background:var(--error-f);padding:8px 12px;border-radius:0 4px 4px 0}
 .lab-ojo[hidden]{display:none}
@@ -50,7 +48,6 @@
 .lab-tot{grid-area:tot;font:900 34px/1 var(--f-disp);text-align:right}
 .lab-ley{font-size:15px;color:var(--ink-2)}
 @media (max-width:700px){
-  .lab{padding:12px}
   .lab-fila{grid-template-columns:1.8em 3.2em minmax(0,1fr) 2.6em;grid-template-areas:"pos fl nom tot" "ch ch ch ch"}
   .lab-chips{justify-content:space-between}
   .lab-chip{flex:1 1 0;min-width:0}
@@ -73,13 +70,13 @@
 </style>
 
 <link rel="icon" href="balon.svg">
-<link rel="stylesheet" href="taller.css?v=4">
-<script defer src="ejemplos.js?v=3"></script>
+<link rel="stylesheet" href="taller.css?v=5">
+<script defer src="ejemplos.js?v=4"></script>
 <script defer src="recorridos.js?v=3"></script>
-<link rel="stylesheet" href="laboratorio.css?v=1">
+<link rel="stylesheet" href="laboratorio.css?v=2">
 <script defer src="modelos.js?v=1"></script>
-<script defer src="laboratorio.js?v=1"></script>
-<script defer src="taller.js?v=4"></script>
+<script defer src="laboratorio.js?v=2"></script>
+<script defer src="taller.js?v=5"></script>
 </head>
 <body data-sesion="10">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -89,7 +86,7 @@
 <button data-ejemplos hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ejemplos</button>
 <button id="tema" hidden aria-label="Modo oscuro" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon" aria-hidden="true"><use href="#sun"/></svg></button>
 </nav></div>
-<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 10</span><span>sábado 13 de marzo de 2027</span></p><h1>¿Cómo repartimos los puntos?</h1><p class="cab-fin">Compara las reglas de puntaje, escribe una función en Python y muestra en tu app qué pronosticó cada jugador.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-codigo" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Experimentar</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-10.ipynb">Abrir en Colab</a></div></div></div>
+<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 10</span><span>sábado 13 de marzo de 2027</span></p><h1>¿Cómo repartimos los puntos?</h1><p class="cab-fin">Compara reglas de puntaje, programa una en Python y muestra los pronósticos de cada jugador en tu app.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-lab" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ir al laboratorio</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-10.ipynb">Abrir en Colab</a></div></div></div>
 </header>
 <details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hecha">3</li><li class="hecha">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="hecha">5</li><li class="hecha">6</li><li class="hecha">7</li><li class="hecha">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="hecha">9</li><li class="hoy" aria-current="step">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 10. Fase 3. La web.</p></nav></details>
 <nav class="indice" aria-label="En esta página"><ol><li hidden><a href="#laboratorio">Laboratorio</a></li><li><a href="#repaso">Repaso</a></li><li hidden><a href="#en-accion">Código en acción</a></li><li><a href="#idea">Las reglas</a></li><li><a href="#funcion">La función</a></li><li><a href="#hoja">La hoja</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#practica">Tu app</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
@@ -97,7 +94,7 @@
 <section class="parte" id="laboratorio" hidden></section>
 <section class="parte" id="repaso" data-toc="Repaso">
   <h2>Repaso sin apuntes</h2>
-  <p>Practica sin nota. Si te equivocas, lee la explicación y vuelve a intentarlo.</p>
+  <p>Sin nota. Puedes volver a intentarlo.</p>
   <div class="repaso-lista">
     <div class="pregunta" id="rq-boton">
       <p class="de">De la sesión 9</p>
@@ -136,7 +133,7 @@
 </section>
 
 <section class="parte" id="en-accion" data-toc="Código en acción" hidden>
-  <h2>Código en acción</h2>
+  <h2 class="vh">Código en acción</h2>
   <div class="recorrido"></div>
   <details><summary>Práctica breve</summary><div id="muestra" hidden></div></details>
 </section>
@@ -200,7 +197,7 @@
 
   <h3>El laboratorio de reglas</h3>
   <p>Cambia los puntos y mira cómo se reordena la tabla. La flecha dice cuántos puestos subió o bajó cada jugador respecto a la regla A.</p>
-  <div class="lab ancho" id="lab">
+  <div class="lab simulador ancho" id="lab">
     <p class="lab-t">Resultados reales</p>
     <ol class="lab-res" id="lab-res" aria-label="Resultados de los cinco partidos"></ol>
     <div class="lab-ctrl" id="lab-ctrl"></div>
@@ -383,7 +380,7 @@ Descargas con cache_data: 1</pre><p class="porque">El archivo corre una vez al a
 <pre class="salida">30 filas</pre>
     </div>
 <figure class="codigo"><figcaption class="codigo-bar"><span>Predice</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Predice"><code><span class="ln">n = <span class="t-n">3</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;P{n} local&quot;</span>)</span></code></pre></div></figure>
-    <div class="prediccion" id="p-fstring"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-fstring-tu">¿Qué texto imprime?</label><textarea id="p-fstring-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">P3 local</pre><p class="porque">El f-string pone el valor de n donde están las llaves. Así un solo for arma los diez nombres de columna.</p></div></div>
+    <div class="prediccion" id="p-fstring"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-fstring-tu">¿Qué texto imprime?</label><textarea id="p-fstring-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">P3 local</pre><p class="porque">El f-string pone el valor de n donde están las llaves. Así un solo for arma los diez nombres de columna.</p></div></div>
     <div class="pregunta" id="q-range">
       <p class="enunciado">¿Por qué <code>range(1, NUM_PARTIDOS + 1)</code> y no <code>range(NUM_PARTIDOS)</code>?</p>
       <ul class="ops">
@@ -513,7 +510,7 @@ Descargas con cache_data: 1</pre><p class="porque">El archivo corre una vez al a
         </ol>
 <figure class="codigo"><figcaption class="codigo-bar"><span>Esqueleto de la pestaña Pronósticos</span></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Esqueleto de la pestaña Pronósticos"><code><span class="ln"><span class="t-k">with</span> tab_fecha:</span><span class="ln">    <span class="t-c"># Selector &quot;Fecha&quot;: sorted(partidos[&quot;fecha&quot;].unique())</span></span><span class="ln">    <span class="t-c"># st.dataframe con los partidos de esa fecha</span></span><span class="ln">    <span class="t-c"># Selector &quot;Jugador&quot; con los apodos de respuestas</span></span><span class="ln">    <span class="t-c"># Filtro doble: ese jugador y esa fecha</span></span><span class="ln">    <span class="t-c"># st.dataframe de pronos con estas columnas:</span></span><span class="ln">    <span class="t-c"># partido, local, pron_local, pron_visita, visita</span></span></code></pre></div></figure>
         <p>Los selectores se arman igual que los equipos de tu app de la sesión 9. Si te trabas con el filtro, mira la predicción de MamaGol en el bloque 5.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Pasos 2 a 4, leer la hoja y las funciones</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Pasos 2 a 4, leer la hoja y las funciones</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
@@ -531,7 +528,7 @@ Mi problema:
 Mi app de Streamlit tiene que leer dos pestañas de una hoja de Google publicadas como CSV. Tengo dos enlaces que terminan en output=csv y los guardo arriba del archivo en URL_RESPUESTAS y URL_PARTIDOS. Quiero una función leer(url) con @st.cache_data(ttl=60) encima, que devuelva la tabla de pandas y la guarde 60 segundos. También escribo puntos(pron_l, pron_v, real_l, real_v) con mi regla de puntaje, usando mi función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;. Abajo, en mi intento, pego la regla que elegí en dos frases. No sé en qué orden van los if dentro de puntos, ni para qué sirve la línea con @ encima de leer.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -539,7 +536,7 @@ Mi app de Streamlit tiene que leer dos pestañas de una hoja de Google publicada
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 5, el merge y las pestañas</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 5, el merge y las pestañas</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
@@ -557,7 +554,7 @@ Mi problema:
 Tengo una tabla pronos con una fila por jugador y por partido, con las columnas apodo, fecha, partido, pron_local y pron_visita. La tabla partidos tiene las columnas fecha, partido, local, visita, goles_local y goles_visita. El número de partido va de 1 a 5 y se repite en cada fecha. Quiero pegar a cada fila de pronos los equipos y los goles reales de su partido con merge. Después reparto la app en tres pestañas con st.tabs: &quot;El modelo&quot;, &quot;Pronósticos&quot; y &quot;Reglas&quot;. Mi app de la sesión 9, con dos selectores, un botón, tres st.metric y un gráfico, tiene que quedar entera dentro de la pestaña &quot;El modelo&quot;. No sé cómo meter todo mi código viejo dentro de una pestaña sin romper la sangría, ni cómo saber si el merge me dejó filas repetidas.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -565,7 +562,7 @@ Tengo una tabla pronos con una fila por jugador y por partido, con las columnas 
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 6, la pestaña Pronósticos</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 6, la pestaña Pronósticos</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
@@ -589,7 +586,7 @@ pronos: apodo, fecha, partido, pron_local, pron_visita, local, visita, goles_loc
 Tengo que hacer un selector de fecha, mostrar los partidos de esa fecha con st.dataframe, hacer un selector de jugador con los apodos y mostrar otra tabla con solo los pronósticos de ese jugador en esa fecha. Esa última tabla tiene que tener las columnas partido, local, pron_local, pron_visita y visita. No sé cómo filtrar con dos condiciones a la vez ni cómo quedarme solo con algunas columnas.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -612,7 +609,7 @@ Mi intento hasta ahora:
         <h4>Laboratorio de reglas</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>En el cuaderno de la semana, escribe las reglas B y C como funciones. Un for recorre a los seis jugadores. Comprueba que tus totales coinciden con el laboratorio de esta página.</p>
         <div class="colab"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-10.ipynb">Abrir el cuaderno en Colab</a><p class="colab-nota">Entra con tu cuenta de Google. En el menú Archivo, elige "Guardar una copia en Drive" antes de escribir.</p></div>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. La regla B</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · La regla B</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
@@ -630,7 +627,7 @@ Mi problema:
 Este ejercicio lo hago en un cuaderno de Google Colab, no en el editor de Streamlit. Tengo la función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;, y la regla A ya escrita como puntos(pron_l, pron_v, real_l, real_v). Tengo que escribir puntos_b con la regla B. Da 3 puntos por marcador exacto, 2 si acierto quién gana y también la diferencia de goles, como 2-0 cuando sale 3-1, y 1 si solo acierto quién gana o el empate. Para probarla, un pronóstico de 0-0 cuando sale 1-1 tiene que dar 2. No sé cómo escribir en Python &quot;la misma diferencia de goles&quot;.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -638,7 +635,7 @@ Este ejercicio lo hago en un cuaderno de Google Colab, no en el editor de Stream
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. La regla C y los totales</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · La regla C y los totales</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
@@ -656,7 +653,7 @@ Mi problema:
 Ahora escribo puntos_c(pron_l, pron_v, real_l, real_v) con la regla C. Sumo cuántos goles me equivoqué en el local y cuántos en la visita, y mis puntos son 3 menos ese error, pero nunca menos de 0. El cuaderno me recuerda dos funciones, abs y max. Para probarla, un pronóstico de 0-1 cuando sale 1-0 tiene que dar 1. Después recorro con un for el diccionario jugadores, donde cada nombre tiene una lista de cinco pronósticos como (1, 0), y la lista resultados con los cinco resultados reales. Tengo que sumar los puntos de cada jugador con cada regla y comparar con la tabla de la página. No sé cómo hacer que el error nunca deje los puntos en negativo, ni cómo sacar los dos goles de un par.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -668,7 +665,7 @@ Mi intento hasta ahora:
       <div class="ejercicio" data-donde="app" data-ia="libre"><p class="opcion-t">Opción B</p>
         <h4>Probador de reglas</h4><p class="etiquetas"><span class="et">En tu app</span><span class="et ia-libre">IA libre</span></p>
         <p>En la pestaña "Reglas", agrega cuatro <code>st.number_input</code>: goles pronosticados y goles reales. Muestra cuántos puntos da tu función. Pídele a tu asistente un ejemplo de number_input.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
@@ -686,7 +683,7 @@ Mi problema:
 En la pestaña &quot;Reglas&quot; de mi app de Streamlit quiero un probador de mi regla de puntaje. Tengo la función puntos(pron_l, pron_v, real_l, real_v), que recibe cuatro goles y devuelve los puntos. Quiero cuatro st.number_input: goles pronosticados del local, goles pronosticados de la visita y los dos goles reales. Debajo, la app tiene que mostrar cuántos puntos da mi función con esos cuatro números. Todo va con sangría dentro de with tab_reglas:. Muéstrame un ejemplo corto de st.number_input con otros datos para que yo lo adapte. No sé cómo hacer que solo acepte números enteros desde 0.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -698,7 +695,7 @@ Mi intento hasta ahora:
       <div class="ejercicio" data-donde="app" data-ia="libre"><p class="opcion-t">Opción C</p>
         <h4>Más difícil de romper</h4><p class="etiquetas"><span class="et">En tu app</span><span class="et ia-libre">IA libre</span></p>
         <p>Pídele a tu asistente cinco pares de pronóstico y resultado que podrían romper tu función. Pruébalos en la pestaña "Reglas" de tu app y anota cuál te sorprendió.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
@@ -716,7 +713,7 @@ Mi problema:
 Tengo una función puntos(pron_l, pron_v, real_l, real_v) que da los puntos de un juego de pronósticos de fútbol en familia. Recibe los goles pronosticados del local y de la visita y los goles reales, y usa mi función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;. Abajo, en mi intento, pego mi función. Quiero cinco pares de pronóstico y resultado que podrían romper mi función o darle puntos injustos a alguien. Los voy a probar en la pestaña &quot;Reglas&quot; de mi app de Streamlit y anotaré cuál me sorprendió. Antes de darme cada par, pregúntame cuántos puntos espero que dé mi función.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -741,7 +738,7 @@ Mi intento hasta ahora:
 
 <section class="parte" id="ayuda" data-toc="Ayuda">
   <h2>Ayuda</h2>
-  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><p>Puedes usar el asistente de IA que tengas disponible. Sigue estas siete reglas.</p><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Al final de <code>app.py</code>, escribe un comentario por conversación. Cuenta qué preguntaste y qué aprendiste.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Al final de <code>app.py</code>, escribe un comentario por conversación. Cuenta qué preguntaste y qué aprendiste.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 10, &quot;Las reglas del juego&quot;. Esta semana diseño las reglas de puntaje de un juego de pronósticos en familia y conecto mi app de Streamlit a las respuestas de un formulario de Google. Ya sé variables, listas, diccionarios, if, for, funciones, pandas con filtros e iterrows, y tengo una app de Streamlit con selectores, un botón y mi modelo pronosticar(local, visita). Programo en un editor de Streamlit en el navegador.
@@ -833,7 +830,7 @@ Mi intento hasta ahora:
 <p>Tus respuestas y tus marcas se guardan en este navegador. Si compartes el dispositivo, otra persona que use el mismo perfil podrá verlas.</p>
 </div>
 </footer>
-<script src="ejercicios.js"></script>
+<script src="ejercicios.js?v=2"></script>
 <script>window.TL_EDITOR="en el editor de Streamlit"</script>
 <script>
 {
@@ -929,7 +926,6 @@ const pinta = () => {
   document.querySelectorAll("#lab-pre button").forEach(b => {
     const p = PRESETS[b.dataset.pre];
     const igual = p.modo === s.modo && (s.modo === "c" || (p.ex === s.ex && p.re === s.re && p.di === s.di));
-    b.classList.toggle("activo", igual);
     b.setAttribute("aria-pressed", igual ? "true" : "false");
   });
   const t = tabla(s);
@@ -989,6 +985,5 @@ pinta();
 }
 </script>
 
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

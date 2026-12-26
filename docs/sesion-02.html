@@ -6,17 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sesión 2. Decidir y repetir</title>
 <meta name="description" content="Calcula la tabla de posiciones con los 153 partidos del Apertura 2026. Comprueba si coincide con la tabla publicada.">
-<link rel="stylesheet" href="leccion.css?v=3">
+<link rel="stylesheet" href="leccion.css?v=4">
 <style>
-.lucha{background:var(--amarilla-f);border-left:8px solid var(--amarilla);border-radius:var(--r);padding:18px}
-.lucha>*+*{margin-top:14px}
-.lucha-t{font:800 15px/1.2 var(--f-txt);text-transform:uppercase;letter-spacing:.04em}
 .partiditos{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px}
 .partiditos li{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:4px;padding:8px 12px;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font:800 18px/1.1 var(--f-disp)}
 .partiditos li span:last-child{text-align:right}
 .partiditos b{font:900 26px/1 var(--f-disp);color:#ffd84a;white-space:nowrap}
 
-.armar{border:3px solid var(--ink);border-radius:var(--r);padding:16px;display:grid;gap:16px}
 .ar-cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
 .ar-cont{font:800 24px/1.1 var(--f-disp)}
 .ar-grid{display:grid;gap:16px;grid-template-columns:1fr}
@@ -50,7 +46,6 @@
 .prompt .texto{background:transparent;color:inherit;border-radius:0}
 .ar-final{border-top:3px solid var(--ink);padding-top:12px;font-weight:700}
 @media (max-width:600px){
-  .armar{padding:10px}
   .ar-cod{font-size:11px}
   .ar-ln{padding:1px 6px 1px 5px}
   .ar-cod-t{padding:0 8px 6px}
@@ -62,13 +57,13 @@
 </style>
 
 <link rel="icon" href="balon.svg">
-<link rel="stylesheet" href="taller.css?v=4">
-<script defer src="ejemplos.js?v=3"></script>
+<link rel="stylesheet" href="taller.css?v=5">
+<script defer src="ejemplos.js?v=4"></script>
 <script defer src="recorridos.js?v=3"></script>
-<link rel="stylesheet" href="laboratorio.css?v=1">
+<link rel="stylesheet" href="laboratorio.css?v=2">
 <script defer src="modelos.js?v=1"></script>
-<script defer src="laboratorio.js?v=1"></script>
-<script defer src="taller.js?v=4"></script>
+<script defer src="laboratorio.js?v=2"></script>
+<script defer src="taller.js?v=5"></script>
 </head>
 <body data-sesion="02">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -78,7 +73,7 @@
 <button data-ejemplos hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ejemplos</button>
 <button id="tema" hidden aria-label="Modo oscuro" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon" aria-hidden="true"><use href="#sun"/></svg></button>
 </nav></div>
-<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 2</span><span>sábado 16 de enero de 2027</span></p><h1>¿Quién ganó el Apertura?</h1><p class="cab-fin">Calcula la tabla de posiciones con los 153 partidos del Apertura 2026. Comprueba si coincide con la tabla publicada.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-codigo" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Experimentar</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-02.ipynb">Abrir en Colab</a></div></div></div>
+<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 2</span><span>sábado 16 de enero de 2027</span></p><h1>¿Quién ganó el Apertura?</h1><p class="cab-fin">Arma la tabla con los 153 partidos del Apertura 2026 y compárala con la publicada.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-lab" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ir al laboratorio</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-02.ipynb">Abrir en Colab</a></div></div></div>
 </header>
 <details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hoy" aria-current="step">2</li><li class="">3</li><li class="">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="">5</li><li class="">6</li><li class="">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 2. Fase 1. Python con datos de fútbol.</p></nav></details>
 <nav class="indice" aria-label="En esta página"><ol><li hidden><a href="#laboratorio">Laboratorio</a></li><li><a href="#repaso">Repaso</a></li><li hidden><a href="#en-accion">Código en acción</a></li><li><a href="#datos">Cuaderno</a></li><li><a href="#decidir">Decidir</a></li><li><a href="#repetir">Repetir</a></li><li><a href="#tabla">La tabla</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#ordena">Ordena</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
@@ -86,7 +81,7 @@
 <section class="parte" id="laboratorio" hidden></section>
 <section class="parte" id="repaso" data-toc="Repaso">
   <h2>Repaso sin apuntes</h2>
-  <p>Practica sin nota. Si te equivocas, lee la explicación y vuelve a intentarlo.</p>
+  <p>Sin nota. Puedes volver a intentarlo.</p>
   <div class="repaso-lista">
     <div class="pregunta" id="rq-puntos">
       <p class="de">De la sesión 1</p>
@@ -133,7 +128,7 @@
 </section>
 
 <section class="parte" id="en-accion" data-toc="Código en acción" hidden>
-  <h2>Código en acción</h2>
+  <h2 class="vh">Código en acción</h2>
   <div class="recorrido"></div>
   <details><summary>Práctica breve</summary><div id="muestra" hidden></div></details>
 </section>
@@ -175,7 +170,7 @@
     </div>
     <p>Un partido real del Apertura: Alianza Lima 8, Cusco 0.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Comparar goles</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Comparar goles"><code><span class="ln tn">goles_local = <span class="t-n">8</span></span><span class="ln tn">goles_visita = <span class="t-n">0</span></span><span class="ln"><span class="t-b">print</span>(goles_local &gt; goles_visita)</span><span class="ln m tn"><span class="t-b">print</span>(goles_local == goles_visita)</span><span class="ln"><span class="t-b">print</span>(goles_local &lt; goles_visita)</span><span class="ln"><span class="t-b">print</span>(goles_local != goles_visita)</span></code></pre><ol class="codigo-notas"><li style="--l:1"><span class="nl">Línea 1</span><span>Alianza Lima, de local.</span></li><li style="--l:2"><span class="nl">Línea 2</span><span>Cusco.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>Dos = preguntan si son iguales.</span></li></ol></div></figure>
-    <div class="prediccion" id="p-comparar"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-comparar-tu">¿Qué imprimen las cuatro líneas? Escribe True o False para cada una.</label><textarea id="p-comparar-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">True
+    <div class="prediccion" id="p-comparar"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-comparar-tu">¿Qué imprimen las cuatro líneas? Escribe True o False para cada una.</label><textarea id="p-comparar-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">True
 False
 False
 True</pre><p class="porque">8 es mayor que 0, no es igual, no es menor y sí es distinto.</p></div></div>
@@ -217,7 +212,7 @@ True</pre><p class="porque">8 es mayor que 0, no es igual, no es menor y sí es 
     <p>Una función reúne instrucciones bajo un nombre para que puedas usarlas varias veces. Esta recibe los goles de ambos equipos y devuelve el resultado con <code>return</code>.</p>
     <p>Esta máquina recibe los goles y devuelve una letra: "L" si gana el local, "E" si empatan y "V" si gana la visita.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>La función resultado</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: La función resultado"><code><span class="ln tn"><span class="t-k">def</span> <span class="t-f">resultado</span>(goles_local, goles_visita):</span><span class="ln">    <span class="t-k">if</span> goles_local &gt; goles_visita:</span><span class="ln m tn">        <span class="t-k">return</span> <span class="t-s">&quot;L&quot;</span></span><span class="ln">    <span class="t-k">elif</span> goles_local == goles_visita:</span><span class="ln">        <span class="t-k">return</span> <span class="t-s">&quot;E&quot;</span></span><span class="ln">    <span class="t-k">else</span>:</span><span class="ln">        <span class="t-k">return</span> <span class="t-s">&quot;V&quot;</span></span><span class="ln"></span><span class="ln"></span><span class="ln tn"><span class="t-b">print</span>(resultado(<span class="t-n">8</span>, <span class="t-n">0</span>))</span><span class="ln"><span class="t-b">print</span>(resultado(<span class="t-n">1</span>, <span class="t-n">1</span>))</span><span class="ln"><span class="t-b">print</span>(resultado(<span class="t-n">0</span>, <span class="t-n">1</span>))</span></code></pre><ol class="codigo-notas"><li style="--l:1"><span class="nl">Línea 1</span><span>def crea la máquina. Entran dos números.</span></li><li style="--l:3"><span class="nl">Línea 3</span><span>return entrega la letra y la función termina.</span></li><li style="--l:10"><span class="nl">Línea 10</span><span>Alianza Lima 8, Cusco 0.</span></li></ol></div></figure>
-    <div class="prediccion" id="p-funcion"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-funcion-tu">¿Qué imprimen las tres últimas líneas?</label><textarea id="p-funcion-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">L
+    <div class="prediccion" id="p-funcion"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-funcion-tu">¿Qué imprimen las tres últimas líneas?</label><textarea id="p-funcion-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">L
 E
 V</pre><p class="porque">8 contra 0 gana el local. 1 contra 1 es empate. 0 contra 1 gana la visita.</p></div></div>
     <p>Ahora la misma máquina, pero con <code>print</code> en lugar de <code>return</code>.</p>
@@ -260,7 +255,7 @@ V</pre><p class="porque">8 contra 0 gana el local. 1 contra 1 es empate. 0 contr
     <p class="fuente">Fuente: datos/liga1_2026.csv, partidos de Alianza Lima en el Apertura 2026, rivales en orden alfabético. La vuelta 7 es el 8-0 contra Cusco.</p>
     <p>Ahora con los partidos. En cada vuelta, <code>p</code> es un partido: <code>p[2]</code> son los goles del local y <code>p[3]</code> los de la visita. El contador sube solo cuando gana el local.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Contar victorias del local</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Contar victorias del local"><code><span class="ln">victorias_local = <span class="t-n">0</span></span><span class="ln"><span class="t-k">for</span> p <span class="t-k">in</span> apertura:</span><span class="ln tn">    <span class="t-k">if</span> resultado(p[<span class="t-n">2</span>], p[<span class="t-n">3</span>]) == <span class="t-s">&quot;L&quot;</span>:</span><span class="ln m tn">        victorias_local += <span class="t-n">1</span></span><span class="ln"><span class="t-b">print</span>(victorias_local)</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>La máquina decide cada partido.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>+= 1 suma uno a lo que ya había.</span></li></ol></div></figure>
-    <div class="prediccion" id="p-locales"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-locales-tu">¿Cuántos de los 153 partidos crees que ganó el local? Escribe un número.</label><textarea id="p-locales-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">82</pre><p class="porque">82 de 153 es un poco más de la mitad. En la sesión 4 vas a medir cuánto pesa jugar de local.</p></div></div>
+    <div class="prediccion" id="p-locales"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-locales-tu">¿Cuántos de los 153 partidos crees que ganó el local? Escribe un número.</label><textarea id="p-locales-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">82</pre><p class="porque">82 de 153 es un poco más de la mitad. En la sesión 4 vas a medir cuánto pesa jugar de local.</p></div></div>
     <p class="fuente">Fuente: datos/liga1_2026.csv, Apertura 2026.</p>
     <div class="pregunta" id="q-p2">
       <p class="enunciado">Dentro del for, ¿qué es <code>p[2]</code>?</p>
@@ -277,7 +272,7 @@ V</pre><p class="porque">8 contra 0 gana el local. 1 contra 1 es empate. 0 contr
     <h3>Diccionarios: una etiqueta para cada número</h3>
     <p>Un diccionario guarda pares de etiqueta y valor, entre llaves. La etiqueta es el nombre del equipo. El valor son sus puntos. Es una tabla de posiciones con una fila por equipo.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Un diccionario de puntos</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Un diccionario de puntos"><code><span class="ln">puntos = {<span class="t-s">&quot;Alianza Lima&quot;</span>: <span class="t-n">0</span>, <span class="t-s">&quot;Universitario&quot;</span>: <span class="t-n">0</span>}</span><span class="ln tn"><span class="t-b">print</span>(puntos[<span class="t-s">&quot;Alianza Lima&quot;</span>])</span><span class="ln m tn">puntos[<span class="t-s">&quot;Alianza Lima&quot;</span>] += <span class="t-n">3</span></span><span class="ln">puntos[<span class="t-s">&quot;Universitario&quot;</span>] += <span class="t-n">1</span></span><span class="ln"><span class="t-b">print</span>(puntos)</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>Para leer, el nombre va entre corchetes.</span></li><li style="--l:3"><span class="nl">Línea 3</span><span>Alianza gana y suma 3 a lo que tenía.</span></li></ol></div></figure>
-    <div class="prediccion" id="p-dic"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-dic-tu">¿Qué imprime el programa? Fíjate en las dos líneas con print.</label><textarea id="p-dic-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">0
+    <div class="prediccion" id="p-dic"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-dic-tu">¿Qué imprime el programa? Fíjate en las dos líneas con print.</label><textarea id="p-dic-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">0
 {&#x27;Alianza Lima&#x27;: 3, &#x27;Universitario&#x27;: 1}</pre><p class="porque">Primero lee el 0 de Alianza. Después Alianza suma 3 y Universitario 1, y print muestra el diccionario entero.</p></div></div>
     <p><code>puntos["Alianza Lima"] += 3</code> es una forma corta de escribir <code>puntos["Alianza Lima"] = puntos["Alianza Lima"] + 3</code>.</p>
     <p>Para los 18 equipos no escribes 18 nombres. Un for los pone en cero:</p>
@@ -321,7 +316,7 @@ V</pre><p class="porque">8 contra 0 gana el local. 1 contra 1 es empate. 0 contr
 
   <h3>La tabla que se arma sola</h3>
   <p>Los mismos seis partidos, ahora como los ve Python. En cada paso se ilumina la rama de <code>resultado</code> que se cumple y la línea que suma los puntos. Compáralo con tus pasos.</p>
-  <div class="armar ancho" id="armar">
+  <div class="armar simulador ancho" id="armar">
     <div class="ar-cab">
       <p class="ar-cont" id="ar-cont">Antes del primer partido</p>
       <div class="acciones">
@@ -405,7 +400,7 @@ V</pre><p class="porque">8 contra 0 gana el local. 1 contra 1 es empate. 0 contr
     <p class="fb" aria-live="polite"></p></div>
     <p>Mirar la tabla no es programar. Este for encuentra al campeón solo, revisando a los 18 equipos:</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Buscar al campeón</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Buscar al campeón"><code><span class="ln">campeon = <span class="t-s">&quot;&quot;</span></span><span class="ln tn">mas_puntos = -<span class="t-n">1</span></span><span class="ln"><span class="t-k">for</span> equipo <span class="t-k">in</span> puntos:</span><span class="ln m tn">    <span class="t-k">if</span> puntos[equipo] &gt; mas_puntos:</span><span class="ln">        mas_puntos = puntos[equipo]</span><span class="ln">        campeon = equipo</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Campeón del Apertura: {campeon}, &quot;</span></span><span class="ln">      <span class="t-s">f&quot;{mas_puntos} puntos&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>Menos que cualquier equipo real.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>¿Este tiene más que el mejor hasta ahora?</span></li></ol></div></figure>
-    <div class="prediccion" id="p-campeon"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-campeon-tu">¿Quién sale campeón y con cuántos puntos?</label><textarea id="p-campeon-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Campeón del Apertura: Alianza Lima, 40 puntos</pre><p class="porque">El for guarda al primer equipo que supera la marca. Nadie supera los 40 de Alianza, así que queda Alianza.</p></div></div>
+    <div class="prediccion" id="p-campeon"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-campeon-tu">¿Quién sale campeón y con cuántos puntos?</label><textarea id="p-campeon-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Campeón del Apertura: Alianza Lima, 40 puntos</pre><p class="porque">El for guarda al primer equipo que supera la marca. Nadie supera los 40 de Alianza, así que queda Alianza.</p></div></div>
     <p>Ahora la prueba de fuego. Pon tu tabla al lado de la tabla del Apertura que publica la Wikipedia en inglés. En el cuaderno se llama <code>oficial</code>.</p>
     <div class="tabla">
       <table>
@@ -469,7 +464,7 @@ V</pre><p class="porque">8 contra 0 gana el local. 1 contra 1 es empate. 0 contr
     <p class="ejemplo-t">Ahora tú: dos pasos en blanco</p>
     <p>Cuenta las victorias de la visita. La última línea comprueba que todo suma 153.</p>
 <figure class="codigo" id="hueco-visita" data-huecos><figcaption class="codigo-bar"><span>Con dos huecos</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Con dos huecos"><code><span class="ln"><span class="t-sg"># 1. Preparar el contador</span></span><span class="ln">victorias_visita = <span class="t-n">0</span></span><span class="ln"><span class="t-sg"># 2. Recorrer los partidos</span></span><span class="ln"><span class="t-k">for</span> p <span class="t-k">in</span> apertura:</span><span class="ln">    <span class="t-sg"># 3. Calcular el resultado y contar</span></span><span class="ln">    <span class="t-k">if</span> <input type="text" class="hueco" id="hueco-visita-h1" aria-label="Hueco 1" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="p[2] &lt; p[3]|p[3] &gt; p[2]|resultado(p[2], p[3]) == &#x27;V&#x27;|resultado(p[2], p[3]) == &quot;V&quot;" style="--w:28">:</span><span class="ln">        <input type="text" class="hueco" id="hueco-visita-h2" aria-label="Hueco 2" autocomplete="off" autocapitalize="off" spellcheck="false" data-acepta="victorias_visita += 1|victorias_visita = victorias_visita + 1" style="--w:39"></span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;La visita ganó {victorias_visita} partidos&quot;</span>)</span><span class="ln"><span class="t-b">print</span>(victorias_local + empates + victorias_visita)</span></code></pre></div><div class="huecos-acc acciones"><button type="button" class="huecos-ok">Comprobar huecos</button></div><p class="fb huecos-fb" aria-live="polite"></p></figure>
-    <div class="prediccion" id="p-visita"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-visita-tu">Si el local ganó 82 y hubo 40 empates, ¿qué imprimen las dos últimas líneas?</label><textarea id="p-visita-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">La visita ganó 31 partidos
+    <div class="prediccion" id="p-visita"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-visita-tu">Si el local ganó 82 y hubo 40 empates, ¿qué imprimen las dos últimas líneas?</label><textarea id="p-visita-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">La visita ganó 31 partidos
 153</pre><p class="porque">82 + 40 + 31 = 153. Cada partido termina de una de las tres formas, así que los tres contadores suman todos los partidos.</p></div></div>
     <p class="fuente">Fuente: datos/liga1_2026.csv, Apertura 2026.</p>
   </div>
@@ -557,7 +552,7 @@ V</pre><p class="porque">8 contra 0 gana el local. 1 contra 1 es empate. 0 contr
         </ol>
         <p>Pista sobre empates de puntos. Alianza Atlético y Comerciantes Unidos tienen 21. ¿Quién va primero según la diferencia de goles? Tu tabla te lo dice.</p>
         <p>Si te sale <code>No coincide: UTC, mío 18, oficial 13</code> y nada más, lo tienes.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Pasos 1 a 3, la tabla</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Pasos 1 a 3, la tabla</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
@@ -577,7 +572,7 @@ Tengo una lista apertura con los 153 partidos del Apertura 2026 de la Liga 1. Ca
 También tengo la lista equipos con los 18 nombres y la función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;. En clase vimos un código que arma un diccionario puntos con un for y un if, elif y else. Ahora tengo que crear dos diccionarios con los 18 equipos en cero, puntos y dif, que es la diferencia de goles. Después recorro los partidos, sumo los puntos con resultado y sumo gl - gv al local y gv - gl a la visita, donde gl y gv son los goles del local y de la visita. Al final llamo a mostrar_tabla(puntos, dif), que imprime la tabla ordenada. No sé si las líneas de dif van dentro del if o fuera, y a veces me sale KeyError.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -587,7 +582,7 @@ También tengo la lista equipos con los 18 nombres y la función resultado(goles
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 4, el campeón</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 4, el campeón</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
@@ -608,7 +603,7 @@ mas_puntos = -1
 Dentro del for hay un if con un hueco y dos líneas con huecos que cambian mas_puntos y campeon. Al final se imprime el nombre del campeón y sus puntos. No entiendo por qué mas_puntos empieza en -1 ni qué tengo que comparar en el if.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -619,7 +614,7 @@ Dentro del for hay un if con un hueco y dos líneas con huecos que cambian mas_p
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 5, comparar con la tabla publicada</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 5, comparar con la tabla publicada</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
@@ -637,7 +632,7 @@ Mi problema:
 Tengo un diccionario puntos con los puntos de los 18 equipos según mi código. También tengo un diccionario oficial con los mismos 18 nombres como claves y los puntos de la tabla de Wikipedia como valores. Quiero un for que recorra la lista equipos e imprima solo los equipos donde mi número y el de oficial no son iguales. El cuaderno ya trae el for y el print, que muestra el equipo, mi número y el oficial. Me falta la condición del if. No sé cómo se escribe &quot;distinto de&quot; en Python ni cómo leo el mismo equipo en los dos diccionarios.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -653,7 +648,7 @@ Mi intento hasta ahora:
       <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción A</p>
         <h4>El Clausura y el año completo</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Convierte tu código en una función <code>tabla_de(partidos)</code> que devuelva el diccionario de puntos. Úsala con <code>clausura</code> y con <code>apertura + clausura</code>. Compara con las tablas de la Wikipedia en inglés que trae el cuaderno. Encuentra cada equipo que no coincide y propón una explicación.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
@@ -674,7 +669,7 @@ puntos_total = tabla_de(apertura + clausura)
 Después comparo con los diccionarios oficial_cl y oficial_total, que copian las tablas de Wikipedia. El ayudante comparar(mio, oficial) pone las dos tablas lado a lado y marca en amarillo los equipos que no coinciden. Tengo que proponer una explicación para cada equipo que no coincide. No entiendo qué es partidos dentro de la función ni si el for debe recorrer apertura o partidos.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -689,7 +684,7 @@ Mi intento hasta ahora:
       <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción B</p>
         <h4>Tabla de local y tabla de visita</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Arma dos diccionarios, <code>casa</code> y <code>fuera</code>. Cada equipo suma en casa los puntos que ganó de local y en fuera los que ganó de visita. ¿Quién es el mejor local? ¿Y el mejor visitante? Suma todos los puntos de casa y todos los de fuera. ¿Qué te dice esa diferencia? La sesión 4 empieza con esta pregunta.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
@@ -709,7 +704,7 @@ Tengo una lista apertura con los 153 partidos del Apertura 2026 de la Liga 1. Ca
 También tengo la lista equipos con los 18 nombres y la función resultado(goles_local, goles_visita), que devuelve &quot;L&quot;, &quot;E&quot; o &quot;V&quot;. Quiero armar dos diccionarios, casa y fuera. En casa cada equipo suma los puntos que ganó de local y en fuera los que ganó de visita. El cuaderno ya trae el for con el if, elif y else, y tres huecos para sumar puntos. Con mostrar_tabla(casa) veo la tabla ordenada. Después quiero saber quién es el mejor local, quién el mejor visitante y qué significa que la suma de casa y la suma de fuera sean distintas. En el empate no sé a qué diccionario le sumo el punto de la visita.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -723,7 +718,7 @@ Mi intento hasta ahora:
       <div class="ejercicio" data-donde="codigo" data-ia="libre"><p class="opcion-t">Opción C</p>
         <h4>Mejor ataque y mejor defensa</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Arma los diccionarios <code>a_favor</code> y <code>en_contra</code>. Busca con un for al equipo que más goles metió y al que menos recibió. ¿El que más goles metió fue el campeón?</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
@@ -743,7 +738,7 @@ Tengo una lista apertura con los 153 partidos del Apertura 2026 de la Liga 1. Ca
 Quiero armar dos diccionarios con los 18 equipos. En a_favor va cuántos goles metió cada uno y en en_contra cuántos recibió. El cuaderno ya suma los goles del local y deja dos huecos para los de la visita. También trae un for que busca el mejor ataque empezando con mas_goles = -1. Ahora tengo que buscar yo la mejor defensa, el equipo que menos goles recibió, y ver si el mejor ataque fue el campeón. No sé qué posición del partido le toca a la visita en cada diccionario, ni por qué la pista dice que empiece con menos_goles = 1000.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -761,9 +756,9 @@ Mi intento hasta ahora:
   <div class="ejercicio" data-donde="papel" data-ia="pistas">
     <h4>Tu asistente te toma examen</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-pistas">IA para pistas</span></p>
     <p>15 minutos, después del Partido. Trazar código a mano es lo que más ayuda a escribirlo después. Aquí la IA pone los casos y tú haces el razonamiento.</p>
-    <p>Abre la caja "Mensaje para pedir ayuda a la IA" de abajo y copia el mensaje en tu asistente. Al final, donde va tu intento, pega tu función <code>resultado</code>.</p>
+    <p>Abre «Mensaje para la IA» y copia el texto en tu asistente. Al final, donde va tu intento, pega tu función <code>resultado</code>.</p>
     <p>Contesta sin ejecutar código. Al final, prueba tú los 5 marcadores en el cuaderno y comprueba que la IA tampoco se equivocó.</p>
-    <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+    <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
@@ -781,7 +776,7 @@ Mi problema:
 Quiero practicar leer código como lo lee Python, sin ejecutarlo. Tengo una función resultado(goles_local, goles_visita) que devuelve &quot;L&quot; si gana el local, &quot;E&quot; si empatan y &quot;V&quot; si gana la visita. La pego en la parte de mi intento. Inventa 5 marcadores de fútbol y dámelos uno por uno. Para cada uno pregúntame qué letra devuelve la función y cómo cambia un diccionario de puntos con dos equipos que empiezan en 0. No me digas la respuesta antes de que yo conteste. Si me equivoco, dame una pista y déjame intentar otra vez. Al final pruebo yo los 5 marcadores en el cuaderno.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -796,7 +791,7 @@ Mi intento hasta ahora:
 
 <section class="parte" id="ayuda" data-toc="Ayuda">
   <h2>Ayuda</h2>
-  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><p>Puedes usar el asistente de IA que tengas disponible. Sigue estas siete reglas.</p><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 2, &quot;Decidir y repetir&quot;. Esta semana aprendo comparaciones, if, elif y else, funciones con def y return, el for y los diccionarios, para calcular la tabla de la Liga 1 de Perú con 153 partidos reales. De la sesión 1 ya sé variables, números, texto, f-strings y listas con len, sum, max, min y posiciones como lista[0]. Programo en Google Colab.
@@ -883,7 +878,7 @@ Mi intento hasta ahora:
 <p>Tus respuestas y tus marcas se guardan en este navegador. Si compartes el dispositivo, otra persona que use el mismo perfil podrá verlas.</p>
 </div>
 </footer>
-<script src="ejercicios.js"></script>
+<script src="ejercicios.js?v=2"></script>
 <script>
 {
 
@@ -987,6 +982,5 @@ pinta();
 }
 </script>
 
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

@@ -27,6 +27,12 @@
     try { localStorage.setItem('taller-tema', document.documentElement.dataset.theme); } catch {}
   };
 
+  // La fila amplía el área del botón sin interferir con otros controles ni con la selección de texto.
+  document.addEventListener('click', e => {
+    const fila = e.target.closest('tr[data-fila]');
+    if (!fila || e.target.closest('a, button, input, select, textarea, label') || !getSelection().isCollapsed) return;
+    fila.querySelector('button[aria-pressed]')?.click();
+  });
   if (document.body.classList.contains('laboratorios')) return;
 
   function calendario() {
@@ -41,7 +47,7 @@
       if (n === proxima) {
         fila.classList.add('hoy');
         const estado = document.createElement('strong');
-        estado.textContent = fila.dataset.fecha === hoy ? 'Hoy' : 'Próxima sesión';
+        estado.textContent = fila.dataset.fecha === hoy ? 'Hoy' : 'Próxima';
         fila.querySelector('time').append(estado);
       }
       if (n <= limite) return;
@@ -57,15 +63,29 @@
     cuenta.setAttribute('role', 'status');
     $('.filtros').after(cuenta);
     $('.filtros').hidden = false;
-    document.querySelectorAll('.filtros button').forEach(b => {
+    const botones = [...document.querySelectorAll('.filtros button')];
+    function filtrar() {
+      const fase = new URLSearchParams(location.search).get('fase');
+      const activa = botones.find(b => b.dataset.fase === fase) || botones[0];
+      botones.forEach(b => b.setAttribute('aria-pressed', b === activa));
+      filas.forEach(f => f.hidden = activa !== botones[0] && activa.dataset.fase !== f.dataset.grupo);
+      const n = filas.filter(f => !f.hidden).length;
+      cuenta.textContent = n === 1 ? '1 sesión' : n + ' sesiones';
+      $('.aviso').hidden = !filas.some((f,i) => !f.hidden && i > limite);
+    }
+    botones.forEach(b => {
       b.onclick = () => {
-        $('.filtros [aria-pressed=true]').setAttribute('aria-pressed', false);
-        b.setAttribute('aria-pressed', true);
-        filas.forEach(f => f.hidden = b.dataset.fase !== '-1' && b.dataset.fase !== f.dataset.grupo);
-        const n = filas.filter(f => !f.hidden).length;
-        cuenta.textContent = n === 1 ? '1 sesión' : n + ' sesiones';
+        if (b.getAttribute('aria-pressed') === 'true') return;
+        const url = new URL(location.href);
+        if (b === botones[0]) url.searchParams.delete('fase');
+        else url.searchParams.set('fase', b.dataset.fase);
+        url.hash = 'sesiones';
+        history.pushState(null, '', url);
+        filtrar();
       };
     });
+    window.addEventListener('popstate', filtrar);
+    filtrar();
     return limite;
   }
 
@@ -73,6 +93,7 @@
   function lectura(figura) {
     const lineas = [...figura.querySelectorAll('.ln')];
     if (lineas.length < 8 || figura.querySelector('input')) return;
+    const pre = figura.querySelector('pre');
     const notas = [...figura.querySelectorAll('.codigo-notas li')];
     const partes = [];
     // Respetamos los comentarios de la lección y las expresiones de varias líneas.
@@ -105,7 +126,7 @@
     figura.querySelector('[data-copiar]')?.replaceChildren('Copiar todo');
     const [etiqueta, atras, adelante, todo] = panel.children;
     let paso = 0, completo = false;
-    function mostrar() {
+    function mostrar(inicial = false) {
       const desde = partes[paso - 1] || 0;
       const hasta = partes[paso];
       etiqueta.textContent = completo ? lineas.length + ' líneas' : 'Paso ' + (paso + 1) + ' de ' + partes.length;
@@ -119,11 +140,15 @@
         n.hidden = !completo && (num <= desde || num > hasta);
       });
       if (notas.length) notas[0].parentNode.hidden = notas.every(n => n.hidden);
+      if (!inicial) {
+        pre.scrollLeft = 0;
+        ajustarTeclado(pre);
+      }
     }
     atras.onclick = () => { paso--; mostrar(); };
     adelante.onclick = () => { paso++; mostrar(); };
     todo.onclick = () => { completo = !completo; mostrar(); };
-    mostrar();
+    mostrar(true);
   }
 
   const limite = Number.isNaN(sesion) ? calendario() : sesion;
@@ -153,17 +178,23 @@
       corto.hidden = !compacto;
     }
     ajustar();
-    document.fonts.ready.then(ajustar);
-    window.addEventListener('resize', ajustar);
     let anterior;
     function destacar() {
-      const activa = secciones.findLastIndex(s => s.getBoundingClientRect().top <= 100);
+      // Una sección que comienza en el primer quinto de la pantalla ya está en lectura.
+      const umbral = Math.max(nav.offsetHeight + 16, window.innerHeight / 5);
+      const activa = secciones.findLastIndex(s => s.getBoundingClientRect().top <= umbral);
       if (anterior === activa) return;
       enlaces[anterior]?.removeAttribute('aria-current');
       enlaces[activa]?.setAttribute('aria-current','location');
       if (!corto.contains(document.activeElement)) selector.selectedIndex = Math.max(activa,0);
       anterior = activa;
     }
+    function actualizar() {
+      ajustar();
+      destacar();
+    }
+    document.fonts.ready.then(actualizar);
+    window.addEventListener('resize', actualizar);
     window.addEventListener('scroll', destacar, {passive:true});
     destacar();
   }
@@ -174,7 +205,6 @@
   if (actual) {
     window.recorridos.montar($('.recorrido'), actual);
     $('#en-accion').hidden = false;
-    $('.ir-codigo').hidden = false;
     $('.indice a[href="#en-accion"]').parentNode.hidden = false;
   }
   actividades.filter(a => a.sesion === sesion).forEach(a => {
@@ -187,13 +217,14 @@
   });
 
   if ($('.indice')) indice();
+  function ajustarTeclado(el) {
+    if (el.scrollWidth > el.clientWidth) el.tabIndex = 0;
+    else el.removeAttribute('tabindex');
+  }
   const desbordamiento = new ResizeObserver(entradas => {
-    for (const {target: el} of entradas) {
-      if (el.scrollWidth > el.clientWidth) el.tabIndex = 0;
-      else el.removeAttribute("tabindex");
-    }
+    for (const {target} of entradas) ajustarTeclado(target);
   });
-  document.querySelectorAll('.tabla, .salida, .texto').forEach(el => desbordamiento.observe(el));
+  document.querySelectorAll('.tabla, .salida, .texto, .codigo pre').forEach(el => desbordamiento.observe(el));
 
   const dialogo = document.createElement('dialog');
   dialogo.setAttribute('aria-labelledby','titulo-ejemplos');
@@ -202,7 +233,7 @@
     <div class="selector-ejemplos">
       <select aria-label="Elige una sesión" autofocus></select>
       <select aria-label="Elige un ejemplo"></select>
-    </div><div class="actividad"></div>`;
+    </div><div></div>`;
   document.body.append(dialogo);
   const [grupo, selector] = dialogo.querySelectorAll('select');
   const panel = dialogo.lastChild;
@@ -211,7 +242,7 @@
   grupo.value = Number.isNaN(sesion) ? 0 : sesion;
   function cargarEjemplo() {
     const elegido = lista[selector.value];
-    panel.className = 'actividad';
+    panel.className = '';
     if (elegido.crear) window.recorridos.montar(panel, elegido);
     else montar(panel, elegido);
     panel.scrollTop = 0;

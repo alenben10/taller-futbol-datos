@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sesión 1. Tu equipo en números</title>
 <meta name="description" content="Elige un equipo y calcula sus puntos, su rendimiento y su promedio de goles en Python. Completa su ficha con un pronóstico.">
-<link rel="stylesheet" href="leccion.css?v=3">
+<link rel="stylesheet" href="leccion.css?v=4">
 <style>
 /* Bloque 4: la lista con sus posiciones */
 .posiciones{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:14px}
@@ -23,12 +23,10 @@
 .prom-estado{font-weight:700}
 
 /* Problema para pensar antes del bloque 6 */
-.lucha{border:3px dashed var(--ink);border-radius:var(--r);padding:18px;display:grid;gap:12px}
 .lucha h3{font-size:26px}
 .lucha textarea{width:100%}
 
 /* La calculadora de puntos */
-.calc{border:3px solid var(--ink);border-radius:var(--r);padding:16px;display:grid;gap:16px}
 .calc-ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .paso{background:var(--panel);border-radius:var(--r);padding:8px 6px;display:grid;grid-template-columns:1fr 1fr;justify-items:center;align-items:center;gap:6px 4px;text-align:center}
 .paso-n{grid-column:1/-1;font:700 15px/1.2 var(--f-txt);color:var(--ink-2)}
@@ -44,18 +42,17 @@
 .calc-aviso{font-weight:700;color:var(--error)}
 .calc-aviso:empty{display:none}
 .presets{display:flex;flex-wrap:wrap;gap:8px}
-.reto{background:var(--amarilla-f);border-radius:var(--r);padding:14px;display:grid;gap:8px}
 .reto b{font-weight:700}
 </style>
 
 <link rel="icon" href="balon.svg">
-<link rel="stylesheet" href="taller.css?v=4">
-<script defer src="ejemplos.js?v=3"></script>
+<link rel="stylesheet" href="taller.css?v=5">
+<script defer src="ejemplos.js?v=4"></script>
 <script defer src="recorridos.js?v=3"></script>
-<link rel="stylesheet" href="laboratorio.css?v=1">
+<link rel="stylesheet" href="laboratorio.css?v=2">
 <script defer src="modelos.js?v=1"></script>
-<script defer src="laboratorio.js?v=1"></script>
-<script defer src="taller.js?v=4"></script>
+<script defer src="laboratorio.js?v=2"></script>
+<script defer src="taller.js?v=5"></script>
 </head>
 <body data-sesion="01">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -65,7 +62,7 @@
 <button data-ejemplos hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ejemplos</button>
 <button id="tema" hidden aria-label="Modo oscuro" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon" aria-hidden="true"><use href="#sun"/></svg></button>
 </nav></div>
-<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 1</span><span>sábado 9 de enero de 2027</span></p><h1>¿Cuántos puntos sumó tu equipo?</h1><p class="cab-fin">Elige un equipo y calcula sus puntos, su rendimiento y su promedio de goles en Python. Completa su ficha con un pronóstico.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-codigo" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Experimentar</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-01.ipynb">Abrir en Colab</a></div></div></div>
+<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 1</span><span>sábado 9 de enero de 2027</span></p><h1>¿Cuántos puntos sumó tu equipo?</h1><p class="cab-fin">Calcula los puntos, el rendimiento y el promedio de goles de tu equipo. Completa su ficha con un pronóstico.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-lab" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ir al laboratorio</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-01.ipynb">Abrir en Colab</a></div></div></div>
 </header>
 <details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hoy" aria-current="step">1</li><li class="">2</li><li class="">3</li><li class="">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="">5</li><li class="">6</li><li class="">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 1. Fase 1. Python con datos de fútbol.</p></nav></details>
 <nav class="indice" aria-label="En esta página"><ol><li hidden><a href="#laboratorio">Laboratorio</a></li><li><a href="#repaso">Repaso</a></li><li hidden><a href="#en-accion">Código en acción</a></li><li><a href="#cajas">Variables</a></li><li><a href="#listas">Listas</a></li><li><a href="#rendimiento">Rendimiento</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#practica">Cuaderno</a></li><li><a href="#calculadora">Calculadora</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
@@ -73,7 +70,7 @@
 <section class="parte" id="laboratorio" hidden></section>
 <section class="parte" id="repaso" data-toc="Repaso">
   <h2>Repaso sin apuntes</h2>
-  <p>Practica sin nota. Si te equivocas, lee la explicación y vuelve a intentarlo.</p>
+  <p>Sin nota. Puedes volver a intentarlo.</p>
   <div class="repaso-lista">
     <div class="respuesta" id="rq-goles" data-acepta="4" data-tipo="numero" data-pista="La segunda línea toma el valor de goles y le suma 1.">
       <p class="de">De la sesión 0</p>
@@ -116,7 +113,7 @@
 </section>
 
 <section class="parte" id="en-accion" data-toc="Código en acción" hidden>
-  <h2>Código en acción</h2>
+  <h2 class="vh">Código en acción</h2>
   <div class="recorrido"></div>
   <details><summary>Práctica breve</summary><div id="muestra" hidden></div></details>
 </section>
@@ -169,7 +166,7 @@
     <p>Con letras es la expresión del colegio, 3g + e. En Python el por se escribe <code>*</code>.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Bloque 2</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Bloque 2"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos</span></span><span class="ln">ganados = <span class="t-n">12</span></span><span class="ln">empatados = <span class="t-n">4</span></span><span class="ln">perdidos = <span class="t-n">1</span></span><span class="ln">goles_a_favor = <span class="t-n">30</span></span><span class="ln">goles_en_contra = <span class="t-n">8</span></span><span class="ln"></span><span class="ln"><span class="t-sg"># 2. Calcular</span></span><span class="ln">jugados = ganados + empatados + perdidos</span><span class="ln m tn">puntos = <span class="t-n">3</span> * ganados + empatados</span><span class="ln">diferencia = goles_a_favor - goles_en_contra</span><span class="ln"></span><span class="ln"><span class="t-sg"># 3. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(jugados)</span><span class="ln"><span class="t-b">print</span>(puntos)</span><span class="ln"><span class="t-b">print</span>(diferencia)</span></code></pre><ol class="codigo-notas"><li style="--l:10"><span class="nl">Línea 10</span><span>3g + e, igual que en tu cuaderno.</span></li></ol></div></figure>
     <p>Los tres rótulos amarillos se repiten todas las semanas. Hoy "cargar" quiere decir escribir los números a mano.</p>
-    <div class="prediccion" id="p-algebra"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-algebra-tu">¿Qué imprimen los tres print? Escribe un número por línea.</label><textarea id="p-algebra-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">17
+    <div class="prediccion" id="p-algebra"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-algebra-tu">¿Qué imprimen los tres print? Escribe un número por línea.</label><textarea id="p-algebra-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">17
 40
 22</pre><p class="porque">17 partidos. 3 por 12 más 4 da 40 puntos. 30 goles a favor menos 8 en contra da 22.</p></div></div>
     <div class="pregunta" id="q-paren">
@@ -190,7 +187,7 @@
     <p>El texto va entre comillas, como <code>"Alianza Lima"</code>.</p>
     <p>Una f-string es un texto con una <code>f</code> delante. Lo que pongas entre llaves se cambia por el valor de esa caja.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Bloque 3</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Bloque 3"><code><span class="ln tn">equipo = <span class="t-s">&quot;Alianza Lima&quot;</span></span><span class="ln"><span class="t-b">print</span>(equipo)</span><span class="ln m tn"><span class="t-b">print</span>(<span class="t-s">f&quot;{equipo} hizo {puntos} puntos&quot;</span>)</span><span class="ln tn"><span class="t-b">print</span>(<span class="t-s">&quot;{equipo} hizo {puntos} puntos&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:1"><span class="nl">Línea 1</span><span>Texto entre comillas.</span></li><li style="--l:3"><span class="nl">Línea 3</span><span>La f llena las llaves.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>Sin la f.</span></li></ol></div></figure>
-    <div class="prediccion" id="p-texto"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-texto-tu">¿Qué imprimen los tres print? Fíjate en la última línea, que no tiene la f.</label><textarea id="p-texto-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Alianza Lima
+    <div class="prediccion" id="p-texto"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-texto-tu">¿Qué imprimen los tres print? Fíjate en la última línea, que no tiene la f.</label><textarea id="p-texto-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Alianza Lima
 Alianza Lima hizo 40 puntos
 {equipo} hizo {puntos} puntos</pre><p class="porque">Sin la f, Python no llena las llaves. Imprime el texto tal cual, con las llaves.</p></div></div>
     <div class="pregunta" id="q-comillas">
@@ -216,7 +213,7 @@ Alianza Lima hizo 40 puntos
     <p>Estos son los goles de Alianza en sus 17 partidos del Apertura. Los rivales van en orden alfabético, no por fecha.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Bloque 4</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Bloque 4"><code><span class="ln"><span class="t-c"># Goles de Alianza en el Apertura, rival por rival</span></span><span class="ln">goles_favor = [<span class="t-n">1</span>, <span class="t-n">0</span>, <span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">8</span>, <span class="t-n">1</span>, <span class="t-n">2</span>,</span><span class="ln tn">               <span class="t-n">2</span>, <span class="t-n">3</span>, <span class="t-n">3</span>, <span class="t-n">1</span>, <span class="t-n">2</span>, <span class="t-n">1</span>, <span class="t-n">1</span>, <span class="t-n">0</span>]</span><span class="ln tn"><span class="t-b">print</span>(<span class="t-b">len</span>(goles_favor))</span><span class="ln tn"><span class="t-b">print</span>(<span class="t-b">sum</span>(goles_favor))</span><span class="ln tn"><span class="t-b">print</span>(<span class="t-b">max</span>(goles_favor))</span><span class="ln tn"><span class="t-b">print</span>(<span class="t-b">min</span>(goles_favor))</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>Una lista puede seguir en la línea de abajo.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>len: cuántos hay.</span></li><li style="--l:5"><span class="nl">Línea 5</span><span>sum: la suma de todos.</span></li><li style="--l:6"><span class="nl">Línea 6</span><span>max: el más grande.</span></li><li style="--l:7"><span class="nl">Línea 7</span><span>min: el más chico.</span></li></ol></div></figure>
     <p class="fuente">Fuente: datos/liga1_2026.csv, Apertura 2026.</p>
-    <div class="prediccion" id="p-lista"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-lista-tu">¿Qué imprimen los cuatro print? Un número por línea.</label><textarea id="p-lista-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">17
+    <div class="prediccion" id="p-lista"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-lista-tu">¿Qué imprimen los cuatro print? Un número por línea.</label><textarea id="p-lista-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">17
 30
 8
 0</pre><p class="porque">17 partidos y 30 goles en total. El 8 es el 8-0 contra Cusco. El 0 sale dos veces, contra Alianza Atlético y contra Universitario.</p></div></div>
@@ -224,7 +221,7 @@ Alianza Lima hizo 40 puntos
     <ol class="posiciones" id="posiciones" aria-label="La lista goles_favor con la posición de cada valor"></ol>
     <p class="pos-ley">Número chico: la posición. Número grande: los goles. En rojo, el 8-0 contra Cusco.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Posiciones</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Posiciones"><code><span class="ln tn"><span class="t-b">print</span>(goles_favor[<span class="t-n">0</span>])</span></code></pre><ol class="codigo-notas"><li style="--l:1"><span class="nl">Línea 1</span><span>La posición 0 es el partido contra ADT.</span></li></ol></div></figure>
-    <div class="prediccion" id="p-pos"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-pos-tu">¿Qué imprime?</label><textarea id="p-pos-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">1</pre><p class="porque">La posición 0 es la primera de la lista: 1 gol contra ADT.</p></div></div>
+    <div class="prediccion" id="p-pos"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-pos-tu">¿Qué imprime?</label><textarea id="p-pos-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">1</pre><p class="porque">La posición 0 es la primera de la lista: 1 gol contra ADT.</p></div></div>
     <div class="respuesta" id="r-pos" data-acepta="6" data-tipo="numero" data-pista="Cuenta desde 0. ADT es la posición 0, Alianza Atlético la 1.">
       <label class="enunciado" for="r-pos-in">¿Qué número va en <code>goles_favor[?]</code> para sacar el 8 del partido contra Cusco?</label><div class="resp-fila"><input type="text" id="r-pos-in" autocomplete="off" spellcheck="false" inputmode="decimal"><button type="button" class="resp-ok">Comprobar</button></div><p class="fb" aria-live="polite"></p><button type="button" class="sec resp-ver" hidden>Ver la respuesta</button>
       <p class="porque" hidden>El 8 es el séptimo valor, pero como se cuenta desde 0 está en la posición 6. <code>goles_favor[6]</code> da 8.</p>
@@ -239,7 +236,7 @@ Alianza Lima hizo 40 puntos
     <p>Para calcular el promedio de goles, divide el total de goles entre la cantidad de partidos. Si tu equipo anotó 30 goles en 17 partidos, el promedio es 30 ÷ 17, unos 1.76 goles por partido.</p>
     <p>En Python es <code>sum(lista) / len(lista)</code>. <code>round</code> deja los decimales que quieras.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Bloque 5</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Bloque 5"><code><span class="ln"><span class="t-sg"># 2. Calcular</span></span><span class="ln m tn">promedio = <span class="t-b">sum</span>(goles_favor) / <span class="t-b">len</span>(goles_favor)</span><span class="ln"><span class="t-sg"># 3. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(promedio)</span><span class="ln tn"><span class="t-b">print</span>(<span class="t-b">round</span>(promedio, <span class="t-n">2</span>))</span></code></pre><ol class="codigo-notas"><li style="--l:2"><span class="nl">Línea 2</span><span>Total entre cantidad.</span></li><li style="--l:5"><span class="nl">Línea 5</span><span>round con 2 deja dos decimales.</span></li></ol></div></figure>
-    <div class="prediccion" id="p-promedio"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-promedio-tu">¿Qué imprimen los dos print?</label><textarea id="p-promedio-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">1.7647058823529411
+    <div class="prediccion" id="p-promedio"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-promedio-tu">¿Qué imprimen los dos print?</label><textarea id="p-promedio-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">1.7647058823529411
 1.76</pre><p class="porque">30 entre 17 no es exacto. Python muestra 16 decimales. round con 2 lo deja en 1.76.</p></div></div>
     <div class="pregunta" id="q-raro">
       <p class="enunciado">Si quitas el 8-0 contra Cusco, ¿qué pasa con el promedio?</p>
@@ -290,7 +287,7 @@ Alianza Lima hizo 40 puntos
     <p>Los dos números dicen lo mismo: Alianza va un poco mejor. Desde el 14 de diciembre Arsenal jugó más partidos. Busca sus puntos de hoy y calcula su rendimiento con la misma cuenta.</p>
     <p>Ahora en Python, con las cajas de los bloques 2 a 5.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Bloque 6</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Bloque 6"><code><span class="ln"><span class="t-sg"># 2. Calcular</span></span><span class="ln">posibles = <span class="t-n">3</span> * jugados</span><span class="ln m tn">rendimiento = puntos / posibles * <span class="t-n">100</span></span><span class="ln tn">pronostico = <span class="t-b">round</span>(promedio)</span><span class="ln"><span class="t-sg"># 3. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(posibles)</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;{equipo}: {round(rendimiento, 1)} % de los puntos&quot;</span>)</span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Pronóstico: {equipo} mete {pronostico} goles&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>Entre los posibles, por 100.</span></li><li style="--l:4"><span class="nl">Línea 4</span><span>Sin segundo número, redondea al entero.</span></li></ol></div></figure>
-    <div class="prediccion" id="p-rendimiento"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-rendimiento-tu">¿Qué imprimen los tres print?</label><textarea id="p-rendimiento-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">51
+    <div class="prediccion" id="p-rendimiento"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-rendimiento-tu">¿Qué imprimen los tres print?</label><textarea id="p-rendimiento-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">51
 Alianza Lima: 78.4 % de los puntos
 Pronóstico: Alianza Lima mete 2 goles</pre><p class="porque">3 por 17 da 51 posibles. 40 entre 51 por 100 da 78.4. El promedio 1.76 redondeado al entero da 2.</p></div></div>
     <div class="pregunta" id="q-round">
@@ -355,7 +352,7 @@ Su mejor partido: 5 goles</pre>
 <section class="parte" id="calculadora" data-toc="Calculadora">
   <h2>La calculadora de puntos</h2>
   <p class="entrada">Cambia el número de victorias, empates y derrotas. Observa qué cambia en la fórmula y en el rendimiento.</p>
-  <div class="calc" id="calc">
+  <div class="calc simulador" id="calc">
     <div class="calc-ctl">
       <div class="paso">
         <span class="paso-n" id="cn-g">Ganados</span>
@@ -476,7 +473,7 @@ Su mayor goleada: 5 goles
 Del Apertura al Clausura sumó 16 puntos más
 Pronóstico: Sporting Cristal mete 2 goles en su próximo partido</pre>
         <p>Si te trabas más de 15 minutos, copia el ejemplo resuelto y cámbialo línea por línea. Haz primero el Apertura completo y después repite para el Clausura.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 1, puntos y rendimiento</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 1, puntos y rendimiento</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 1, &quot;Tu equipo en números&quot;. Es mi primera semana de Python y aprendo variables, cuentas, texto, f-strings y listas con len, sum, max, min y round. Todavía no sé for, if ni funciones, así que no los uses. Programo en Google Colab.
@@ -496,7 +493,7 @@ ganados_ap, empatados_ap, perdidos_ap
 Del Clausura tengo las mismas con _cl al final. Quiero calcular los puntos de cada torneo, sabiendo que ganar da 3 puntos y empatar da 1. Después quiero el rendimiento en %, o sea qué parte de los puntos posibles ganó mi equipo. No sé cómo sacar los puntos posibles si no tengo una variable con los partidos jugados.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -506,7 +503,7 @@ Del Clausura tengo las mismas con _cl al final. Quiero calcular los puntos de ca
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 2, los goles</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 2, los goles</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 1, &quot;Tu equipo en números&quot;. Es mi primera semana de Python y aprendo variables, cuentas, texto, f-strings y listas con len, sum, max, min y round. Todavía no sé for, if ni funciones, así que no los uses. Programo en Google Colab.
@@ -526,7 +523,7 @@ favor_ap, contra_ap, favor_cl, contra_cl
 favor_ap guarda los goles que metió en el Apertura y contra_ap los que recibió. Por cada torneo quiero la diferencia de goles y los goles por partido con dos decimales. También quiero su mayor goleada del año, que es lo más que metió en un solo partido mirando los dos torneos. Sé usar sum, len y max con una lista. No sé cómo quedarme con un solo número más grande cuando tengo dos listas.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -536,7 +533,7 @@ favor_ap guarda los goles que metió en el Apertura y contra_ap los que recibió
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 3, la ficha y el pronóstico</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 3, la ficha y el pronóstico</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 1, &quot;Tu equipo en números&quot;. Es mi primera semana de Python y aprendo variables, cuentas, texto, f-strings y listas con len, sum, max, min y round. Todavía no sé for, if ni funciones, así que no los uses. Programo en Google Colab.
@@ -554,7 +551,7 @@ Mi problema:
 Ya tengo mis números guardados en variables y la variable equipo guarda el nombre como texto. Ahora quiero imprimir la ficha con print, una línea por dato, como una línea con los puntos y el rendimiento del Apertura. Cada línea mezcla texto y números. Al final quiero un pronóstico de goles para el próximo partido que sea un número entero, porque nadie mete medio gol. Cuando pego texto y un número con + me sale TypeError y no entiendo por qué.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -571,7 +568,7 @@ Mi intento hasta ahora:
         <h4>Barras de texto</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>En Python, <code>"#" * 3</code> da <code>###</code>. Usa eso para dibujar un gráfico de barras con los goles de tu equipo, una línea por partido.</p>
         <p>Pídele a tu asistente que te explique cómo funciona <code>*</code> con texto.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 1, &quot;Tu equipo en números&quot;. Es mi primera semana de Python y aprendo variables, cuentas, texto, f-strings y listas con len, sum, max, min y round. Todavía no sé for, if ni funciones, así que no los uses. Programo en Google Colab.
@@ -591,7 +588,7 @@ Tengo una lista goles_favor con los goles de mi equipo en sus 17 partidos del Ap
 Primero quiero entender por qué el * funciona con texto. Después quiero dibujar un gráfico de barras con #, una línea por partido, con el nombre del rival al inicio y una barra tan larga como los goles de ese partido. No sé cómo usar un solo número de la lista para el largo de la barra.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -606,7 +603,7 @@ Mi intento hasta ahora:
         <h4>Tu equipo europeo</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Busca los últimos 10 partidos de tu equipo europeo favorito. Anota goles a favor, goles en contra, ganados, empatados y perdidos.</p>
         <p>Arma su ficha con los mismos rótulos. ¿Tiene mejor rendimiento que el equipo peruano que elegiste?</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 1, &quot;Tu equipo en números&quot;. Es mi primera semana de Python y aprendo variables, cuentas, texto, f-strings y listas con len, sum, max, min y round. Todavía no sé for, if ni funciones, así que no los uses. Programo en Google Colab.
@@ -626,7 +623,7 @@ equipo, ganados, empatados, perdidos
 También tengo dos listas de diez ceros, goles_favor y goles_contra, para los goles de cada partido. Con eso quiero calcular puntos, rendimiento en %, diferencia de goles y goles por partido, con los rótulos # 1. Cargar los datos, # 2. Calcular y # 3. Mostrar. Al final quiero comparar su rendimiento con el de mi equipo peruano, que jugó 17 partidos por torneo. No sé cómo pasar un resultado como 2 a 1 a mis listas y a ganados, empatados y perdidos. Tampoco sé si es justo comparar 10 partidos con 17.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -641,7 +638,7 @@ Mi intento hasta ahora:
         <h4>El clásico en números</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Compara Alianza y Universitario en todo el año. Con <code>+</code> puedes pegar dos listas: <code>ali = ali_ap + ali_cl</code>.</p>
         <p>Calcula goles a favor, goles en contra y goles por partido de cada uno en sus 34 partidos. ¿Quién metió más? ¿Quién recibió menos?</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 1, &quot;Tu equipo en números&quot;. Es mi primera semana de Python y aprendo variables, cuentas, texto, f-strings y listas con len, sum, max, min y round. Todavía no sé for, if ni funciones, así que no los uses. Programo en Google Colab.
@@ -661,7 +658,7 @@ ali = ali_ap + ali_cl
 Quiero los goles a favor, los goles en contra y los goles por partido de cada equipo en sus 34 partidos, para decir quién metió más y quién recibió menos. No entiendo si el + entre dos listas suma los números o los pone uno detrás del otro.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -680,13 +677,13 @@ Mi intento hasta ahora:
     <h4>Explícale tu ficha a tu asistente</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-pistas">IA para pistas</span></p>
     <p>15 minutos, después del Partido. Aquí tú explicas y la IA solo revisa. Es lo mismo que hará Alen en la reunión cuando elija dos líneas al azar.</p>
     <ol class="pasos">
-      <li><span>Abre la caja "Mensaje para pedir ayuda a la IA" de abajo y copia el mensaje en tu asistente.</span></li>
+      <li><span>Abre «Mensaje para la IA» y copia el texto en tu asistente.</span></li>
       <li><span>Al final del mensaje, donde va tu intento, pega las líneas de tu ficha, sin la salida.</span></li>
       <li><span>Explica tú cada línea, con tus palabras.</span></li>
       <li><span>Al final, pídele tres preguntas de repaso y contéstalas sin mirar el cuaderno.</span></li>
       <li><span>Anota en tu bitácora una línea: qué explicaste mal y cómo lo arreglaste.</span></li>
     </ol>
-    <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+    <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 1, &quot;Tu equipo en números&quot;. Es mi primera semana de Python y aprendo variables, cuentas, texto, f-strings y listas con len, sum, max, min y round. Todavía no sé for, if ni funciones, así que no los uses. Programo en Google Colab.
@@ -704,7 +701,7 @@ Mi problema:
 Escribí el código de mi ficha &quot;Mi equipo en números&quot; y quiero practicar cómo explicarlo. Voy a pegar mi código abajo, en mi intento, sin la salida. No lo corrijas ni lo reescribas. Yo te explico con mis palabras qué hace cada línea, una por una. Dime cuál de mis explicaciones está incompleta y hazme una pregunta sobre ella. En la próxima reunión mi hermano va a elegir dos líneas al azar y tengo que poder explicarlas en voz alta.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -719,7 +716,7 @@ Mi intento hasta ahora:
 
 <section class="parte" id="ayuda" data-toc="Ayuda">
   <h2>Ayuda</h2>
-  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><p>Puedes usar el asistente de IA que tengas disponible. Sigue estas siete reglas.</p><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 1, &quot;Tu equipo en números&quot;. Es mi primera semana de Python y aprendo variables, cuentas, texto, f-strings y listas con len, sum, max, min y round. Todavía no sé for, if ni funciones, así que no los uses. Programo en Google Colab.
@@ -802,7 +799,7 @@ Mi intento hasta ahora:
 <p>Tus respuestas y tus marcas se guardan en este navegador. Si compartes el dispositivo, otra persona que use el mismo perfil podrá verlas.</p>
 </div>
 </footer>
-<script src="ejercicios.js"></script>
+<script src="ejercicios.js?v=2"></script>
 <script>
 {
 
@@ -936,6 +933,5 @@ pintaCalc();
 }
 </script>
 
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

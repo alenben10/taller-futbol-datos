@@ -6,9 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sesión 4. El rival a vencer</title>
 <meta name="description" content="Compara dos pronósticos en tres competiciones. ¿Aciertas más si eliges al local o si lanzas una moneda? Investiga también qué pasa en la altura.">
-<link rel="stylesheet" href="leccion.css?v=3">
+<link rel="stylesheet" href="leccion.css?v=4">
 <style>
-.lz,.cr{border:2px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:14px;background:var(--bg)}
 .lz-t,.cr-t{font:800 24px/1.1 var(--f-disp)}
 .lz-num{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
 .lz-num b{font:900 clamp(44px,9vw,64px)/1 var(--f-disp);font-variant-numeric:tabular-nums}
@@ -25,13 +24,13 @@
 </style>
 
 <link rel="icon" href="balon.svg">
-<link rel="stylesheet" href="taller.css?v=4">
-<script defer src="ejemplos.js?v=3"></script>
+<link rel="stylesheet" href="taller.css?v=5">
+<script defer src="ejemplos.js?v=4"></script>
 <script defer src="recorridos.js?v=3"></script>
-<link rel="stylesheet" href="laboratorio.css?v=1">
+<link rel="stylesheet" href="laboratorio.css?v=2">
 <script defer src="modelos.js?v=1"></script>
-<script defer src="laboratorio.js?v=1"></script>
-<script defer src="taller.js?v=4"></script>
+<script defer src="laboratorio.js?v=2"></script>
+<script defer src="taller.js?v=5"></script>
 </head>
 <body data-sesion="04">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -41,7 +40,7 @@
 <button data-ejemplos hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ejemplos</button>
 <button id="tema" hidden aria-label="Modo oscuro" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon" aria-hidden="true"><use href="#sun"/></svg></button>
 </nav></div>
-<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 4</span><span>sábado 30 de enero de 2027</span></p><h1>¿Cuánto ayuda jugar en casa?</h1><p class="cab-fin">Compara dos pronósticos en tres competiciones. ¿Aciertas más si eliges al local o si lanzas una moneda? Investiga también qué pasa en la altura.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-codigo" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Experimentar</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-04.ipynb">Abrir en Colab</a></div></div></div>
+<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 4</span><span>sábado 30 de enero de 2027</span></p><h1>¿Cuánto ayuda jugar en casa?</h1><p class="cab-fin">Compara elegir al local con lanzar una moneda en tres competiciones. Investiga qué cambia en la altura.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-lab" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ir al laboratorio</a><div class="colab mini"><a class="btn" href="https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-04.ipynb">Abrir en Colab</a></div></div></div>
 </header>
 <details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hecha">3</li><li class="hoy" aria-current="step">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="">5</li><li class="">6</li><li class="">7</li><li class="">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li></ol></div><p class="mapa-pie">Estás en la sesión 4. Fase 1. Python con datos de fútbol.</p></nav></details>
 <nav class="indice" aria-label="En esta página"><ol><li hidden><a href="#laboratorio">Laboratorio</a></li><li><a href="#repaso">Repaso</a></li><li hidden><a href="#en-accion">Código en acción</a></li><li><a href="#idea">La idea</a></li><li><a href="#local">De local</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#practica">Cuaderno</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#entregables-parte">Entregables</a></li></ol></nav>
@@ -49,7 +48,7 @@
 <section class="parte" id="laboratorio" hidden></section>
 <section class="parte" id="repaso" data-toc="Repaso">
   <h2>Repaso sin apuntes</h2>
-  <p>Practica sin nota. Si te equivocas, lee la explicación y vuelve a intentarlo.</p>
+  <p>Sin nota. Puedes volver a intentarlo.</p>
   <div class="repaso-lista">
     <div class="pregunta" id="rq-arsenal">
       <p class="de">De la sesión 3</p>
@@ -92,7 +91,7 @@
 </section>
 
 <section class="parte" id="en-accion" data-toc="Código en acción" hidden>
-  <h2>Código en acción</h2>
+  <h2 class="vh">Código en acción</h2>
   <div class="recorrido"></div>
   <details><summary>Práctica breve</summary><div id="muestra" hidden></div></details>
 </section>
@@ -155,7 +154,7 @@ Gana el local: 42.6 %</pre><p class="porque">Los 380 partidos se reparten en 162
       </div>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>Diez monedas</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Diez monedas"><code><span class="ln"><span class="t-sg"># 1. Preparar el contador</span></span><span class="ln">caras = <span class="t-n">0</span></span><span class="ln"><span class="t-sg"># 2. Recorrer diez lanzamientos</span></span><span class="ln m tn"><span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">10</span>):</span><span class="ln">    <span class="t-sg"># 3. Calcular y contar</span></span><span class="ln">    moneda = random.choice([<span class="t-s">&quot;cara&quot;</span>, <span class="t-s">&quot;sello&quot;</span>])</span><span class="ln">    <span class="t-k">if</span> moneda == <span class="t-s">&quot;cara&quot;</span>:</span><span class="ln">        caras += <span class="t-n">1</span></span><span class="ln"><span class="t-sg"># 4. Mostrar</span></span><span class="ln"><span class="t-b">print</span>(<span class="t-s">f&quot;Salieron {caras} caras de 10&quot;</span>)</span></code></pre><ol class="codigo-notas"><li style="--l:4"><span class="nl">Línea 4</span><span>Repite 10 veces. i vale 0, 1, 2 y así hasta 9.</span></li></ol></div></figure>
     </div>
-    <div class="prediccion" id="p-diez-caras"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-diez-caras-tu">¿Cuántas caras saldrán en 10 lanzamientos?</label><textarea id="p-diez-caras-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Salieron 5 caras de 10</pre><p class="porque">Esta ejecución dio 5. La tuya puede dar 3, 6 u 8. En Colab ejecuta la celda tres veces y anota los tres números.</p></div></div>
+    <div class="prediccion" id="p-diez-caras"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-diez-caras-tu">¿Cuántas caras saldrán en 10 lanzamientos?</label><textarea id="p-diez-caras-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">Salieron 5 caras de 10</pre><p class="porque">Esta ejecución dio 5. La tuya puede dar 3, 6 u 8. En Colab ejecuta la celda tres veces y anota los tres números.</p></div></div>
     <div class="pregunta" id="q-range">
       <p class="enunciado">¿Qué números imprime <code>for i in range(5): print(i)</code>?</p>
       <ul class="ops">
@@ -184,7 +183,7 @@ Gana el local: 42.6 %</pre><p class="porque">Los 380 partidos se reparten en 162
 70.0 50.3
 30.0 50.0</pre><p class="porque">Con 10 monedas fue de 20 a 70. Con 10 000 se quedó entre 48.8 y 50.3. Con más intentos la frecuencia se acerca a la probabilidad.</p></div></div>
 
-    <div class="lz ancho" id="lz">
+    <div class="lz simulador ancho" id="lz">
       <p class="lz-t">Lanza tú</p>
       <p>Lanza de a 10 y mira cómo salta la línea. Después lanza 1000 y mira cómo se calma cerca de 50 %.</p>
       <div class="lz-num" aria-live="polite"><b id="lz-pct">0 %</b><span id="lz-info">Todavía no lanzaste ninguna moneda.</span></div>
@@ -328,7 +327,7 @@ Liga 1 2026: 51.6 %</pre><p class="porque">Gana la Liga 1 con 51.6 %. Muy cerca 
       </ul>
     <p class="fb" aria-live="polite"></p></div>
 
-    <div class="cr ancho" id="cr">
+    <div class="cr simulador ancho" id="cr">
       <p class="cr-t">La carrera: la moneda contra siempre local</p>
       <p>Los 306 partidos de la Liga 1 2026 se juegan uno por uno, en el orden del archivo. Cada rival pronostica a su manera.</p>
       <div class="tablero">
@@ -450,7 +449,7 @@ Liga 1 2026: 51.6 %</pre><p class="porque">Gana la Liga 1 con 51.6 %. Muy cerca 
           <p class="porque" hidden>50.8. Con la Premier da 42.6 y con la Liga 1 da 51.6. Los de la moneda cambian en cada ejecución y quedan cerca de 36 a 39.</p>
         </div>
         <p>Pon los nombres exactos <code>exactitud_local</code> y <code>exactitud_moneda</code>. Las próximas sesiones los usan.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 1, exactitud_local</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 1, exactitud_local</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 4, &quot;El rival a vencer&quot;. Esta semana aprendo que la probabilidad es la frecuencia a la larga, simulo monedas y dados con random, repito con for i in range(n), recorro dos columnas a la vez con zip y mido cuánto acierta la regla &quot;siempre gana el local&quot;. Ya sé variables, listas, if, for, funciones con return, diccionarios, mi función resultado de la sesión 2 y lo básico de pandas, como filtros, value_counts, mean, groupby y gráficos. Programo en Google Colab.
@@ -476,7 +475,7 @@ return ____
 No sé si dentro del zip van las columnas de la Premier o otra cosa. Después tengo que probar la función con las tres tablas y no sé cómo pasarle las columnas de cada una.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -492,7 +491,7 @@ No sé si dentro del zip van las columnas de la Premier o otra cosa. Después te
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 2, exactitud_moneda</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 2, exactitud_moneda</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 4, &quot;El rival a vencer&quot;. Esta semana aprendo que la probabilidad es la frecuencia a la larga, simulo monedas y dados con random, repito con for i in range(n), recorro dos columnas a la vez con zip y mido cuánto acierta la regla &quot;siempre gana el local&quot;. Ya sé variables, listas, if, for, funciones con return, diccionarios, mi función resultado de la sesión 2 y lo básico de pandas, como filtros, value_counts, mean, groupby y gráficos. Programo en Google Colab.
@@ -514,7 +513,7 @@ random.choice([&quot;L&quot;, &quot;V&quot;])
 La celda trae pronostico = ____ dentro del for y compara pronostico con resultado(gl, gv). No sé si tengo que lanzar la moneda una sola vez antes del for o una vez en cada partido. Tampoco entiendo por qué me sale un número distinto cada vez que ejecuto la celda, ni si eso es un error.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -526,7 +525,7 @@ La celda trae pronostico = ____ dentro del for y compara pronostico con resultad
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 3, el gráfico y los print</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 3, el gráfico y los print</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 4, &quot;El rival a vencer&quot;. Esta semana aprendo que la probabilidad es la frecuencia a la larga, simulo monedas y dados con random, repito con for i in range(n), recorro dos columnas a la vez con zip y mido cuánto acierta la regla &quot;siempre gana el local&quot;. Ya sé variables, listas, if, for, funciones con return, diccionarios, mi función resultado de la sesión 2 y lo básico de pandas, como filtros, value_counts, mean, groupby y gráficos. Programo en Google Colab.
@@ -546,7 +545,7 @@ Ya tengo guardadas ex_premier, ex_sel y ex_l1 con el porcentaje que acierta &quo
 Tengo que hacer el gráfico de las tres exactitudes de siempre local y tres print, uno por competición, que digan por cuántos puntos le gana siempre local a la moneda. El print de la Premier ya viene hecho con un f-string y round. No sé cómo escribir los de las selecciones y la Liga 1, y no entiendo si &quot;puntos&quot; es lo mismo que porcentaje.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -609,7 +608,7 @@ Mi intento hasta ahora:
           <p class="porque" hidden>72 de 153, o sea 47.1 %. Los locales más abajo ganaron 86 de 153, o sea 56.2 %. En 2026 los locales de altura ganaron menos en casa. Es una sola temporada, con 153 partidos por grupo. No prueba que la altura ayude, y tampoco que perjudique. Ahora piensa por qué pasó. Una pista: Alianza Lima ganó 82.4 % de sus partidos en casa y Sporting Cristal 76.5 %. Los dos juegan en Lima. ¿Los dos grupos tienen equipos igual de fuertes?</p>
         </div>
         <p>Lleva tus dos frases a la reunión. No hay una respuesta única. Vamos a discutir la tuya.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 1, los dos grupos</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 1, los dos grupos</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 4, &quot;El rival a vencer&quot;. Esta semana aprendo que la probabilidad es la frecuencia a la larga, simulo monedas y dados con random, repito con for i in range(n), recorro dos columnas a la vez con zip y mido cuánto acierta la regla &quot;siempre gana el local&quot;. Ya sé variables, listas, if, for, funciones con return, diccionarios, mi función resultado de la sesión 2 y lo básico de pandas, como filtros, value_counts, mean, groupby y gráficos. Programo en Google Colab.
@@ -633,7 +632,7 @@ for local, gl, gv in zip(liga1[&quot;local&quot;], liga1[&quot;goles_local&quot;
 Dentro ya calcula metros = altura[ciudad[local]] y trae el bloque del if para el grupo de altura. Me falta el número del if y todo el bloque del else para el grupo de abajo. No entiendo por qué hay un if dentro de otro if.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -647,7 +646,7 @@ Dentro ya calcula metros = altura[ciudad[local]] y trae el bloque del if para el
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 2, la conclusión</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 2, la conclusión</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 4, &quot;El rival a vencer&quot;. Esta semana aprendo que la probabilidad es la frecuencia a la larga, simulo monedas y dados con random, repito con for i in range(n), recorro dos columnas a la vez con zip y mido cuánto acierta la regla &quot;siempre gana el local&quot;. Ya sé variables, listas, if, for, funciones con return, diccionarios, mi función resultado de la sesión 2 y lo básico de pandas, como filtros, value_counts, mean, groupby y gráficos. Programo en Google Colab.
@@ -667,7 +666,7 @@ En Perú se dice que los equipos de la sierra ganan en casa por la altura. Separ
 Tengo que escribir mi conclusión en dos frases. ¿Mis resultados apoyan la idea? ¿Qué otra cosa podría explicar lo que veo? Es una sola temporada. No sé cómo saber si la diferencia entre los dos grupos dice algo o es casualidad, ni qué otra explicación buscar.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -680,10 +679,10 @@ Mi intento hasta ahora:
       </div>
       <div class="ejercicio" data-donde="codigo" data-ia="pistas">
         <h4>Hazte preguntar por tu asistente de IA</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-pistas">IA para pistas</span></p>
-        <p>15 minutos, en el chat y en el cuaderno. Tú razonas y la IA solo pregunta. Abre el paso 1 de la caja "Mensaje para pedir ayuda a la IA" de abajo y copia el mensaje en tu asistente.</p>
+        <p>15 minutos, en el chat y en el cuaderno. Tú razonas y la IA solo pregunta. Copia el texto de «Mensaje para la IA · Paso 1» en tu asistente.</p>
         <p>Al final pídele un error común sobre dados que no hayas visto hoy. Compruébalo en el cuaderno con 10 000 lanzamientos. La celda ya trae dos dados y un contador. Solo cambias la condición del if.</p>
         <p>La IA también se equivoca. Tu simulación decide quién tiene razón.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 1, las cinco preguntas</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 1, las cinco preguntas</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 4, &quot;El rival a vencer&quot;. Esta semana aprendo que la probabilidad es la frecuencia a la larga, simulo monedas y dados con random, repito con for i in range(n), recorro dos columnas a la vez con zip y mido cuánto acierta la regla &quot;siempre gana el local&quot;. Ya sé variables, listas, if, for, funciones con return, diccionarios, mi función resultado de la sesión 2 y lo básico de pandas, como filtros, value_counts, mean, groupby y gráficos. Programo en Google Colab.
@@ -701,7 +700,7 @@ Mi problema:
 Aprendí que la probabilidad es la frecuencia a la larga, y que con pocos intentos la frecuencia salta mucho y con muchos se queda cerca de la probabilidad. Quiero practicar. Hazme 5 preguntas, una por una, sobre monedas, dados y fútbol. Algunas deben tener trampa, como la idea de que después de tres caras toca sello. Espera mi respuesta antes de seguir. Si me equivoco, dame una pista y no la respuesta. Al final cuéntame un error común sobre dados que yo no haya visto, para comprobarlo con una simulación.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -709,7 +708,7 @@ Aprendí que la probabilidad es la frecuencia a la larga, y que con pocos intent
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 2, comprobar el error</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 2, comprobar el error</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 4, &quot;El rival a vencer&quot;. Esta semana aprendo que la probabilidad es la frecuencia a la larga, simulo monedas y dados con random, repito con for i in range(n), recorro dos columnas a la vez con zip y mido cuánto acierta la regla &quot;siempre gana el local&quot;. Ya sé variables, listas, if, for, funciones con return, diccionarios, mi función resultado de la sesión 2 y lo básico de pandas, como filtros, value_counts, mean, groupby y gráficos. Programo en Google Colab.
@@ -731,7 +730,7 @@ dado1 == 6
 Solo tengo que cambiar esa condición. No sé cómo escribir en Python lo que dice el error, por ejemplo si habla de la suma de los dos dados o de que salgan iguales. Tampoco sé qué porcentaje esperar antes de ejecutar, para saber quién tenía razón.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -752,7 +751,7 @@ Mi intento hasta ahora:
         <h4>La ventaja de cada equipo</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Para cada equipo calcula dos porcentajes: cuántos partidos ganó de local y cuántos de visita. La resta es su ventaja de local. Así cada equipo se compara consigo mismo.</p>
         <p>Promedia la ventaja de los equipos de altura y la de los demás. ¿Cambia tu conclusión de la altura? ¿Qué equipo tiene la mayor ventaja?</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 4, &quot;El rival a vencer&quot;. Esta semana aprendo que la probabilidad es la frecuencia a la larga, simulo monedas y dados con random, repito con for i in range(n), recorro dos columnas a la vez con zip y mido cuánto acierta la regla &quot;siempre gana el local&quot;. Ya sé variables, listas, if, for, funciones con return, diccionarios, mi función resultado de la sesión 2 y lo básico de pandas, como filtros, value_counts, mean, groupby y gráficos. Programo en Google Colab.
@@ -772,7 +771,7 @@ Tengo la tabla liga1 con los 306 partidos de la Liga 1 de Perú 2026 y las colum
 La celda trae cuatro diccionarios con 0 para cada equipo, gana_casa, jug_casa, gana_fuera y jug_fuera, y un for que recorre las cuatro columnas con zip. No entiendo cómo sumar 1 en un diccionario al equipo visitante cuando gana la visita. Tampoco sé cómo recorrer después todos los equipos para calcular la resta de cada uno.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -787,7 +786,7 @@ Mi intento hasta ahora:
         <h4>Bolivia de local</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Filtra las eliminatorias al Mundial desde el año 2000, sin cancha neutral. Calcula cuántos partidos ganó Bolivia de local y cuántos de visita. Haz lo mismo con Ecuador y Perú.</p>
         <p>En el archivo los países están en inglés y sin tilde: <code>Peru</code>.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 4, &quot;El rival a vencer&quot;. Esta semana aprendo que la probabilidad es la frecuencia a la larga, simulo monedas y dados con random, repito con for i in range(n), recorro dos columnas a la vez con zip y mido cuánto acierta la regla &quot;siempre gana el local&quot;. Ya sé variables, listas, if, for, funciones con return, diccionarios, mi función resultado de la sesión 2 y lo básico de pandas, como filtros, value_counts, mean, groupby y gráficos. Programo en Google Colab.
@@ -807,7 +806,7 @@ La celda carga la tabla todas con todos los partidos de selecciones desde 1872. 
 Quiero quedarme con las eliminatorias desde el año 2000 sin cancha neutral. Después, para Bolivia, Ecuador y Peru, quiero contar cuántos partidos jugó y ganó de local, y cuántos jugó y ganó de visita. La celda ya trae los filtros y cuenta las victorias de local, pero quiero entender por qué se filtra tres veces seguidas sobre la misma tabla. Me falta contar las victorias de visita y no sé cómo, porque ahí el país está en away_team.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -822,7 +821,7 @@ Mi intento hasta ahora:
         <h4>¿Cuánto se mueve la moneda?</h4><p class="etiquetas"><span class="et">En código</span><span class="et ia-libre">IA libre</span></p>
         <p>Ejecuta <code>exactitud_moneda</code> con la Liga 1 veinte veces dentro de un for. Guarda el resultado menor y el mayor.</p>
         <p>Si un modelo acierta 40 %, ¿le gana de verdad a la moneda? Esta pregunta vuelve en la sesión 7.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 4, &quot;El rival a vencer&quot;. Esta semana aprendo que la probabilidad es la frecuencia a la larga, simulo monedas y dados con random, repito con for i in range(n), recorro dos columnas a la vez con zip y mido cuánto acierta la regla &quot;siempre gana el local&quot;. Ya sé variables, listas, if, for, funciones con return, diccionarios, mi función resultado de la sesión 2 y lo básico de pandas, como filtros, value_counts, mean, groupby y gráficos. Programo en Google Colab.
@@ -840,7 +839,7 @@ Mi problema:
 Tengo la función exactitud_moneda(goles_local, goles_visita). Pronostica cada partido con random.choice([&quot;L&quot;, &quot;V&quot;]) y devuelve el porcentaje de aciertos. La uso con liga1[&quot;goles_local&quot;] y liga1[&quot;goles_visita&quot;], los 306 partidos de la Liga 1 de Perú 2026, y cada vez que la ejecuto sale un número distinto. Quiero ejecutarla 20 veces dentro de un for y guardar el resultado menor y el mayor. La celda empieza con minimo = 100 y maximo = 0, y no entiendo por qué empiezan así. Al final quiero responder esto: si un modelo acierta 40 %, ¿le gana de verdad a la moneda?
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -857,7 +856,7 @@ Mi intento hasta ahora:
 
 <section class="parte" id="ayuda" data-toc="Ayuda">
   <h2>Ayuda</h2>
-  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><p>Puedes usar el asistente de IA que tengas disponible. Sigue estas siete reglas.</p><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. En la próxima reunión, Alen elegirá dos líneas al azar.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Anota en tu cuaderno qué preguntaste y qué aprendiste. Usa una línea por conversación.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 4, &quot;El rival a vencer&quot;. Esta semana aprendo que la probabilidad es la frecuencia a la larga, simulo monedas y dados con random, repito con for i in range(n), recorro dos columnas a la vez con zip y mido cuánto acierta la regla &quot;siempre gana el local&quot;. Ya sé variables, listas, if, for, funciones con return, diccionarios, mi función resultado de la sesión 2 y lo básico de pandas, como filtros, value_counts, mean, groupby y gráficos. Programo en Google Colab.
@@ -939,7 +938,7 @@ Mi intento hasta ahora:
 <p>Tus respuestas y tus marcas se guardan en este navegador. Si compartes el dispositivo, otra persona que use el mismo perfil podrá verlas.</p>
 </div>
 </footer>
-<script src="ejercicios.js"></script>
+<script src="ejercicios.js?v=2"></script>
 <script>
 {
 
@@ -1073,6 +1072,5 @@ pintaCarrera(null);
 }
 </script>
 
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

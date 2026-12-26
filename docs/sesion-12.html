@@ -6,12 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sesión 12. Lanzamiento</title>
 <meta name="description" content="Corrige los envíos repetidos y los apodos antes de calcular el resultado final. Compara los puntos de tu familia con los de El Bot y elige qué aprender después.">
-<link rel="stylesheet" href="leccion.css?v=3">
+<link rel="stylesheet" href="leccion.css?v=4">
 <style>
 .prompt pre.texto{background:transparent;color:var(--code-ink);padding:12px 14px;border-radius:0}
-.lucha{border:3px solid var(--ink);border-radius:var(--r);padding:16px}
-.lucha>*+*{margin-top:12px}
-.lucha .tarjeta-l{font:800 15px/1 var(--f-txt);text-transform:uppercase;letter-spacing:.06em;color:var(--rojo-t)}
 .antes-despues{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .antes-despues>div>*+*{margin-top:8px}
 .ad-t{font:800 22px/1.1 var(--f-disp)}
@@ -23,7 +20,7 @@ details.clave[open] summary{margin-bottom:12px}
 .puedes{padding-left:1.2em}
 .puedes li+li{margin-top:8px}
 .caminos{list-style:none;padding:0;display:grid;gap:12px;counter-reset:c}
-.caminos li{margin:0;border:2px solid currentColor;border-radius:var(--r);padding:14px 14px 14px 58px;position:relative;counter-increment:c}
+.caminos li{margin:0;border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 14px 58px;position:relative;counter-increment:c}
 .caminos li::before{content:counter(c);position:absolute;left:14px;top:10px;font:900 34px/1 var(--f-disp)}
 .caminos b{display:block;font:800 22px/1.1 var(--f-disp);margin-bottom:4px}
 .queda{padding-left:1.2em}
@@ -32,15 +29,16 @@ details.clave[open] summary{margin-bottom:12px}
 /* El juego de arreglar la tabla */
 .arregla{display:grid;gap:18px}
 .interruptores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
-.interruptores label{display:flex;gap:12px;align-items:center;min-height:52px;border:2px solid var(--ink);border-radius:var(--r);padding:8px 14px;font-weight:700;cursor:pointer;background:var(--bg)}
-.interruptores input{width:24px;height:24px;accent-color:var(--rojo);flex:none;margin:0}
-.interruptores label:has(input:checked){background:var(--ink);color:var(--bg)}
+.interruptores label{display:flex;gap:12px;align-items:center;min-height:var(--control);border:1px solid var(--line);border-radius:var(--r-control);padding:8px 12px;font-weight:700;cursor:pointer;background:var(--bg)}
+.interruptores input{width:24px;height:24px;accent-color:var(--verde);flex:none;margin:0}
+.interruptores label:has(input:checked){background:var(--soft);border-color:var(--accent);color:var(--accent)}
 .interruptores label:has(input:focus-visible){outline:3px solid var(--amarilla);outline-offset:2px}
 .at-crudo td,.at-crudo th{white-space:nowrap;padding:7px 5px}
+@media(max-width:600px){.at-crudo td,.at-crudo th{padding:7px 3px}}
 .at-crudo th{text-align:center}
 .at-crudo th:first-child{text-align:left}
-.at-crudo td.m{font-family:var(--f-mono);font-size:14px;text-align:center}
-.at-crudo td.apo{font-family:var(--f-mono);font-size:14px}
+.at-crudo td.m{font-variant-numeric:tabular-nums;font-size:14px;text-align:center}
+.at-crudo td.apo{font-size:14px}
 .at-crudo td.apo s{color:var(--ink-2)}
 .at-crudo tr.grupo th{background:var(--ink);color:var(--bg);text-align:left;font:800 18px/1.2 var(--f-disp);padding:6px 10px}
 .at-crudo tr.real td{background:var(--panel-2);font-weight:700}
@@ -61,13 +59,13 @@ details.clave[open] summary{margin-bottom:12px}
 </style>
 
 <link rel="icon" href="balon.svg">
-<link rel="stylesheet" href="taller.css?v=4">
-<script defer src="ejemplos.js?v=3"></script>
+<link rel="stylesheet" href="taller.css?v=5">
+<script defer src="ejemplos.js?v=4"></script>
 <script defer src="recorridos.js?v=3"></script>
-<link rel="stylesheet" href="laboratorio.css?v=1">
+<link rel="stylesheet" href="laboratorio.css?v=2">
 <script defer src="modelos.js?v=1"></script>
-<script defer src="laboratorio.js?v=1"></script>
-<script defer src="taller.js?v=4"></script>
+<script defer src="laboratorio.js?v=2"></script>
+<script defer src="taller.js?v=5"></script>
 </head>
 <body data-sesion="12">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -77,7 +75,7 @@ details.clave[open] summary{margin-bottom:12px}
 <button data-ejemplos hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ejemplos</button>
 <button id="tema" hidden aria-label="Modo oscuro" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#moon"/></svg><svg class="icon" aria-hidden="true"><use href="#sun"/></svg></button>
 </nav></div>
-<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 12</span><span>sábado 27 de marzo de 2027</span></p><h1>¿Quién ganó la última fecha?</h1><p class="cab-fin">Corrige los envíos repetidos y los apodos antes de calcular el resultado final. Compara los puntos de tu familia con los de El Bot y elige qué aprender después.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-codigo" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Experimentar</a></div></div>
+<header class="cab"><div class="cab-in"><p class="cab-kick"><span class="cab-ses">Sesión 12</span><span>sábado 27 de marzo de 2027</span></p><h1>¿Quién ganó la última fecha?</h1><p class="cab-fin">Corrige apodos y envíos repetidos, calcula el resultado final y compara a tu familia con El Bot.</p><div class="acciones-cab"><a href="#laboratorio" class="ir-lab" hidden><svg class="icon" aria-hidden="true"><use href="#play"/></svg>Ir al laboratorio</a></div></div>
 </header>
 <details class="ruta"><summary>Mapa del taller</summary><nav class="mapa" aria-label="Mapa del proyecto"><div class="fase f0" style="--c:1"><p class="fase-t"><span class="corto">&nbsp;</span><span class="largo">Arranque</span></p><ol><li class="hecha">0</li></ol></div><div class="fase f1" style="--c:4"><p class="fase-t"><span class="corto">Fase 1</span><span class="largo">Fase 1. Python con datos de fútbol</span></p><ol><li class="hecha">1</li><li class="hecha">2</li><li class="hecha">3</li><li class="hecha">4</li></ol></div><div class="fase f2" style="--c:4"><p class="fase-t"><span class="corto">Fase 2</span><span class="largo">Fase 2. Modelos</span></p><ol><li class="hecha">5</li><li class="hecha">6</li><li class="hecha">7</li><li class="hecha">8</li></ol></div><div class="fase f3" style="--c:4"><p class="fase-t"><span class="corto">Fase 3</span><span class="largo">Fase 3. La web</span></p><ol><li class="hecha">9</li><li class="hecha">10</li><li class="hecha">11</li><li class="hoy" aria-current="step">12</li></ol></div><p class="mapa-pie">Estás en la sesión 12. Fase 3. La web.</p></nav></details>
 <nav class="indice" aria-label="En esta página"><ol><li hidden><a href="#laboratorio">Laboratorio</a></li><li><a href="#repaso">Repaso</a></li><li hidden><a href="#en-accion">Código en acción</a></li><li><a href="#usuarios">Usuarios</a></li><li><a href="#juego">La tabla</a></li><li><a href="#ejemplo">Ejemplo</a></li><li><a href="#app">La app</a></li><li><a href="#atras">Mirar atrás</a></li><li><a href="#mision">Misión</a></li><li><a href="#ayuda">Ayuda</a></li><li><a href="#cierre">Te llevas</a></li></ol></nav>
@@ -85,7 +83,7 @@ details.clave[open] summary{margin-bottom:12px}
 <section class="parte" id="laboratorio" hidden></section>
 <section class="parte" id="repaso" data-toc="Repaso">
   <h2>Repaso sin apuntes</h2>
-  <p>Practica sin nota. Si te equivocas, lee la explicación y vuelve a intentarlo.</p>
+  <p>Sin nota. Puedes volver a intentarlo.</p>
   <div class="repaso-lista">
     <div class="pregunta" id="rq-keep">
       <p class="de">De la sesión 11</p>
@@ -129,7 +127,7 @@ details.clave[open] summary{margin-bottom:12px}
 </section>
 
 <section class="parte" id="en-accion" data-toc="Código en acción" hidden>
-  <h2>Código en acción</h2>
+  <h2 class="vh">Código en acción</h2>
   <div class="recorrido"></div>
   <details><summary>Práctica breve</summary><div id="muestra" hidden></div></details>
 </section>
@@ -145,7 +143,7 @@ details.clave[open] summary{margin-bottom:12px}
     <p>Dos métodos de texto lo arreglan. <code>.strip()</code> quita los espacios de los bordes. <code>.lower()</code> pasa todo a minúsculas. La función guarda la primera forma en que cada persona escribió su apodo.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>limpiar_apodos</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: limpiar_apodos"><code><span class="ln"><span class="t-k">def</span> <span class="t-f">limpiar_apodos</span>(respuestas):</span><span class="ln">    <span class="t-c"># &quot; TioPepe&quot; y &quot;tiopepe&quot; son la misma persona.</span></span><span class="ln">    <span class="t-c"># Se queda la primera forma en que lo escribio.</span></span><span class="ln tn">    nombres = {}</span><span class="ln">    limpios = []</span><span class="ln">    <span class="t-k">for</span> apodo <span class="t-k">in</span> respuestas[<span class="t-s">&quot;Apodo&quot;</span>]:</span><span class="ln tn">        apodo = <span class="t-b">str</span>(apodo).strip()</span><span class="ln m tn">        clave = apodo.lower()</span><span class="ln">        <span class="t-k">if</span> clave <span class="t-k">not</span> <span class="t-k">in</span> nombres:</span><span class="ln tn">            nombres[clave] = apodo</span><span class="ln">        limpios.append(nombres[clave])</span><span class="ln">    respuestas = respuestas.copy()</span><span class="ln">    respuestas[<span class="t-s">&quot;Apodo&quot;</span>] = limpios</span><span class="ln">    <span class="t-k">return</span> respuestas</span></code></pre><ol class="codigo-notas"><li style="--l:4"><span class="nl">Línea 4</span><span>Clave en minúsculas, valor la primera forma.</span></li><li style="--l:7"><span class="nl">Línea 7</span><span>str convierte a texto por si acaso.</span></li><li style="--l:8"><span class="nl">Línea 8</span><span>"Rocketero" y "rocketero" dan la misma clave.</span></li><li style="--l:10"><span class="nl">Línea 10</span><span>Solo la primera vez que aparece.</span></li></ol></div></figure>
 <figure class="codigo"><figcaption class="codigo-bar"><span>Prueba en una línea</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: Prueba en una línea"><code><span class="ln"><span class="t-b">print</span>(<span class="t-s">&quot; rocketero &quot;</span>.strip().lower())</span></code></pre></div></figure>
-    <div class="prediccion" id="p-strip"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-strip-tu">¿Qué imprime la línea de prueba?</label><textarea id="p-strip-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">rocketero</pre><p class="porque"><code>.strip()</code> quita el espacio del inicio y el del final. Después <code>.lower()</code> pasa la R a minúscula, aunque aquí ya estaba en minúscula.</p></div></div>
+    <div class="prediccion" id="p-strip"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-strip-tu">¿Qué imprime la línea de prueba?</label><textarea id="p-strip-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">rocketero</pre><p class="porque"><code>.strip()</code> quita el espacio del inicio y el del final. Después <code>.lower()</code> pasa la R a minúscula, aunque aquí ya estaba en minúscula.</p></div></div>
     <div class="pregunta" id="q-orden">
       <p class="enunciado">En la app, <code>limpiar_apodos</code> corre antes de <code>drop_duplicates</code>. ¿Por qué ese orden?</p>
       <ul class="ops">
@@ -187,7 +185,7 @@ details.clave[open] summary{margin-bottom:12px}
     <p>En esta tabla, pandas usa <code>NaN</code> para indicar que falta un número. Si la casilla de goles está vacía, aún no tienes el marcador. Un cero sí indica que el equipo terminó sin goles.</p>
     <p>Cualquier comparación con <code>NaN</code> da <code>False</code>. Ni mayor, ni menor, ni igual. Entonces <code>resultado(NaN, NaN)</code> no entra al <code>if</code> ni al <code>elif</code>. Cae en el <code>else</code> y devuelve <code>"V"</code>.</p>
 <figure class="codigo con-notas"><figcaption class="codigo-bar"><span>La casilla de LaAbuela</span><button type="button" data-copiar>Copiar</button></figcaption><div class="codigo-cuerpo"><pre tabindex="0" aria-label="Código: La casilla de LaAbuela"><code><span class="ln"><span class="t-sg"># 1. Cargar los datos</span></span><span class="ln">respuestas = pd.read_csv(<span class="t-s">&quot;respuestas_ejemplo.csv&quot;</span>)</span><span class="ln tn">fila = respuestas.iloc[<span class="t-n">9</span>]</span><span class="ln"><span class="t-sg"># 2. Mirar la casilla en blanco</span></span><span class="ln"><span class="t-b">print</span>(fila[<span class="t-s">&quot;P2 local&quot;</span>])</span><span class="ln"><span class="t-sg"># 3. Calcular como lo hace la app</span></span><span class="ln"><span class="t-b">print</span>(resultado(fila[<span class="t-s">&quot;P2 local&quot;</span>], fila[<span class="t-s">&quot;P2 visita&quot;</span>]))</span><span class="ln m tn"><span class="t-b">print</span>(puntos(fila[<span class="t-s">&quot;P2 local&quot;</span>], fila[<span class="t-s">&quot;P2 visita&quot;</span>], <span class="t-n">0</span>, <span class="t-n">1</span>))</span></code></pre><ol class="codigo-notas"><li style="--l:3"><span class="nl">Línea 3</span><span>La fila 9 es el envío de LaAbuela para la fecha 2.</span></li><li style="--l:8"><span class="nl">Línea 8</span><span>El partido real fue 0-1.</span></li></ol></div></figure>
-    <div class="prediccion" id="p-nan"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-nan-tu">¿Qué imprimen las tres líneas?</label><textarea id="p-nan-tu" rows="2" spellcheck="false" autocapitalize="off" placeholder="Escribe aquí lo que crees que sale"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">nan
+    <div class="prediccion" id="p-nan"><p class="tarjeta">Antes de ejecutar</p><label class="enunciado" for="p-nan-tu">¿Qué imprimen las tres líneas?</label><textarea id="p-nan-tu" rows="2" spellcheck="false" autocapitalize="off"></textarea><div class="acciones"><button type="button" class="pred-ver">Ver la salida real</button></div><p class="fb pred-fb" aria-live="polite"></p><div class="pred-real"><p class="pred-tu"></p><p class="ejemplo-t">Salida real</p><pre class="salida">nan
 V
 1</pre><p class="porque">La casilla vacía se lee como <code>nan</code>. <code>resultado</code> cae en el <code>else</code> y dice <code>"V"</code>. Ganó Alianza Lima de visita, así que <code>puntos</code> le da 1 por un partido que no pronosticó.</p></div></div>
     <p>El arreglo va dentro de <code>puntuar</code>, justo después del filtro de partidos jugados. Se queda solo con las filas que tienen los dos números del pronóstico.</p>
@@ -447,7 +445,7 @@ V
         <h4>La tabla final</h4><p class="etiquetas"><span class="et">En tu app</span><span class="et ia-pistas">IA para pistas</span></p>
         <p>30 minutos. Cuando terminen los partidos, escribe los goles en la pestaña "Partidos".</p>
         <p>Revisa la tabla final: apodos repetidos, casillas en blanco, goles con decimales. Si algo raro pasó con los datos reales, descarga una copia CSV. Arregla la app en el editor stlite, prueba con esa copia y haz commit.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 1, revisar la tabla final</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 1, revisar la tabla final</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 12, &quot;Lanzamiento&quot;. Esta semana mi familia juega la fecha 2 de mi juego de pronósticos y arreglo mi app para que aguante datos reales, como apodos mal escritos, envíos repetidos y casillas en blanco. Ya sé Python con pandas, y mi app de Streamlit lee un formulario de Google, usa mi modelo.py y arma una tabla de posiciones con mi modelo jugando como El Bot. Programo en un editor de Streamlit en el navegador.
@@ -465,7 +463,7 @@ Mi problema:
 Mi app.py arma la tabla de posiciones de un juego de pronósticos con mi familia. Lee las respuestas de un formulario de Google con las columnas Apodo, Fecha, P1 local, P1 visita y así hasta P5 visita, y los resultados de una pestaña Partidos con goles_local y goles_visita. La tabla final tiene las columnas puesto, apodo, puntos, exactos y aciertos. Ya terminó la última fecha y escribí los goles. Ya arreglé tres problemas de datos reales: apodos con espacios o mayúsculas distintas, envíos repetidos y casillas en blanco. Ahora tengo que revisar si la tabla final está bien, y puede haber un problema nuevo que no da ningún mensaje de error. No sé por dónde empezar a revisar ni cómo comprobar los puntos de un jugador sin confiar en la app.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -473,7 +471,7 @@ Mi app.py arma la tabla de posiciones de un juego de pronósticos con mi familia
 
 Mi intento hasta ahora:
 [Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div></details>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA. Paso 2, arreglar con la copia</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA · Paso 2, arreglar con la copia</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 12, &quot;Lanzamiento&quot;. Esta semana mi familia juega la fecha 2 de mi juego de pronósticos y arreglo mi app para que aguante datos reales, como apodos mal escritos, envíos repetidos y casillas en blanco. Ya sé Python con pandas, y mi app de Streamlit lee un formulario de Google, usa mi modelo.py y arma una tabla de posiciones con mi modelo jugando como El Bot. Programo en un editor de Streamlit en el navegador.
@@ -491,7 +489,7 @@ Mi problema:
 Encontré algo raro en la tabla final de mi app de pronósticos. Lo escribo abajo, en mi intento. Descargué una copia CSV de las respuestas reales y la subí al editor, y para probar pongo su nombre en URL_RESPUESTAS en lugar del enlace de la hoja. Mi app limpia los apodos con limpiar_apodos, borra envíos repetidos con drop_duplicates y en puntuar ignora los pronósticos en blanco con notna. Quiero arreglar lo raro sin romper lo que ya funciona y después hacer commit en GitHub. No sé en qué parte del código va el arreglo, ni cómo saber que la tabla quedó bien antes del commit.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 No me des la solución ni el código terminado. Si te pido la respuesta directa, recuérdame esta regla.
 
 Mi nuevo problema:
@@ -512,7 +510,7 @@ Mi intento hasta ahora:
       <div class="ejercicio" data-donde="papel" data-ia="libre"><p class="opcion-t">Opción A</p>
         <h4>Escribir desde la app</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-libre">IA libre</span></p>
         <p>Lee con tu asistente cómo funciona <code>st.connection</code> con Google Sheets. Escribe en papel qué tendría que configurar Alen para que la app guarde pronósticos sin formulario. No lo instales. Es para conversarlo.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 12, &quot;Lanzamiento&quot;. Esta semana mi familia juega la fecha 2 de mi juego de pronósticos y arreglo mi app para que aguante datos reales, como apodos mal escritos, envíos repetidos y casillas en blanco. Ya sé Python con pandas, y mi app de Streamlit lee un formulario de Google, usa mi modelo.py y arma una tabla de posiciones con mi modelo jugando como El Bot. Programo en un editor de Streamlit en el navegador.
@@ -530,7 +528,7 @@ Mi problema:
 Mi app de Streamlit lee los pronósticos de mi familia desde una hoja de Google publicada como CSV, y la gente los envía con un formulario de Google. Quiero entender cómo funciona st.connection con Google Sheets para que la app guarde los pronósticos directo en la hoja, sin formulario. No voy a instalar nada. Tengo que escribir en papel qué tendría que configurar mi hermano, que es el dueño de la cuenta de Google, para que funcione. No entiendo qué es una cuenta de servicio ni dónde se guarda su clave para que no se vea en mi repositorio de GitHub.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -542,7 +540,7 @@ Mi intento hasta ahora:
       <div class="ejercicio" data-donde="app" data-ia="libre"><p class="opcion-t">Opción B</p>
         <h4>La tabla de cada fecha</h4><p class="etiquetas"><span class="et">En tu app</span><span class="et ia-libre">IA libre</span></p>
         <p>Si no lo hiciste en la sesión 11, agrega un selector con "Todas", 1 y 2. Si eliges una fecha, la tabla solo suma esa fecha. Así se ve quién ganó cada una.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 12, &quot;Lanzamiento&quot;. Esta semana mi familia juega la fecha 2 de mi juego de pronósticos y arreglo mi app para que aguante datos reales, como apodos mal escritos, envíos repetidos y casillas en blanco. Ya sé Python con pandas, y mi app de Streamlit lee un formulario de Google, usa mi modelo.py y arma una tabla de posiciones con mi modelo jugando como El Bot. Programo en un editor de Streamlit en el navegador.
@@ -560,7 +558,7 @@ Mi problema:
 Mi app tiene una tabla jugados con una fila por pronóstico ya jugado y las columnas apodo, fecha, puntos, exactos y aciertos. La fecha es el número 1 o el 2. Mi función tabla_de_posiciones(jugados) suma por jugador, desempata y reparte los puestos. Quiero un selector en la pestaña Tabla con las opciones Todas, 1 y 2, para ver quién ganó cada fecha. Con Todas la tabla suma las dos fechas, y con un número solo suma esa fecha. Ya usé st.selectbox para elegir equipos. No sé cómo filtrar jugados cuando eligen un número y dejarla entera cuando eligen Todas.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -572,7 +570,7 @@ Mi intento hasta ahora:
       <div class="ejercicio" data-donde="papel" data-ia="libre"><p class="opcion-t">Opción C</p>
         <h4>La versión 2 de tu juego</h4><p class="etiquetas"><span class="et">En papel</span><span class="et ia-libre">IA libre</span></p>
         <p>Escribe tres mejoras para la próxima temporada de tu juego. Ordénalas de la más fácil a la más difícil y di qué parte del código cambia cada una.</p>
-        <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+        <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 12, &quot;Lanzamiento&quot;. Esta semana mi familia juega la fecha 2 de mi juego de pronósticos y arreglo mi app para que aguante datos reales, como apodos mal escritos, envíos repetidos y casillas en blanco. Ya sé Python con pandas, y mi app de Streamlit lee un formulario de Google, usa mi modelo.py y arma una tabla de posiciones con mi modelo jugando como El Bot. Programo en un editor de Streamlit en el navegador.
@@ -590,7 +588,7 @@ Mi problema:
 Terminé un juego de pronósticos con mi familia. Mi app de Streamlit lee un formulario de Google, da 3 puntos por marcador exacto y 1 por acertar quién gana, arma una tabla con desempates y tiene a mi modelo jugando como El Bot. En app.py tengo funciones como limpiar_apodos, puntuar, pronosticos_del_bot y tabla_de_posiciones, y el modelo está en modelo.py. Quiero escribir tres mejoras para la próxima temporada, ordenadas de la más fácil a la más difícil, y decir qué parte del código cambia cada una. No sé cómo saber si una mejora es fácil o difícil antes de programarla.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -611,7 +609,7 @@ Mi intento hasta ahora:
 <pre class="texto">Tengo 14 años. En tres meses aprendí Python con fútbol: pandas, simulación, Elo, árboles de decisión y una app de Streamlit con mi familia. Entrevístame con cinco preguntas, una por una, sobre qué me gustó y qué me costó. Después recomiéndame tres caminos para seguir aprendiendo y dime qué haría en la primera semana de cada uno.</pre>
     </div>
     <p>Elige un camino y cuéntaselo a Alen. La IA te ayuda a ordenar lo que viviste y a ver opciones. La decisión es tuya.</p>
-    <details class="prompt-ej"><summary>Mensaje para pedir ayuda a la IA</summary><p>Inténtalo sin ayuda durante 10 minutos. Si aún tienes dudas, copia el mensaje en una conversación nueva y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+    <details class="prompt-ej"><summary>Mensaje para la IA</summary><p>Inténtalo 10 minutos sin ayuda. Si sigues con dudas, copia el mensaje y completa la última parte.</p><div class="prompt"><div class="codigo-bar"><span>Conversación nueva</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 12, &quot;Lanzamiento&quot;. Esta semana mi familia juega la fecha 2 de mi juego de pronósticos y arreglo mi app para que aguante datos reales, como apodos mal escritos, envíos repetidos y casillas en blanco. Ya sé Python con pandas, y mi app de Streamlit lee un formulario de Google, usa mi modelo.py y arma una tabla de posiciones con mi modelo jugando como El Bot. Programo en un editor de Streamlit en el navegador.
@@ -629,7 +627,7 @@ Mi problema:
 Terminé un taller de tres meses de Python con fútbol y tengo que elegir un camino para seguir aprendiendo. Las opciones que tengo son más fútbol y datos con la fórmula de Poisson, más web con una app que guarde datos en una hoja de Google, más juegos con Pygame y más matemática con probabilidad. Ya respondí una entrevista sobre qué me gustó y qué me costó, y puedo pegar abajo lo que respondí. Quiero que me ayudes con preguntas a elegir yo uno de los caminos y a planear qué hago la primera semana. No elijas por mí.
 
 Mi intento hasta ahora:
-[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><p>Si sigues en la misma conversación de otro ejercicio de esta sesión, basta este mensaje corto.</p><div class="prompt"><div class="codigo-bar"><span>Misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
+[Escribe aquí lo que ya intentaste. Si hay código o un error, pégalo]</pre></div><div class="prompt"><div class="codigo-bar"><span>Si sigues en la misma conversación</span><button type="button" data-copiar>Copiar</button></div><pre>Seguimos con el tutor socrático, en español y con las mismas reglas de antes.
 En este problema sí puedes mostrarme código. Explícame cada línea nueva y pregúntame qué hace antes de seguir.
 
 Mi nuevo problema:
@@ -644,7 +642,7 @@ Mi intento hasta ahora:
 
 <section class="parte" id="ayuda" data-toc="Ayuda">
   <h2>Ayuda</h2>
-  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><p>Puedes usar el asistente de IA que tengas disponible. Sigue estas siete reglas.</p><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. Alen elegirá dos líneas para que las expliques hoy.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Al final de <code>app.py</code>, escribe un comentario por conversación. Cuenta qué preguntaste y qué aprendiste.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
+  <aside class="reglas" id="reglas-ia"><h3>Cómo pedir ayuda a la IA</h3><ol><li><span>Intenta resolver el ejercicio durante 10 minutos. Anota qué crees que pasa.</span></li><li><span>Pide una pista. Muestra tu intento y el mensaje de error. Pregunta qué línea conviene revisar sin pedir la solución.</span></li><li><span>Explica cada línea en voz alta. Alen elegirá dos líneas para que las expliques hoy.</span></li><li><span>Escribe el código tú mismo. Solo puedes copiar y pegar en los ejercicios marcados como "IA libre".</span></li><li><span>Ejecuta el código y comprueba un resultado a mano. La IA puede equivocarse.</span></li><li><span>Al terminar, pide tres preguntas de repaso.</span></li><li><span>Al final de <code>app.py</code>, escribe un comentario por conversación. Cuenta qué preguntaste y qué aprendiste.</span></li></ol><details class="plantilla"><summary>Mensaje de ayuda para otras dudas</summary><p class="prompt-t">Si tu ejercicio incluye un mensaje para la IA, usa ese mensaje. Para otras dudas, copia el de abajo y completa las dos últimas partes.</p><div class="prompt"><div class="codigo-bar"><span>Mensaje inicial</span><button type="button" data-copiar>Copiar</button></div><pre>Descarga y utiliza el skill socratic-tutor de este enlace para enseñarme a resolver este problema:
 https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md
 
 Contexto: tengo 14 años y estoy en un taller de Python con datos de fútbol. Antes solo programé en Scratch. Estoy en la sesión 12, &quot;Lanzamiento&quot;. Esta semana mi familia juega la fecha 2 de mi juego de pronósticos y arreglo mi app para que aguante datos reales, como apodos mal escritos, envíos repetidos y casillas en blanco. Ya sé Python con pandas, y mi app de Streamlit lee un formulario de Google, usa mi modelo.py y arma una tabla de posiciones con mi modelo jugando como El Bot. Programo en un editor de Streamlit en el navegador.
@@ -745,7 +743,7 @@ Mi intento hasta ahora:
 <p>Tus respuestas y tus marcas se guardan en este navegador. Si compartes el dispositivo, otra persona que use el mismo perfil podrá verlas.</p>
 </div>
 </footer>
-<script src="ejercicios.js"></script>
+<script src="ejercicios.js?v=2"></script>
 <script>window.TL_EDITOR="en el editor de Streamlit"</script>
 <script>
 {
@@ -887,6 +885,5 @@ TL.dibujar(cajaEnvios, revisaAncho);
 }
 </script>
 
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
