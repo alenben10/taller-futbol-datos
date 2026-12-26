@@ -21,3 +21,11 @@ Para abrir un cuaderno, usa el enlace de la página de cada sesión. Antes de es
 | 10. Las reglas del juego | [sesion-10.ipynb](https://colab.research.google.com/github/alenben10/taller-futbol-datos/blob/main/sesion-10.ipynb) |
 
 Los datos de la Liga 1 2026 vienen de las tablas de resultados de Wikipedia.
+
+## Ejemplos interactivos
+
+Abre `docs/index.html` para probar el taller sin instalar nada. El botón **Ejemplos** reúne las actividades disponibles hasta esa sesión. Al cambiar un control se actualizan el dibujo, la explicación y el fragmento de **Ver en Python**. Son simulaciones en JavaScript. Para ejecutar Python usa el cuaderno o el entorno indicado en la lección.
+
+Para revisar todas las actividades desde la portada, añade `?todas` a la dirección. Para ensayar el calendario con una fecha concreta, usa por ejemplo `?hoy=2027-01-10`. El calendario solo controla los enlaces de la portada.
+
+Las actividades están en `docs/ejemplos.js`. El segundo argumento de cada llamada a `ejemplo` indica el identificador del bloque donde aparece. El valor `null` la coloca en la cabecera. La lectura por pasos y el calendario están en `docs/taller.js`. Los estilos compartidos están en `docs/taller.css` y los componentes de las lecciones en `docs/leccion.css`.
